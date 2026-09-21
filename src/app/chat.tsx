@@ -1,0 +1,353 @@
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  View,
+} from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { verticalScale } from "react-native-size-matters";
+import ChatComposer from "../components/ChatFooterBar";
+import ChatHeader from "../components/ChatHeader";
+import MessageList from "../components/chat/MessageList";
+import type { AIStage } from "../components/chat/AIStatusIndicator";
+import type { ChatMessage } from "../types/chat";
+import ConversationsPanel from "../components/ConversationsPanel";
+import LiquidEdgeTab from "../components/LiquidEdgeTab";
+import SettingsPanel from "../components/SettingsPanel";
+import WelcomeScreen from "../components/WelcomeScreen";
+import { useColors } from "../constants/colors";
+import { useAgentRuntime } from "../context/AgentRuntimeContext";
+import { useWorkspace } from "../context/WorkspaceContext";
+import { useCrossfadeTransition } from "../hooks/useCrossfadeTransition";
+import { useChatStream } from "../hooks/useChatStream";
+import { useFoldersQuery, useSessionsQuery, useSidebarMutations } from "../hooks/useSidebarQueries";
+import { usePushNotifications } from "../hooks/usePushNotifications";
+import { useCurrentUserQuery } from "../hooks/useCurrentUserQuery";
+import { getStoredToken, removeStoredToken } from "../lib/api/authStorage";
+import { queryClient } from "../lib/queryClient";
+import { getChatSessionMessages } from "../lib/api/chatSessions";
+import { shareChatsAsDocx } from "../lib/exportChatsDocx";
+import AddToProjectSheet from "../components/conversations/AddToProjectSheet";
+import ConfirmSheet from "../components/conversations/ConfirmSheet";
+import InputPromptSheet from "../components/conversations/InputPromptSheet";
+import { useTranslation } from "../i18n/useTranslation";
+
+const LOGO_SOURCE = require("../../assets/corelogo.png");
+const SETTINGS_SOURCE = require("../../assets/setting.png");
+
+export default function ChatScreen() {
+  const router = useRouter();
+  const colors = useColors();
+  const [openSide, setOpenSide] = useState<"left" | "right" | null>(null);
+  const [footerHeight, setFooterHeight] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const [hasSession, setHasSession] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [pendingStage, setPendingStage] = useState<AIStage | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+
+  const { activeAgentId } = useAgentRuntime();
+  const { activeWorkspace } = useWorkspace();
+  const { t } = useTranslation();
+  const currentWorkspaceId = activeWorkspace?.id ?? null;
+
+  const [renamePromptOpen, setRenamePromptOpen] = useState(false);
+  const [addToProjectOpen, setAddToProjectOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
+  // 🔧 نفس مصدر الحقيقة بالظبط اللي القائمة الجانبية بتستخدمه (نفس
+  // مفتاح الكاش) -- عشان Star/Rename/Delete من الهيدر والقائمة
+  // الجانبية يفضلوا متزامنين لحظيًا مع بعض، مش نسختين منفصلتين.
+  const sessionsQuery = useSessionsQuery(activeAgentId, currentWorkspaceId);
+  const foldersQuery = useFoldersQuery(activeAgentId, currentWorkspaceId);
+  const mutations = useSidebarMutations(activeAgentId, currentWorkspaceId);
+
+  // 🔧 المحادثة النشطة ممكن تكون في القايمة العادية أو جوه مشروع --
+  // لازم ندوّر في المكانين، مش القايمة العادية بس (كان ده الباغ:
+  // Star غلط لأي محادثة جوه مشروع).
+  const currentSession =
+    sessionsQuery.data?.find((s) => s.id === activeSessionId) ??
+    foldersQuery.data?.flatMap((f) => f.chats ?? []).find((s) => s.id === activeSessionId);
+  const isStarred = !!currentSession?.starred;
+
+  // 🔧 اسم المستخدم الحقيقي بدل "محمد" الثابتة -- بيستخدم أول اسم
+  // بس (لو الاسم الكامل موجود) عشان الترحيب يبقى شخصي وطبيعي.
+  const { data: currentUser } = useCurrentUserQuery();
+  const welcomeName = currentUser?.fullName?.split(" ")[0] || currentUser?.email?.split("@")[0] || "";
+
+  // 🔧 بيشتغل مرة واحدة بعد تسجيل الدخول -- طلب الإذن + محاولة
+  // تسجيل التوكن (لسه معلّق لحد ما الباك إند يجهّز الـ endpoint).
+  usePushNotifications();
+
+  const { sendMessage, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage } = useChatStream({
+    setMessages,
+    setPendingStage,
+    agentId: activeAgentId,
+    workspaceId: currentWorkspaceId,
+  });
+
+  // 🔧 رسايل الصوت بتوصل جاهزة (نص المستخدم + نص الرد) دفعة واحدة
+  // من useVoiceChat -- بنضيفهم زي أي رسالتين عاديتين، مش عن طريق
+  // الـ Streaming (الرد وصل كامل من الأساس، مفيش داعي نمثّل تدريجي).
+  function handleVoiceMessages(userText: string, assistantText: string) {
+    if (!hasSession) setHasSession(true);
+    const now = Date.now();
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-voice-${now}`, role: "user", text: userText, createdAt: now },
+      { id: `a-voice-${now}`, role: "assistant", text: assistantText, createdAt: now + 1 },
+    ]);
+  }
+
+  function handleNewChat() {
+    resetSession();
+    setMessages([]);
+    setPendingStage(null);
+    setHasSession(false);
+    setActiveSessionId(null);
+    setOpenSide(null);
+  }
+
+  function handleNewChatInFolder(folderId: string) {
+    startInFolder(folderId);
+    setMessages([]);
+    setPendingStage(null);
+    setHasSession(false);
+    setActiveSessionId(null);
+    setOpenSide(null);
+  }
+
+  async function handleSelectSession(sessionId: string) {
+    if (sessionId === activeSessionId) {
+      setOpenSide(null);
+      return;
+    }
+
+    resumeSession(sessionId);
+    setActiveSessionId(sessionId);
+    setPendingStage(null);
+    setMessages([]);
+    setHasSession(true);
+    setOpenSide(null);
+
+    const token = await getStoredToken();
+    if (!token) return;
+
+    const loaded = await getChatSessionMessages(token, sessionId);
+    setMessages(loaded);
+  }
+
+  function handleRenameCurrentSession(title: string) {
+    setRenamePromptOpen(false);
+    if (!activeSessionId) return;
+    mutations.renameSession(activeSessionId, title);
+  }
+
+  function handleToggleStar() {
+    if (!activeSessionId) return;
+    mutations.toggleStar(activeSessionId, !isStarred);
+  }
+
+  function handleDeleteCurrentSession() {
+    setDeleteConfirmOpen(false);
+    if (!activeSessionId) return;
+    mutations.deleteSession(activeSessionId);
+    handleNewChat();
+  }
+
+  async function handleShareCurrentSession() {
+    if (messages.length === 0) return;
+    await shareChatsAsDocx("Chat", [
+      { title: "Chat", messages: messages.map((m) => ({ role: m.role, text: m.text })) },
+    ]);
+  }
+
+  const { fromStyle: welcomeAnimStyle, toStyle: sessionAnimStyle } = useCrossfadeTransition(hasSession);
+
+  const screenEntry = useSharedValue(0);
+  useEffect(() => {
+    screenEntry.value = withTiming(1, { duration: 450, easing: Easing.out(Easing.ease) });
+  }, []);
+
+  // ✅ FIX: switching between Personal and a Workspace (or between
+  // two different workspaces) via ConversationsPanel's
+  // setActiveWorkspaceId never reset the chat screen — the old
+  // conversation, its messages, and session id all stayed exactly
+  // as they were, silently mixing content from one wallet/context
+  // into another. Mirrors the web's useChatLifecycle.ts: any change
+  // to currentWorkspaceId after the initial mount clears the active
+  // session and messages, same as pressing "New chat" manually.
+  const prevWorkspaceIdRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (prevWorkspaceIdRef.current === undefined) {
+      // Initial mount — this establishes the starting context, not
+      // a user-initiated switch.
+      prevWorkspaceIdRef.current = currentWorkspaceId;
+      return;
+    }
+    if (prevWorkspaceIdRef.current === currentWorkspaceId) return;
+    prevWorkspaceIdRef.current = currentWorkspaceId;
+
+    resetSession();
+    setMessages([]);
+    setPendingStage(null);
+    setHasSession(false);
+    setActiveSessionId(null);
+  }, [currentWorkspaceId]);
+  const screenEntryStyle = useAnimatedStyle(() => ({
+    opacity: screenEntry.value,
+  }));
+
+  async function handleSignOut() {
+    await removeStoredToken();
+    queryClient.clear();
+    router.replace("/login");
+  }
+
+  function handleSend(text: string, modelId: string, effort: string) {
+    if (!hasSession) setHasSession(true);
+    sendMessage(text, modelId, messages, effort);
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.surface }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={0}
+      onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}
+    >
+      <Animated.View style={[styles.entryWrap, screenEntryStyle]}>
+        <ChatHeader
+          hasSession={hasSession}
+          isStarred={isStarred}
+          onNewChat={handleNewChat}
+          onShare={handleShareCurrentSession}
+          onRename={() => setRenamePromptOpen(true)}
+          onToggleStar={handleToggleStar}
+          onAddToProject={() => setAddToProjectOpen(true)}
+          onDelete={() => setDeleteConfirmOpen(true)}
+          onHeightChange={setHeaderHeight}
+        />
+
+        <View style={styles.content}>
+          <Animated.View
+            style={[styles.absoluteFillArea, welcomeAnimStyle]}
+            pointerEvents={hasSession ? "none" : "auto"}
+          >
+            <WelcomeScreen userName={welcomeName} />
+          </Animated.View>
+
+          <Animated.View
+            style={[styles.sessionArea, sessionAnimStyle]}
+            pointerEvents={hasSession ? "auto" : "none"}
+          >
+            <MessageList
+              messages={messages}
+              bottomPadding={verticalScale(12)}
+              onEditMessage={(id) => console.log("edit message:", id)}
+              pendingStage={pendingStage}
+            />
+          </Animated.View>
+        </View>
+
+        <ChatComposer
+          onSend={handleSend}
+          onHeightChange={setFooterHeight}
+          ensureSession={ensureSession}
+          onVoiceMessages={handleVoiceMessages}
+          quotaMessage={quotaMessage}
+        />
+
+        <LiquidEdgeTab
+          side="left"
+          iconSize={32}
+          waveScale={2.0}
+          curveHeight={80}
+          bottomInset={footerHeight}
+          topInset={headerHeight}
+          screenHeight={containerHeight}
+          disabled={openSide === "right"}
+          onOpenChange={(open) => setOpenSide(open ? "left" : null)}
+          icon={<Image source={LOGO_SOURCE} style={styles.logoIconLeft} resizeMode="contain" />}
+          panelContent={
+            <ConversationsPanel
+              bottomInset={footerHeight}
+              activeSessionId={activeSessionId}
+              onSelectSession={handleSelectSession}
+              onNewChat={handleNewChat}
+              onNewChatInFolder={handleNewChatInFolder}
+            />
+          }
+        />
+
+        <LiquidEdgeTab
+          side="right"
+          iconSize={22}
+          waveScale={2.0}
+          curveHeight={80}
+          bottomInset={footerHeight}
+          topInset={headerHeight}
+          screenHeight={containerHeight}
+          disabled={openSide === "left"}
+          onOpenChange={(open) => setOpenSide(open ? "right" : null)}
+          icon={<Image source={SETTINGS_SOURCE} style={styles.logoIconRight} resizeMode="contain" />}
+          panelContent={<SettingsPanel bottomInset={footerHeight} onSignOut={handleSignOut} />}
+        />
+
+        <InputPromptSheet
+          visible={renamePromptOpen}
+          onClose={() => setRenamePromptOpen(false)}
+          title={t("sidebar_rename_chat_title")}
+          placeholder={t("sidebar_chat_name_placeholder")}
+          confirmLabel={t("prompt_save")}
+          onConfirm={handleRenameCurrentSession}
+        />
+
+        <AddToProjectSheet
+          visible={addToProjectOpen}
+          onClose={() => setAddToProjectOpen(false)}
+          sessionId={activeSessionId}
+          agentId={activeAgentId}
+          workspaceId={currentWorkspaceId}
+        />
+
+        <ConfirmSheet
+          visible={deleteConfirmOpen}
+          onClose={() => setDeleteConfirmOpen(false)}
+          title={t("session_menu_delete")}
+          message={t("sidebar_delete_chat_message")}
+          onConfirm={handleDeleteCurrentSession}
+        />
+      </Animated.View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  entryWrap: { flex: 1 },
+  content: {
+    flex: 1,
+  },
+  absoluteFillArea: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  sessionArea: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  logoIconLeft: { width: 26, height: 26 },
+  logoIconRight: { width: 18, height: 18 },
+});

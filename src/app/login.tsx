@@ -1,0 +1,516 @@
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from "@expo-google-fonts/plus-jakarta-sans";
+import { useFonts } from "expo-font";
+import {
+  Cairo_400Regular,
+  Cairo_600SemiBold,
+  Cairo_700Bold,
+} from "@expo-google-fonts/cairo";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
+import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Linking from "expo-linking";
+import { useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  Animated,
+  Image,
+  KeyboardAvoidingView,
+  LayoutAnimation,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import Svg, { Path, Rect } from "react-native-svg";
+import {
+  API_BASE_URL,
+  apiLogin,
+  apiRegister,
+  MfaRequiredError,
+  pickTokenFromResponse,
+} from "../lib/api/authApi";
+import { setStoredToken } from "../lib/api/authStorage";
+import { queryClient } from "../lib/queryClient";
+
+import LanguagePicker from "../components/LanguagePicker";
+import { useTranslation } from "../i18n/useTranslation";
+
+const LOGO_SOURCE = require("../../assets/corelogo.png");
+
+type Mode = "signin" | "signup";
+
+function FadeInUp({
+  children,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+}) {
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 420,
+      delay,
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [14, 0] });
+
+  return (
+    <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <Svg viewBox="0 0 48 48" width={18} height={18}>
+      <Path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
+      <Path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />
+      <Path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z" />
+      <Path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z" />
+    </Svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <Svg viewBox="0 0 23 23" width={16} height={16}>
+      <Rect x={1} y={1} width={10} height={10} fill="#f25022" />
+      <Rect x={12} y={1} width={10} height={10} fill="#7fba00" />
+      <Rect x={1} y={12} width={10} height={10} fill="#00a4ef" />
+      <Rect x={12} y={12} width={10} height={10} fill="#ffb900" />
+    </Svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <Svg viewBox="0 0 24 24" width={17} height={17}>
+      <Path
+        fill="#ffffff"
+        d="M16.365 1.43c0 1.14-.417 2.19-1.09 2.98-.803.94-2.11 1.67-3.19 1.58-.14-1.1.41-2.24 1.06-2.97.79-.9 2.17-1.58 3.22-1.59zM20.5 17.15c-.55 1.27-.81 1.84-1.51 2.96-1 1.57-2.4 3.53-4.14 3.55-1.55.02-1.95-1.01-4.05-1-2.1.01-2.54 1.02-4.09 1-1.74-.02-3.06-1.79-4.06-3.36-2.78-4.35-3.08-9.47-1.36-12.19 1.22-1.93 3.15-3.06 4.96-3.06 1.85 0 3.01 1.02 4.54 1.02 1.48 0 2.38-1.02 4.52-1.02 1.61 0 3.32.88 4.53 2.4-3.98 2.18-3.34 7.86.66 9.7z"
+      />
+    </Svg>
+  );
+}
+
+export default function LoginScreen() {
+  const router = useRouter();
+  const { t, language } = useTranslation();
+
+  const [fontsLoaded] = useFonts({
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    Cairo_400Regular,
+    Cairo_600SemiBold,
+    Cairo_700Bold,
+    SpaceGrotesk_700Bold,
+    PTSerif_700Bold,
+    PTSerif_400Regular,
+  });
+
+  // 🔧 الصفحة دي بالذات (اللوجين) بتستخدم PT Serif للإنجليزي (بدل
+  // Plus Jakarta المستخدمة في باقي التطبيق) -- هوية مميزة لشاشة
+  // الدخول تحديدًا. العربي فضل Cairo زي كل مكان تاني (PT Serif مش
+  // بيدعم عربي أصلاً).
+  const isArabicUI = language === "ar";
+  const fontRegular = isArabicUI ? "Cairo_400Regular" : "PTSerif_400Regular";
+  const fontSemibold = isArabicUI ? "Cairo_600SemiBold" : "PTSerif_700Bold";
+  const fontBold = isArabicUI ? "Cairo_700Bold" : "PTSerif_700Bold";
+
+  const [mode, setMode] = useState<Mode>("signin");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const isSignin = mode === "signin";
+
+  async function handleSubmit() {
+    setErrorMsg(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setErrorMsg(t("error_missing_fields"));
+      return;
+    }
+
+    if (!isSignin) {
+      if (password.length < 8) {
+        setErrorMsg(t("error_password_too_short"));
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMsg(t("error_password_mismatch"));
+        return;
+      }
+    }
+
+    try {
+      setSubmitting(true);
+
+      const data = isSignin
+        ? await apiLogin(cleanEmail, password)
+        : await apiRegister(cleanEmail, password, fullName.trim());
+
+      const token = pickTokenFromResponse(data);
+      if (!token) throw new Error("No token returned");
+
+      await setStoredToken(token);
+      // 🔧 مسح أي كاش قديم (من قبل تسجيل الدخول، أو من مستخدم قبل
+      // كده على نفس الجهاز) -- عشان كل البيانات (Workspaces/Sessions/
+      // Agents..) تتجاب من جديد بالـ Token الصحيح، مش تفضل قديمة.
+      queryClient.clear();
+      router.replace("/chat");
+    } catch (err: any) {
+      if (err instanceof MfaRequiredError) {
+        setErrorMsg("MFA is required for this account -- code entry screen not yet built.");
+        return;
+      }
+      setErrorMsg(err?.message || t("error_generic"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleOAuth(provider: "google" | "microsoft" | "apple") {
+    if (provider === "apple") {
+      Alert.alert("Coming soon", `Apple ${t("oauth_coming_soon")}`);
+      return;
+    }
+
+    const redirectUri = Linking.createURL("auth-callback");
+    const paths = {
+      google: "/api/v1/auth/oauth/google/start",
+      microsoft: "/api/v1/auth/oauth/outlook/start",
+    };
+    const params = new URLSearchParams({ return_to: redirectUri, next: "/" });
+    const authUrl = `${API_BASE_URL}${paths[provider]}?${params.toString()}`;
+
+    try {
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
+
+      if (result.type === "success" && result.url) {
+        const parsed = Linking.parse(result.url);
+        const token = parsed.queryParams?.token as string | undefined;
+
+        if (token) {
+          await setStoredToken(token);
+          queryClient.clear();
+          router.replace("/chat");
+        } else {
+          Alert.alert("Sign-in failed", "No token was returned.");
+        }
+      }
+    } catch (err: any) {
+      Alert.alert("Sign-in failed", err?.message || t("error_generic"));
+    }
+  }
+
+  if (!fontsLoaded) return <View style={styles.flex} />;
+
+  return (
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <LanguagePicker />
+      <LinearGradient
+        colors={["#05070f", "#12101a", "#05070f"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <FadeInUp delay={0}>
+          <Image source={LOGO_SOURCE} style={styles.logo} resizeMode="contain" />
+        </FadeInUp>
+
+        <FadeInUp delay={60}>
+          {/* 🔧 "Q CHAT" اسم البراند -- ثابت بالإنجليزي دايمًا (مش
+              بيتترجم)، فخطه (PT Serif) ثابت بغض النظر عن لغة الواجهة.
+              بس "welcome_to" جزء مترجم فعليًا، فبيتبع الخط الديناميكي. */}
+          <Text style={[styles.heading, { fontFamily: fontBold }]}>
+            {t("welcome_to")}{" "}
+            <Text style={[styles.headingQ, { fontFamily: "PTSerif_700Bold" }]}>Q</Text>
+            <Text style={{ fontFamily: "PTSerif_700Bold" }}> CHAT</Text>
+          </Text>
+        </FadeInUp>
+
+        <FadeInUp delay={120}>
+          <View style={styles.segment}>
+            {(["signin", "signup"] as Mode[]).map((m) => (
+              <TouchableOpacity
+                key={m}
+                onPress={() => {
+                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  setMode(m);
+                  setErrorMsg(null);
+                }}
+                style={[styles.segmentBtn, mode === m && styles.segmentBtnActive]}
+              >
+                <Text style={[styles.segmentText, { fontFamily: fontSemibold }, mode === m && styles.segmentTextActive]}>
+                  {m === "signin" ? t("sign_in") : t("sign_up")}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </FadeInUp>
+
+        <FadeInUp delay={180}>
+          <View style={styles.oauthRow}>
+            <TouchableOpacity style={styles.oauthCircle} onPress={() => handleOAuth("google")}>
+              <GoogleIcon />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.oauthCircle} onPress={() => handleOAuth("microsoft")}>
+              <MicrosoftIcon />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.oauthCircle} onPress={() => handleOAuth("apple")}>
+              <AppleIcon />
+            </TouchableOpacity>
+          </View>
+        </FadeInUp>
+
+        <FadeInUp delay={220}>
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={[styles.dividerText, { fontFamily: fontRegular }]}>{t("or_continue_with_email")}</Text>
+            <View style={styles.dividerLine} />
+          </View>
+        </FadeInUp>
+
+        {!isSignin && (
+          <FadeInUp delay={260}>
+            <View style={styles.field}>
+              <TextInput
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder={t("full_name_placeholder")}
+                placeholderTextColor="rgba(255,255,255,0.3)"
+                style={[styles.input, { fontFamily: fontRegular }]}
+                autoCapitalize="words"
+              />
+            </View>
+          </FadeInUp>
+        )}
+
+        <FadeInUp delay={300}>
+          <View style={styles.field}>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t("email_placeholder")}
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              style={[styles.input, { fontFamily: fontRegular }]}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+          </View>
+        </FadeInUp>
+
+        <FadeInUp delay={340}>
+          <View style={styles.field}>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder={t("password_placeholder")}
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              style={[styles.input, { fontFamily: fontRegular }]}
+              secureTextEntry
+            />
+          </View>
+        </FadeInUp>
+
+        {!isSignin && (
+          <FadeInUp delay={380}>
+            <View style={styles.field}>
+              <TextInput
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder={t("confirm_password_placeholder")}
+                placeholderTextColor="rgba(255,255,255,0.3)"
+                style={[styles.input, { fontFamily: fontRegular }]}
+                secureTextEntry
+              />
+            </View>
+          </FadeInUp>
+        )}
+
+        {isSignin && (
+          <FadeInUp delay={420}>
+            <TouchableOpacity disabled style={styles.forgotWrap}>
+              <Text style={[styles.forgotText, { fontFamily: fontRegular }]}>{t("forgot_password")}</Text>
+            </TouchableOpacity>
+          </FadeInUp>
+        )}
+
+        {errorMsg && (
+          <View style={styles.errorBox}>
+            <Text style={[styles.errorText, { fontFamily: fontRegular }]}>{errorMsg}</Text>
+          </View>
+        )}
+
+        <FadeInUp delay={460}>
+          <TouchableOpacity
+            style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
+            onPress={handleSubmit}
+            disabled={submitting}
+          >
+            <Text style={[styles.submitText, { fontFamily: fontBold }]}>
+              {submitting ? t("submit_pending") : isSignin ? t("sign_in") : t("submit_create_account")}
+            </Text>
+          </TouchableOpacity>
+        </FadeInUp>
+
+        <FadeInUp delay={500}>
+          <Text style={[styles.footer, { fontFamily: fontRegular }]}>{t("footer_copyright")}</Text>
+        </FadeInUp>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: "#05070f" },
+  scroll: {
+    flexGrow: 1,
+    alignItems: "center",
+    paddingHorizontal: 28,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+  logo: { width: 64, height: 64, marginBottom: 12 },
+  heading: {
+    fontSize: 20,
+    color: "#fff",
+    marginBottom: 24,
+  },
+  headingQ: {
+    color: "#d4af37",
+    fontSize: 26,
+  },
+  segment: {
+    flexDirection: "row",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderRadius: 999,
+    padding: 4,
+    marginBottom: 20,
+    width: "100%",
+  },
+  segmentBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  segmentBtnActive: {
+    backgroundColor: "#ffffff",
+  },
+  segmentText: {
+    fontSize: 13,
+    color: "rgba(255,255,255,0.5)",
+  },
+  segmentTextActive: {
+    color: "#0a0e1a",
+  },
+  oauthRow: {
+    flexDirection: "row",
+    gap: 16,
+    marginBottom: 20,
+  },
+  oauthCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
+    marginBottom: 20,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  dividerText: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.3)",
+    marginHorizontal: 10,
+  },
+  field: {
+    width: "100%",
+    marginBottom: 16,
+  },
+  input: {
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255,255,255,0.15)",
+    paddingVertical: 10,
+    fontSize: 15,
+    color: "#fff",
+  },
+  forgotWrap: {
+    alignSelf: "flex-end",
+    marginBottom: 16,
+  },
+  forgotText: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.25)",
+  },
+  errorBox: {
+    width: "100%",
+    borderWidth: 1,
+    borderColor: "rgba(255,80,80,0.3)",
+    backgroundColor: "rgba(255,80,80,0.08)",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
+  },
+  errorText: {
+    fontSize: 12,
+    color: "#ffb3b3",
+  },
+  submitBtn: {
+    width: "100%",
+    backgroundColor: "#f0e6d2",
+    borderRadius: 16,
+    paddingVertical: 22,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 24,
+  },
+  submitBtnDisabled: {
+    opacity: 0.6,
+  },
+  submitText: {
+    fontSize: 15,
+    color: "#0a0e1a",
+  },
+  footer: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.2)",
+    marginTop: "auto",
+  },
+});

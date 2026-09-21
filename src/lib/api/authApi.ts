@@ -1,0 +1,90 @@
+export const API_BASE_URL = "https://api.openqcore.com";
+
+// =====================================================================
+// Mirrors app/lib/api/auth/auth.api.ts's real endpoints exactly, so
+// the mobile app speaks the SAME backend contract as the web app --
+// no new backend work needed for email/password login, register, or
+// MFA.
+// =====================================================================
+
+export class MfaRequiredError extends Error {
+  challengeId: string;
+  constructor(challengeId: string) {
+    super("MFA required");
+    this.challengeId = challengeId;
+  }
+}
+
+async function authFetch(path: string, body: object) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    if (data?.mfa_required && data?.challenge_id) {
+      throw new MfaRequiredError(data.challenge_id);
+    }
+    const message =
+      data?.error?.message || data?.detail?.message || data?.detail || "Authentication failed";
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+export async function apiLogin(email: string, password: string) {
+  return authFetch("/api/v1/auth/login", { email, password });
+}
+
+export async function apiRegister(email: string, password: string, fullName: string) {
+  return authFetch("/api/v1/auth/register", {
+    email,
+    password,
+    full_name: fullName,
+  });
+}
+
+export async function verifyMfaLogin(challengeId: string, code: string) {
+  return authFetch("/api/v1/auth/mfa/verify-login", {
+    challenge_id: challengeId,
+    code,
+  });
+}
+
+export function pickTokenFromResponse(data: any): string {
+  return data?.access_token || data?.token || data?.jwt || data?.data?.access_token || "";
+}
+
+export async function fetchBootstrap(token: string) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/bootstrap`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Space-Type": "personal",
+      "X-Scope-Type": "personal",
+    },
+  });
+
+  if (!res.ok) return null;
+  return res.json();
+}
+export type CurrentUser = { email: string; fullName: string | null };
+
+export async function fetchCurrentUser(token: string): Promise<CurrentUser | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const raw = data?.user ?? data;
+    return { email: raw?.email ?? "", fullName: raw?.full_name ?? null };
+  } catch (error) {
+    console.error("[fetchCurrentUser]", error);
+    return null;
+  }
+}
+

@@ -1,0 +1,233 @@
+import type { LangCode } from "../context/LanguageContext";
+
+import ar from "./locales/ar.json";
+import de from "./locales/de.json";
+import en from "./locales/en.json";
+import es from "./locales/es.json";
+import fr from "./locales/fr.json";
+import it from "./locales/it.json";
+import pt from "./locales/pt.json";
+import sq from "./locales/sq.json";
+import tr from "./locales/tr.json";
+
+// 🔧 FIX: was `keyof typeof en`, which resolved to `never` in this
+// project's TS setup (JSON imports weren't getting their literal key
+// types inferred, likely a resolveJsonModule/tsconfig quirk) --
+// every t("...") call then failed with "not assignable to type
+// never". Explicit union sidesteps JSON type-inference entirely, so
+// it works regardless of that config.
+export type TranslationKey =
+  | "welcome_to"
+  | "sign_in"
+  | "sign_up"
+  | "or_continue_with_email"
+  | "full_name_placeholder"
+  | "email_placeholder"
+  | "password_placeholder"
+  | "confirm_password_placeholder"
+  | "forgot_password"
+  | "error_missing_fields"
+  | "error_password_too_short"
+  | "error_password_mismatch"
+  | "error_generic"
+  | "submit_pending"
+  | "submit_create_account"
+  | "footer_copyright"
+  | "oauth_coming_soon"
+  | "footer_input_placeholder"
+  | "footer_thinking_suffix"
+  | "model_select_title"
+  | "model_fable_subtitle"
+  | "model_opus_subtitle"
+  | "model_sonnet_subtitle"
+  | "model_haiku_subtitle"
+  | "model_badge_requires_credits"
+  | "model_effort_label"
+  | "model_effort_medium"
+  | "model_more_models"
+  | "attach_title"
+  | "attach_camera"
+  | "attach_photos"
+  | "attach_files"
+  | "attach_research"
+  | "attach_web_search"
+  | "attach_tool_access"
+  | "attach_tool_access_auto"
+  | "attach_connectors"
+  | "greeting_open_morning_1"
+  | "greeting_open_morning_2"
+  | "greeting_open_morning_3"
+  | "greeting_open_morning_4"
+  | "greeting_open_morning_5"
+  | "greeting_open_morning_6"
+  | "greeting_open_afternoon_1"
+  | "greeting_open_afternoon_2"
+  | "greeting_open_afternoon_3"
+  | "greeting_open_afternoon_4"
+  | "greeting_open_afternoon_5"
+  | "greeting_open_evening_1"
+  | "greeting_open_evening_2"
+  | "greeting_open_evening_3"
+  | "greeting_open_evening_4"
+  | "greeting_open_evening_5"
+  | "greeting_open_night_1"
+  | "greeting_open_night_2"
+  | "greeting_open_night_3"
+  | "greeting_open_night_4"
+  | "greeting_open_night_5"
+  | "greeting_weather_clear_1"
+  | "greeting_weather_clear_2"
+  | "greeting_weather_clear_3"
+  | "greeting_weather_cloudy_1"
+  | "greeting_weather_cloudy_2"
+  | "greeting_weather_cloudy_3"
+  | "greeting_weather_fog_1"
+  | "greeting_weather_fog_2"
+  | "greeting_weather_rain_1"
+  | "greeting_weather_rain_2"
+  | "greeting_weather_rain_3"
+  | "greeting_weather_storm_1"
+  | "greeting_weather_storm_2"
+  | "greeting_weather_snow_1"
+  | "greeting_weather_snow_2"
+  | "greeting_close_morning_1"
+  | "greeting_close_morning_2"
+  | "greeting_close_morning_3"
+  | "greeting_close_morning_4"
+  | "greeting_close_afternoon_1"
+  | "greeting_close_afternoon_2"
+  | "greeting_close_afternoon_3"
+  | "greeting_close_evening_1"
+  | "greeting_close_evening_2"
+  | "greeting_close_evening_3"
+  | "greeting_close_night_1"
+  | "greeting_close_night_2"
+  | "greeting_close_night_3"
+  | "season_spring"
+  | "season_summer"
+  | "season_autumn"
+  | "season_winter"
+  | "session_menu_share"
+  | "session_menu_rename"
+  | "session_menu_star"
+  | "session_menu_unstar"
+  | "session_menu_add_to_project"
+  | "session_menu_delete"
+  | "sidebar_console"
+  | "sidebar_workspace"
+  | "sidebar_new_chat"
+  | "sidebar_projects"
+  | "sidebar_no_projects"
+  | "sidebar_new_project_title"
+  | "sidebar_project_name_placeholder"
+  | "sidebar_create"
+  | "sidebar_agents"
+  | "sidebar_no_agents"
+  | "sidebar_members"
+  | "sidebar_workspaces_title"
+  | "sidebar_search_chats"
+  | "sidebar_no_chats"
+  | "sidebar_chats_title"
+  | "sidebar_workspace_chats_title"
+  | "sidebar_agent_chats_suffix"
+  | "sidebar_rename_chat_title"
+  | "sidebar_chat_name_placeholder"
+  | "prompt_save"
+  | "prompt_cancel"
+  | "settings_title"
+  | "settings_sign_out"
+  | "appearance_title"
+  | "appearance_system"
+  | "appearance_light"
+  | "appearance_dark"
+  | "appearance_soon"
+  | "appearance_language"
+  | "ai_behavior_title"
+  | "ai_behavior_default_model"
+  | "ai_behavior_thinking_default"
+  | "ai_behavior_memory"
+  | "ai_behavior_on"
+  | "ai_behavior_off"
+  | "memory_header_title"
+  | "memory_reference_label"
+  | "memory_reference_hint"
+  | "memory_disabled_hint"
+  | "memory_empty"
+  | "memory_clear_all"
+  | "notifications_title"
+  | "notifications_reply"
+  | "notifications_sounds"
+  | "privacy_title"
+  | "privacy_export"
+  | "privacy_policy"
+  | "privacy_delete_all"
+  | "help_title"
+  | "help_center"
+  | "help_whats_new"
+  | "help_contact"
+  | "accent_blue"
+  | "accent_sky"
+  | "accent_gold"
+  | "accent_orange"
+  | "accent_green"
+  | "accent_pink"
+  | "accent_teal"
+  | "accent_indigo"
+  | "appearance_accent"
+  | "message_edit"
+  | "message_copy"
+  | "message_copied"
+  | "message_show_more"
+  | "message_show_less"
+  | "ai_disclaimer"
+  | "ai_stage_thinking"
+  | "ai_stage_analyzing"
+  | "ai_stage_searching"
+  | "ai_stage_generating"
+  | "ai_stage_writing"
+  | "sidebar_new_chat_in_project"
+  | "sidebar_workspace_name_placeholder"
+  | "sidebar_rename_workspace_title"
+  | "sidebar_delete_project_title"
+  | "sidebar_delete_project_message"
+  | "sidebar_rename_project_title"
+  | "sidebar_members_only_you"
+  | "sidebar_add_to_project_title"
+  | "sidebar_delete_chat_message"
+  | "model_effort_low"
+  | "model_effort_high"
+  | "model_show_less"
+  | "notifications_activity"
+  | "notifications_mark_all_read"
+  | "notifications_empty"
+  | "security_unlock_prompt"
+  | "security_locked_title"
+  | "security_unlock_button"
+  | "security_title"
+  | "security_biometric_lock"
+  | "security_biometric_unavailable";
+
+type TranslationSet = Partial<Record<TranslationKey, string>>;
+
+// One JSON file per language (src/i18n/locales/{code}.json), matching
+// the web app's existing i18n convention. Only en.json and ar.json
+// have real content right now; the rest are deliberately `{}` so
+// getT() below falls back to clean English instead of blank/broken
+// text until they're filled in.
+const translations: Record<LangCode, TranslationSet> = {
+  en,
+  ar,
+  sq,
+  fr,
+  de,
+  es,
+  it,
+  tr,
+  pt,
+};
+
+export function getT(language: LangCode) {
+  return function t(key: TranslationKey): string {
+    return translations[language]?.[key] ?? translations.en[key] ?? key;
+  };
+}

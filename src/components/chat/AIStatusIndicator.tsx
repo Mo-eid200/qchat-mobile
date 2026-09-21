@@ -1,0 +1,91 @@
+import LottieView from "lottie-react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
+import { moderateScale } from "react-native-size-matters";
+import { useColors } from "../../constants/colors";
+import { useTranslation } from "../../i18n/useTranslation";
+import type { TranslationKey } from "../../i18n";
+import { useAppFont } from "../../lib/useAppFont";
+
+export type AIStage = "thinking" | "analyzing" | "searching" | "generating" | "writing";
+
+const STAGE_KEY: Record<AIStage, TranslationKey> = {
+  thinking: "ai_stage_thinking",
+  analyzing: "ai_stage_analyzing",
+  searching: "ai_stage_searching",
+  generating: "ai_stage_generating",
+  writing: "ai_stage_writing",
+};
+
+const LOTTIE_SOURCE = require("../../../assets/lottie/openqcore-loader.json");
+const LOGO_SOURCE = require("../../../assets/corelogo.png");
+
+// 🔧 عنصر واحد موحّد -- مش متكرر تحت كل رسالة. بيتلصق آخر حاجة في
+// المحادثة بس، وليه حالتين: pending (اللوجو بيتحرك + اسم المرحلة)
+// أو مستقر (اللوجو ثابت + جملة التنويه) لما الرد يخلص.
+export default function AIStatusIndicator({
+  pending,
+  detail,
+}: {
+  pending?: AIStage | null;
+  detail?: string;
+}) {
+  const colors = useColors();
+  const { t } = useTranslation();
+  const fontRegular = useAppFont("regular");
+
+  if (pending) {
+    return (
+      <View style={styles.row}>
+        <View style={styles.lottieWrap}>
+          <LottieView source={LOTTIE_SOURCE} autoPlay loop style={styles.lottie} />
+        </View>
+        <Text style={[styles.label, { fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={1}>
+          {t(STAGE_KEY[pending])}
+          {detail ? <Text style={{ color: colors.textMuted }}> — "{detail}"</Text> : null}
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.row}>
+      <Image source={LOGO_SOURCE} style={styles.staticLogo} resizeMode="contain" />
+      <Text
+        style={[styles.label, styles.disclaimerText, { fontFamily: "PTSerif_400Regular", color: colors.textDisabled }]}
+      >
+        {t("ai_disclaimer")}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: moderateScale(6),
+    paddingVertical: moderateScale(6),
+    paddingHorizontal: moderateScale(8),
+  },
+  lottieWrap: {
+    width: moderateScale(36),
+    height: moderateScale(36),
+    alignItems: "center",
+    justifyContent: "center",
+    margin: -moderateScale(6),
+  },
+  lottie: {
+    width: moderateScale(44),
+    height: moderateScale(44),
+  },
+  staticLogo: {
+    width: moderateScale(18),
+    height: moderateScale(18),
+  },
+  label: {
+    fontSize: moderateScale(13.5),
+  },
+  disclaimerText: {
+    fontSize: moderateScale(11),
+  },
+});

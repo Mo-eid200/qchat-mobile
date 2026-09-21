@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { moderateScale, verticalScale } from "react-native-size-matters";
+import { useColors } from "../constants/colors";
+import { SPACE_MD, SPACE_SM } from "../constants/sizes";
+import { LANGUAGES, useLanguage } from "../context/LanguageContext";
+import { useTheme } from "../context/ThemeContext";
+import { useTranslation } from "../i18n/useTranslation";
+import { useAppFont } from "../lib/useAppFont";
+import { useCurrentUserQuery } from "../hooks/useCurrentUserQuery";
+import { useUnreadCountQuery } from "../hooks/useNotificationsQuery";
+import { useSound } from "../context/SoundContext";
+import { useSecurity } from "../context/SecurityContext";
+import SecuritySection from "./settings/SecuritySection";
+import { LanguagePickerOverlay } from "./LanguagePicker";
+import ModelSelectSheet from "./ModelSelectSheet";
+import { useModelsQuery } from "../hooks/useModelsQuery";
+import AccountCard from "./settings/AccountCard";
+import AIBehaviorSection from "./settings/AIBehaviorSection";
+import AppearanceSection from "./settings/AppearanceSection";
+import HelpSection from "./settings/HelpSection";
+import MemoryManagerSheet from "./settings/MemoryManagerSheet";
+import NotificationsSection from "./settings/NotificationsSection";
+import NotificationsFeedSheet from "./settings/NotificationsFeedSheet";
+import PrivacySection from "./settings/PrivacySection";
+
+const SETTINGS_SOURCE = require("../../assets/setting.png");
+const ICON_SIZE = moderateScale(20);
+const TITLE_SIZE = moderateScale(16);
+
+export default function SettingsPanel({
+  bottomInset = 0,
+  onSignOut,
+}: {
+  bottomInset?: number;
+  onSignOut?: () => void;
+}) {
+  const { data: currentUser } = useCurrentUserQuery();
+  const userName = currentUser?.fullName || currentUser?.email || "...";
+  const userEmail = currentUser?.email ?? "";
+  const insets = useSafeAreaInsets();
+  const fontBold = useAppFont("bold");
+  const { t } = useTranslation();
+  const colors = useColors();
+
+  const { mode: appearanceMode, setMode: setAppearanceMode } = useTheme();
+  const modelsQuery = useModelsQuery(null, null);
+  const models = modelsQuery.data ?? [];
+  const [defaultModelId, setDefaultModelId] = useState<string | null>(null);
+  const [modelSheetOpen, setModelSheetOpen] = useState(false);
+  const [thinkingByDefault, setThinkingByDefault] = useState(true);
+  const [memoryEnabled, setMemoryEnabled] = useState(true);
+  const [memorySheetOpen, setMemorySheetOpen] = useState(false);
+  const [replyNotifications, setReplyNotifications] = useState(true);
+  const { soundsEnabled, setSoundsEnabled } = useSound();
+  const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
+  const [notificationsFeedOpen, setNotificationsFeedOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const { language } = useLanguage();
+  const activeLanguageNative = LANGUAGES.find((l) => l.code === language)?.native ?? "English";
+
+  // 🔧 عدد الإشعارات غير المقروءة -- بيبان جمب صف "Activity" في
+  // الإعدادات، ونفس الكاش (React Query) بيتزامن مع القائمة نفسها.
+  const { data: unreadCount } = useUnreadCountQuery();
+
+  if (!defaultModelId && models.length > 0) setDefaultModelId(models[0].id);
+  const defaultModelName = models.find((m) => m.id === defaultModelId)?.name ?? "...";
+
+  return (
+    <View style={[styles.wrap, { paddingTop: insets.top }]}>
+      <View style={styles.logoHeader}>
+        <Image source={SETTINGS_SOURCE} style={{ width: ICON_SIZE, height: ICON_SIZE }} resizeMode="contain" />
+        <Text style={[styles.logoText, { fontFamily: "PTSerif_700Bold", color: colors.textPrimary }]}>
+          {t("settings_title")}
+        </Text>
+      </View>
+
+      <ScrollView
+        style={styles.scrollFlex}
+        contentContainerStyle={[styles.scroll, { paddingBottom: verticalScale(16) }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <AccountCard name={userName} email={userEmail} onPress={() => {}} />
+
+        <AppearanceSection
+          mode={appearanceMode}
+          onChangeMode={setAppearanceMode}
+          languageLabel={activeLanguageNative}
+          onPressLanguage={() => setLanguagePickerOpen(true)}
+        />
+
+        <AIBehaviorSection
+          defaultModelLabel={defaultModelName}
+          onPressDefaultModel={() => setModelSheetOpen(true)}
+          thinkingByDefault={thinkingByDefault}
+          onToggleThinking={setThinkingByDefault}
+          memoryEnabled={memoryEnabled}
+          onPressMemory={() => setMemorySheetOpen(true)}
+        />
+
+        <NotificationsSection
+          replyNotifications={replyNotifications}
+          onToggleReply={setReplyNotifications}
+          sounds={soundsEnabled}
+          onToggleSounds={setSoundsEnabled}
+          unreadCount={unreadCount}
+          onOpenFeed={() => setNotificationsFeedOpen(true)}
+        />
+
+        <SecuritySection
+          biometricEnabled={biometricLockEnabled}
+          onToggleBiometric={setBiometricLockEnabled}
+          biometricAvailable={biometricAvailable}
+        />
+
+        <PrivacySection
+          onExportData={() => console.log("export data")}
+          onDeleteAllData={() => console.log("delete all data")}
+          onPrivacyPolicy={() => WebBrowser.openBrowserAsync("https://openqcore.com/company/legal/privacy")}
+        />
+
+        <HelpSection
+          onHelpCenter={() => WebBrowser.openBrowserAsync("https://openqcore.com/developers/support")}
+          onWhatsNew={() => WebBrowser.openBrowserAsync("https://openqcore.com/changelog")}
+          onContact={() => WebBrowser.openBrowserAsync("https://openqcore.com/developers/support")}
+        />
+
+        <Pressable style={styles.signOutBtn} onPress={onSignOut}>
+          <Text style={[styles.signOutText, { fontFamily: fontBold, color: colors.destructive }]}>
+            {t("settings_sign_out")}
+          </Text>
+        </Pressable>
+      </ScrollView>
+
+      <ModelSelectSheet
+        visible={modelSheetOpen}
+        onClose={() => setModelSheetOpen(false)}
+        models={models}
+        selectedId={defaultModelId ?? ""}
+        onSelect={(id) => {
+          setDefaultModelId(id);
+          setModelSheetOpen(false);
+        }}
+      />
+
+      <MemoryManagerSheet
+        visible={memorySheetOpen}
+        onClose={() => setMemorySheetOpen(false)}
+        memoryEnabled={memoryEnabled}
+        onToggleMemoryEnabled={setMemoryEnabled}
+      />
+
+      <NotificationsFeedSheet
+        visible={notificationsFeedOpen}
+        onClose={() => setNotificationsFeedOpen(false)}
+      />
+
+      <LanguagePickerOverlay
+        visible={languagePickerOpen}
+        onClose={() => setLanguagePickerOpen(false)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1 },
+  logoHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE_SM,
+    paddingHorizontal: SPACE_MD,
+    paddingTop: verticalScale(10),
+    paddingBottom: verticalScale(8),
+  },
+  logoText: {
+    fontSize: TITLE_SIZE,
+    lineHeight: ICON_SIZE,
+  },
+  scrollFlex: { flex: 1 },
+  scroll: { paddingHorizontal: moderateScale(10), paddingTop: moderateScale(4) },
+  signOutBtn: {
+    alignItems: "center",
+    paddingVertical: moderateScale(14),
+    marginTop: moderateScale(4),
+  },
+  signOutText: { fontSize: moderateScale(13.5) },
+});

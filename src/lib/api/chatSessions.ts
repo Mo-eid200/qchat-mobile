@@ -1,0 +1,182 @@
+import { API_BASE_URL } from "./authApi";
+
+const CHAT_API_PREFIX = "/api/v1";
+
+export type ChatSessionSummary = {
+  id: string;
+  title: string | null;
+  scope: "personal" | "workspace";
+  workspaceId: string | null;
+  agentId: string | null;
+  folderId: string | null;
+  pinned: boolean;
+  starred: boolean;
+  markedUnread: boolean;
+};
+
+export type CreateSessionParams = {
+  title?: string;
+  folderId?: string | null;
+  agentId?: string | null;
+  workspaceId?: string | null;
+};
+
+function buildCreatePayload(params: CreateSessionParams) {
+  const body: Record<string, any> = {
+    title: params.title?.trim() || null,
+    folder_id: params.folderId ?? null,
+  };
+
+  if (params.agentId) {
+    body.kind = "agent";
+    body.agent_id = params.agentId;
+    if (params.workspaceId) body.workspace_id = params.workspaceId;
+    return body;
+  }
+
+  if (params.workspaceId) {
+    body.kind = "workspace";
+    body.workspace_id = params.workspaceId;
+    return body;
+  }
+
+  body.kind = "chat";
+  return body;
+}
+
+// 🔧 نفس منطق buildSessionParams بتاعة الموقع بالظبط -- بتحدد نطاق
+// القائمة المطلوبة (شخصي/Workspace/Agent) كـ query params.
+function buildSessionParams(agentId?: string | null, workspaceId?: string | null) {
+  const params: Record<string, string> = {};
+  if (agentId) {
+    params.kind = "agent";
+    params.agent_id = agentId;
+    if (workspaceId) params.workspace_id = workspaceId;
+    return params;
+  }
+  if (workspaceId) {
+    params.kind = "workspace";
+    params.workspace_id = workspaceId;
+    return params;
+  }
+  params.kind = "chat";
+  return params;
+}
+
+function normalizeSession(raw: any): ChatSessionSummary {
+  return {
+    id: String(raw.id),
+    title: raw.title || null,
+    scope: raw?.workspace_id ? "workspace" : "personal",
+    workspaceId: raw.workspace_id || null,
+    agentId: raw.agent_id || null,
+    folderId: raw.folder_id || null,
+    pinned: Boolean(raw.pinned),
+    starred: Boolean(raw.starred),
+    markedUnread: Boolean(raw.marked_unread),
+  };
+}
+
+function normalizeSessions(raw: any): ChatSessionSummary[] {
+  const source = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw?.items)
+      ? raw.items
+      : Array.isArray(raw?.sessions)
+        ? raw.sessions
+        : Array.isArray(raw?.data)
+          ? raw.data
+          : [];
+  return source.filter(Boolean).map(normalizeSession);
+}
+
+export async function createChatSession(
+  token: string,
+  params: CreateSessionParams = {}
+): Promise<{ id: string } | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}${CHAT_API_PREFIX}/sessions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(buildCreatePayload(params)),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data?.id ? { id: String(data.id) } : null;
+  } catch (error) {
+    console.error("[createChatSession]", error);
+    return null;
+  }
+}
+
+export async function listChatSessions(
+  token: string,
+  agentId?: string | null,
+  workspaceId?: string | null
+): Promise<ChatSessionSummary[]> {
+  try {
+    const params = new URLSearchParams(buildSessionParams(agentId, workspaceId));
+    const url = `${API_BASE_URL}${CHAT_API_PREFIX}/sessions?${params}`;
+    // ✅ FIX: GET /sessions reads space context from request.state
+    // (set by middleware from X-Space-Type/X-Workspace-ID headers —
+    // see app/api/deps/workspace_deps.py's get_space_type()), NOT
+    // from the workspace_id query param the URL already carries.
+    // Without these headers, the backend defaulted to space_type
+    // "personal" while kind="workspace" was still in the query
+    // string, and validate_list_runtime_filters() rejected the
+    // mismatch with a 400 — so "WORKSPACE CHATS" always came back
+    // empty (using the personal list) or errored, matching every
+    // other endpoint in this app that already sends these headers
+    // explicitly (chatStream.ts, voiceChatStream.ts, etc).
+    const isWorkspace = !!workspaceId;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "X-Space-Type": isWorkspace ? "workspace" : "user",
+        "X-Scope-Type": isWorkspace ? "workspace" : "user",
+        ...(isWorkspace ? { "X-Workspace-ID": workspaceId as string } : {}),
+      },
+    });
+    if (!response.ok) return [];
+    return normalizeSessions(await response.json());
+  } catch (error) {
+    console.error("[listChatSessions]", error);
+    return [];
+  }
+}
+
+// 🔧 مبسّطة لاحتياجات الموبايل الحالية -- بنستخرج بس role/content
+// من كل رسالة (صور/ملفات/صوت هنضيفهم لاحقًا لما نبني زرار المرفقات).
+export async function getChatSessionMessages(
+  token: string,
+  sessionId: string
+): Promise<{ id: string; role: "user" | "assistant"; text: string; createdAt: number }[]> {
+  try {
+    const response = await fetch(`${API_BASE_URL}${CHAT_API_PREFIX}/sessions/${sessionId}/messages`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return [];
+    const raw = await response.json();
+    const source = Array.isArray(raw)
+      ? raw
+      : Array.isArray(raw?.items)
+        ? raw.items
+        : Array.isArray(raw?.messages)
+          ? raw.messages
+          : Array.isArray(raw?.data)
+            ? raw.data
+            : [];
+
+    return source
+      .filter((m: any) => m?.role === "user" || m?.role === "assistant")
+      .map((m: any, i: number) => ({
+        id: m?.id ? String(m.id) : `m-${i}`,
+        role: m.role as "user" | "assistant",
+        text: typeof m?.content === "string" ? m.content : "",
+        createdAt: m?.created_at ? new Date(m.created_at).getTime() : Date.now(),
+      }));
+  } catch (error) {
+    console.error("[getChatSessionMessages]", error);
+    return [];
+  }
+}
