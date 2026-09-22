@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
-import * as Speech from "expo-speech";
-import { useEffect, useState } from "react";
+import { createAudioPlayer } from "expo-audio";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
@@ -10,18 +10,28 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import MarkdownContent from "./MarkdownContent";
+import { fetchMessageTTS } from "../../lib/api/voiceChat";
+import { getStoredToken } from "../../lib/api/authStorage";
+import { useWorkspace } from "../../context/WorkspaceContext";
 
 const TRUNCATE_LENGTH = 600;
 
 export default function AssistantMessage({
   text,
   streaming,
+  messageId,
 }: {
   text: string;
   streaming?: boolean;
+  // ✅ Stable per-message key for the persistent TTS cache in
+  // voiceChat.ts — same audio file is reused on every replay
+  // (including after an app restart) instead of re-fetching from
+  // the backend each press.
+  messageId?: string;
 }) {
   const colors = useColors();
   const { t } = useTranslation();
+  const { activeWorkspace } = useWorkspace();
   const isArabic = isArabicText(text);
   const fontRegular = fontFor(isArabic ? "ar" : "en", "regular");
   const [expanded, setExpanded] = useState(false);
@@ -31,13 +41,22 @@ export default function AssistantMessage({
   // تلقائي كمان لو المكوّن اختفى (المستخدم غيّر شات مثلًا) عشان
   // الصوت مايفضلش شغال ورا المستخدم.
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
+  const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
 
   const isLong = !streaming && text.length > TRUNCATE_LENGTH;
   const displayText = isLong && !expanded ? `${text.slice(0, TRUNCATE_LENGTH).trimEnd()}…` : text;
 
+  function stopSpeaking() {
+    playerRef.current?.pause();
+    playerRef.current?.remove();
+    playerRef.current = null;
+    setIsSpeaking(false);
+  }
+
   useEffect(() => {
     return () => {
-      Speech.stop();
+      stopSpeaking();
     };
   }, []);
 
@@ -47,33 +66,45 @@ export default function AssistantMessage({
     setTimeout(() => setCopied(false), 1600);
   }
 
-  function handleListen() {
-    console.log("[speech] button pressed, isSpeaking:", isSpeaking);
+  // ✅ FIX: was using the device's built-in expo-speech engine — the
+  // reply text never actually went to the backend at all, so this
+  // bypassed OpenQCore's real TTS pipeline (billing, voice quality,
+  // and consistency with the voice recording feature). Now calls
+  // POST /voice/tts (same endpoint text-to-speech uses standalone,
+  // no session/audio-file required) and plays the returned audio
+  // through expo-audio, matching the voice pipeline's playback.
+  async function handleListen() {
     if (isSpeaking) {
-      Speech.stop();
-      setIsSpeaking(false);
+      stopSpeaking();
       return;
     }
-    setIsSpeaking(true);
-    console.log("[speech] calling Speech.speak with text length:", text.length, "language:", isArabic ? "ar-SA" : "en-US");
-    Speech.speak(text, {
-      language: isArabic ? "ar-SA" : "en-US",
-      onStart: () => console.log("[speech] onStart fired"),
-      onDone: () => {
-        console.log("[speech] onDone fired");
-        setIsSpeaking(false);
-      },
-      onStopped: () => {
-        console.log("[speech] onStopped fired");
-        setIsSpeaking(false);
-      },
-      onError: (err: any) => {
-        console.log("[speech] onError message:", err?.message);
-        console.log("[speech] onError code:", err?.code);
-        console.log("[speech] onError full:", JSON.stringify(err));
-        setIsSpeaking(false);
-      },
-    });
+    setIsLoadingSpeech(true);
+    try {
+      const token = await getStoredToken();
+      if (!token) return;
+      const audioUri = await fetchMessageTTS(
+        token,
+        text,
+        isArabic ? "ar" : "en",
+        messageId,
+        activeWorkspace ? "workspace" : "user",
+        activeWorkspace?.id ?? null
+      );
+      if (!audioUri) return;
+
+      const player = createAudioPlayer(audioUri);
+      playerRef.current = player;
+      player.addListener("playbackStatusUpdate", (status: any) => {
+        if (status?.didJustFinish) {
+          setIsSpeaking(false);
+          playerRef.current = null;
+        }
+      });
+      player.play();
+      setIsSpeaking(true);
+    } finally {
+      setIsLoadingSpeech(false);
+    }
   }
 
   function toggleFeedback(value: "up" | "down") {

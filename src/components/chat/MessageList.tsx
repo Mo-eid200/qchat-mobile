@@ -46,7 +46,7 @@ export default function MessageList({
             onEdit={() => onEditMessage?.(item.id)}
           />
         ) : (
-          <AssistantMessage text={item.text} streaming={item.streaming} />
+          <AssistantMessage text={item.text} streaming={item.streaming} messageId={item.id} />
         )
       }
       ListFooterComponent={

@@ -95,9 +95,27 @@ export async function createChatSession(
   params: CreateSessionParams = {}
 ): Promise<{ id: string } | null> {
   try {
+    // ✅ FIX: same root cause as listChatSessions() — the backend
+    // reads space context from request.state (X-Space-Type/
+    // X-Workspace-ID headers), not from the JSON body's
+    // workspace_id field alone. Without these headers, session
+    // creation for a workspace could fail (space_type defaulting to
+    // "personal" while kind="workspace" is in the body), leaving
+    // ensureSession() with no real session id — which is exactly
+    // what surfaced as "Couldn't start a session" when voice was the
+    // first message (voice always calls ensureSession() itself,
+    // unlike typed chat which usually already has a session by the
+    // time this matters).
+    const isWorkspace = !!params.workspaceId;
     const response = await fetch(`${API_BASE_URL}${CHAT_API_PREFIX}/sessions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        "X-Space-Type": isWorkspace ? "workspace" : "user",
+        "X-Scope-Type": isWorkspace ? "workspace" : "user",
+        ...(isWorkspace ? { "X-Workspace-ID": params.workspaceId as string } : {}),
+      },
       body: JSON.stringify(buildCreatePayload(params)),
     });
     if (!response.ok) return null;
