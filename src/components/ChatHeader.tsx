@@ -42,16 +42,12 @@ export default function ChatHeader({
   const [menuAnchor, setMenuAnchor] = useState<Anchor | null>(null);
   const dotsBtnRef = useRef<View>(null);
 
-  // 🔧 اسم البراند "QChat" بيظهر بس لما الشات يبدأ (hasSession=true)،
-  // بتلاشي ناعم تدريجي (600ms) -- مش ظهور فجائي، إحساس "فخم" هادئ
-  // متماشي مع باقي انتقالات التطبيق.
+  // The QChat wordmark is always in the header (on the welcome screen too);
+  // it fades in once when the screen opens.
   const titleOpacity = useSharedValue(0);
   useEffect(() => {
-    titleOpacity.value = withTiming(hasSession ? 1 : 0, {
-      duration: 600,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [hasSession]);
+    titleOpacity.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) });
+  }, []);
   const titleAnimStyle = useAnimatedStyle(() => ({
     opacity: titleOpacity.value,
   }));
