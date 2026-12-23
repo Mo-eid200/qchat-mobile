@@ -64,6 +64,7 @@ export function useVoiceChat({
   // arrive, same as the web's playNextInQueue().
   const audioQueueRef = useRef<string[]>([]);
   const isPlayingQueueRef = useRef(false);
+  const currentPlayerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
 
   const playNextInQueue = useCallback(() => {
     if (isPlayingQueueRef.current) return;
@@ -76,8 +77,13 @@ export function useVoiceChat({
     setIsSpeaking(true);
     try {
       const player = createAudioPlayer(next);
+      currentPlayerRef.current = player;
       player.addListener("playbackStatusUpdate", (status: any) => {
         if (status?.didJustFinish) {
+          try {
+            player.remove();
+          } catch {}
+          if (currentPlayerRef.current === player) currentPlayerRef.current = null;
           isPlayingQueueRef.current = false;
           playNextInQueue();
         }
@@ -109,8 +115,15 @@ export function useVoiceChat({
   async function stopRecordingAndSend() {
     setIsRecording(false);
     await audioRecorder.stop();
+    // back to playback mode: with recording still on, iOS plays the reply
+    // through the quiet call earpiece (or not at all)
+    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
     const uri = audioRecorder.uri;
-    if (!uri || !modelId) return;
+    if (!uri) return;
+    if (!modelId) {
+      setError("Choose a model first.");
+      return;
+    }
 
     setIsProcessing(true);
     setVoiceStage(null);
@@ -159,9 +172,10 @@ export function useVoiceChat({
                 onMessages(evt.user_text, evt.response_text || responseText);
               }
             } else if (evt.type === "error") {
-              // handled in onError below, via streamVoiceChat's own
-              // status-code branch — this event type is for
-              // mid-stream errors the backend might still emit.
+              // an error after the stream started (speech not clear, a limit…)
+              const code = evt.code || "";
+              if (["WALLET_EXHAUSTED", "FREE_LIMIT_REACHED", "UPGRADE_REQUIRED"].includes(code)) onQuotaExceeded?.();
+              else setError(evt.message || "The voice reply didn't finish. Please try again.");
             }
           },
           onDone: () => {
@@ -170,7 +184,7 @@ export function useVoiceChat({
           },
           onError: (message, code) => {
             setIsProcessing(false);
-            if (code === "WALLET_EXHAUSTED" || code === "FREE_LIMIT_REACHED") {
+            if (code === "WALLET_EXHAUSTED" || code === "FREE_LIMIT_REACHED" || code === "UPGRADE_REQUIRED") {
               onQuotaExceeded?.();
             } else {
               setError(message);
@@ -186,12 +200,24 @@ export function useVoiceChat({
 
   function cancelRecording() {
     setIsRecording(false);
-    audioRecorder.stop().catch(() => {});
+    audioRecorder
+      .stop()
+      .catch(() => {})
+      .finally(() => setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {}));
   }
 
   function stopSpeaking() {
     audioQueueRef.current = [];
     isPlayingQueueRef.current = false;
+    // stop the clip that's playing now, not just the ones still queued
+    const p = currentPlayerRef.current;
+    currentPlayerRef.current = null;
+    if (p) {
+      try {
+        p.pause();
+        p.remove();
+      } catch {}
+    }
     setIsSpeaking(false);
   }
 

@@ -65,8 +65,15 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
     console.log("[push] obtained Expo push token:", tokenResponse.data);
     return tokenResponse.data;
-  } catch (error) {
-    console.error("[push] failed to get push token", error);
+  } catch (error: any) {
+    // Android needs Firebase (google-services.json + FCM key on EAS) before
+    // a push token exists; until then the app simply runs without push.
+    const msg = String(error?.message || error);
+    if (/Firebase|googleServicesFile|FCM/i.test(msg)) {
+      console.log("[push] Android push isn't set up yet (Firebase). Skipping.");
+    } else {
+      console.log("[push] couldn't get a push token:", msg);
+    }
     return null;
   }
 }

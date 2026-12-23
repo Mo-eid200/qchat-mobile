@@ -1,3 +1,4 @@
+import { fetch as expoFetch } from "expo/fetch";
 import { API_BASE_URL } from "./authApi";
 import { ApiError, readApiError, scopeHeaders } from "./client";
 
@@ -5,8 +6,8 @@ import { ApiError, readApiError, scopeHeaders } from "./client";
 // The chat stream (POST /api/v1/chat/completions, stream: true), read the
 // same way the website reads it: text deltas, live status lines ("Searching
 // the web…"), media and cards in `payload`, and errors that arrive inside
-// the stream as well as before it. XMLHttpRequest because incremental
-// reading of a fetch body isn't reliable in React Native.
+// the stream as well as before it. Read with expo/fetch, which streams the
+// response body natively.
 // =====================================================================
 
 export type StreamAttachmentPayload = {
@@ -45,8 +46,7 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
   const { token, sessionId, model, messages, workspaceId, agentId, onDelta, onStatus, onPayload, onDone, onError } =
     params;
 
-  const xhr = new XMLHttpRequest();
-  let processedLength = 0;
+  const controller = new AbortController();
   let buffer = "";
   let finished = false;
   let aborted = false;
@@ -56,10 +56,6 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
     finished = true;
     onError(err);
   }
-
-  xhr.open("POST", `${API_BASE_URL}/api/v1/chat/completions`);
-  xhr.setRequestHeader("Content-Type", "application/json");
-  Object.entries(scopeHeaders(token, { workspaceId, agentId })).forEach(([k, v]) => xhr.setRequestHeader(k, v));
 
   function handleEvent(data: string) {
     if (!data || data === "[DONE]") return;
@@ -80,76 +76,85 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
     const delta = json?.choices?.[0]?.delta ?? {};
 
     const status = delta?.status;
-    if (status && (status.stage || status.detail)) {
-      onStatus?.({ stage: status.stage, detail: status.detail });
-    }
+    if (status && (status.stage || status.detail)) onStatus?.({ stage: status.stage, detail: status.detail });
 
     const payload = delta?.payload ?? json?.payload;
-    if (payload && typeof payload === "object" && Object.keys(payload).length) {
-      onPayload?.(payload);
-    }
+    if (payload && typeof payload === "object" && Object.keys(payload).length) onPayload?.(payload);
 
     if (typeof delta?.content === "string" && delta.content) onDelta(delta.content);
   }
 
+  /** Server-Sent Events: events end with a blank line; each "data:" line carries JSON. */
   function processBuffer(flush = false) {
+    buffer = buffer.replace(/\r\n/g, "\n");
     let boundary: number;
     while ((boundary = buffer.indexOf("\n\n")) !== -1) {
       const chunk = buffer.slice(0, boundary);
       buffer = buffer.slice(boundary + 2);
-      chunk
-        .split("\n")
-        .filter((l) => l.startsWith("data:"))
-        .forEach((l) => handleEvent(l.slice(5).trim()));
-      if (finished) return;
+      for (const line of chunk.split("\n")) {
+        if (line.startsWith("data:")) handleEvent(line.slice(5).trim());
+        if (finished) return;
+      }
     }
-    if (flush && buffer.trim().startsWith("data:")) {
-      handleEvent(buffer.trim().slice(5).trim());
+    if (flush) {
+      for (const line of buffer.split("\n")) if (line.startsWith("data:")) handleEvent(line.slice(5).trim());
       buffer = "";
     }
   }
 
-  xhr.onprogress = () => {
-    if (xhr.status && (xhr.status < 200 || xhr.status >= 300)) return; // read the error body on load
-    const newText = xhr.responseText.slice(processedLength);
-    processedLength = xhr.responseText.length;
-    buffer += newText;
-    processBuffer();
-  };
+  (async () => {
+    try {
+      // expo/fetch streams the body on Android and iOS: each chunk is read as
+      // it arrives, so the reply appears word by word.
+      const res = await expoFetch(`${API_BASE_URL}/api/v1/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+          ...scopeHeaders(token, { workspaceId, agentId }),
+        },
+        body: JSON.stringify({ model, session_id: sessionId, messages: messages.slice(-20), stream: true }),
+        signal: controller.signal,
+      });
 
-  xhr.onload = () => {
-    if (xhr.status < 200 || xhr.status >= 300) {
-      fail(readApiError(xhr.responseText || "", xhr.status));
-      return;
+      if (!res.ok) {
+        fail(readApiError(await res.text().catch(() => ""), res.status));
+        return;
+      }
+
+      const reader = res.body?.getReader();
+      if (!reader) {
+        // no streaming body on this platform: read it whole
+        buffer += await res.text();
+        processBuffer(true);
+      } else {
+        const decoder = new TextDecoder();
+        while (!finished) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          processBuffer();
+        }
+        buffer += decoder.decode();
+        processBuffer(true);
+        if (finished) reader.cancel().catch(() => {});
+      }
+
+      if (!finished) {
+        finished = true;
+        onDone();
+      }
+    } catch (e: any) {
+      if (aborted) return;
+      fail(new ApiError("No connection. Check your internet and try again.", 0, "NETWORK"));
     }
-    buffer += xhr.responseText.slice(processedLength);
-    processedLength = xhr.responseText.length;
-    processBuffer(true);
-    if (!finished) {
-      finished = true;
-      onDone();
-    }
-  };
-
-  xhr.onerror = () => {
-    if (!aborted) fail(new ApiError("No connection. Check your internet and try again.", 0, "NETWORK"));
-  };
-  xhr.ontimeout = () => fail(new ApiError("The reply took too long. Please try again.", 0, "TIMEOUT"));
-
-  xhr.send(
-    JSON.stringify({
-      model,
-      session_id: sessionId,
-      messages: messages.slice(-20),
-      stream: true,
-    })
-  );
+  })();
 
   return {
     abort: () => {
       aborted = true;
       finished = true;
-      xhr.abort();
+      controller.abort();
     },
   };
 }

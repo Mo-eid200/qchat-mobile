@@ -24,7 +24,6 @@ import ProjectsSection from "./conversations/ProjectsSection";
 import ScopeButton, { useScopeAccentColor } from "./conversations/ScopeButton";
 import ScopeSwitcher from "./conversations/ScopeSwitcher";
 import SessionMenuSheet from "./SessionMenuSheet";
-import SidebarLogoHeader from "./conversations/SidebarLogoHeader";
 import WorkspacePickerSheet from "./conversations/WorkspacePickerSheet";
 
 type Section = "chats" | "projects" | "agents" | "members";
@@ -143,7 +142,6 @@ export default function ConversationsPanel({
 
   return (
     <View style={[styles.wrap, { paddingTop: insets.top }]}>
-      <SidebarLogoHeader />
       <ScopeSwitcher
         environment={environment}
         onChangeEnvironment={handleChangeEnvironment}

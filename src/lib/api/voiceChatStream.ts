@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "./authApi";
+import { readApiError, scopeHeaders } from "./client";
 
 const VOICE_PREFIX = "/api/v1/voice";
 
@@ -55,11 +56,11 @@ export function streamVoiceChat(params: VoiceStreamParams): VoiceStreamHandle {
   let aborted = false;
 
   xhr.open("POST", `${API_BASE_URL}${VOICE_PREFIX}/chat/meta`);
-  xhr.setRequestHeader("Authorization", `Bearer ${token}`);
   const isWorkspace = spaceType === "workspace" && !!workspaceId;
-  xhr.setRequestHeader("X-Space-Type", isWorkspace ? "workspace" : "user");
-  xhr.setRequestHeader("X-Scope-Type", isWorkspace ? "workspace" : "user");
-  if (isWorkspace) xhr.setRequestHeader("X-Workspace-ID", workspaceId as string);
+  Object.entries(scopeHeaders(token, { workspaceId: isWorkspace ? workspaceId : null })).forEach(([k, v]) =>
+    xhr.setRequestHeader(k, v)
+  );
+  xhr.timeout = 180000;
 
   function processBuffer() {
     let boundary: number;
@@ -91,18 +92,12 @@ export function streamVoiceChat(params: VoiceStreamParams): VoiceStreamHandle {
   xhr.onload = () => {
     if (aborted) return;
     if (xhr.status < 200 || xhr.status >= 300) {
-      // ✅ Same shape the backend's WALLET_EXHAUSTED/FREE_LIMIT_REACHED
-      // errors use: {"success":false,"error":{"code":"...","message":"..."}}
-      let code: string | undefined;
-      let message = xhr.responseText || `API error ${xhr.status}`;
-      try {
-        const parsed = JSON.parse(xhr.responseText);
-        const errObj = parsed?.error ?? parsed;
-        code = errObj?.code;
-        if (errObj?.message) message = errObj.message;
-      } catch {
-        // not JSON — keep raw text
-      }
+      const err = readApiError(xhr.responseText || "", xhr.status);
+      const message =
+        xhr.status === 422 ? "I couldn't hear that clearly. Try again a little closer to the mic."
+        : /too small/i.test(err.message) ? "That was too short. Hold the mic a moment longer."
+        : err.message;
+      const code = err.code || undefined;
       onError(message, code);
       return;
     }
@@ -111,10 +106,10 @@ export function streamVoiceChat(params: VoiceStreamParams): VoiceStreamHandle {
   };
 
   xhr.onerror = () => {
-    if (!aborted) onError("Network error");
+    if (!aborted) onError("No connection. Check your internet and try again.");
   };
   xhr.ontimeout = () => {
-    if (!aborted) onError("Request timed out");
+    if (!aborted) onError("The voice reply took too long. Please try again.");
   };
 
   const formData = new FormData();
