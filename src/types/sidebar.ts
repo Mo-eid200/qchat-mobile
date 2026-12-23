@@ -32,4 +32,10 @@ export type WorkspaceSummary = {
   id: string;
   name: string;
   plan?: string;
+  planName?: string | null;
+  planId?: number | null;
+  role?: string;
+  walletBalance?: number;
+  percentageUsed?: number;
+  renewsAt?: string | null;
 };

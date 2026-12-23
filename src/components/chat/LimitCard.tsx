@@ -1,16 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
 
-// Plans are managed on the website, the same plans and checkout as the
-// web app. (Store rules on selling digital plans inside a mobile app vary
-// by country: see the README before publishing.)
-export const PLANS_URL = "https://www.chatqxt.com/qxt-chat";
+import { useBilling } from "../../context/BillingContext";
 
 /**
  * A limit was reached (today's free messages, or Q-Power ran out): a calm
@@ -22,6 +18,7 @@ export default function LimitCard({ message }: { message: string }) {
   const fontBold = useAppFont("bold");
   const fontRegular = useAppFont("regular");
   const fontSemibold = useAppFont("semibold");
+  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
 
   const wallet = /q-?power|balance|wallet/i.test(message);
   const title = wallet ? t("limit_wallet_title") : t("limit_free_title");
@@ -56,14 +53,25 @@ export default function LimitCard({ message }: { message: string }) {
         ))}
       </View>
 
-      <Pressable
-        onPress={() => WebBrowser.openBrowserAsync(PLANS_URL).catch(() => {})}
-        style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
-        accessibilityRole="button"
-      >
-        <Feather name="zap" size={moderateScale(15)} color="#0b0f19" />
-        <Text style={[styles.ctaText, { fontFamily: fontSemibold }]}>{t("limit_upgrade")}</Text>
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={() => openPlans()}
+          style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+          accessibilityRole="button"
+        >
+          <Feather name="zap" size={moderateScale(15)} color="#0b0f19" />
+          <Text style={[styles.ctaText, { fontFamily: fontSemibold }]}>{t("limit_upgrade")}</Text>
+        </Pressable>
+        {canBuyAddOns && (
+          <Pressable
+            onPress={openAddOns}
+            style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.secondaryText, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("billing_add_qpower")}</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -94,9 +102,17 @@ const styles = StyleSheet.create({
   perks: { marginTop: verticalScale(12), gap: verticalScale(6) },
   perk: { flexDirection: "row", alignItems: "center", gap: scale(6) },
   perkText: { fontSize: moderateScale(12.5) },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: scale(8), marginTop: verticalScale(14) },
+  secondary: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: moderateScale(12),
+    paddingHorizontal: moderateScale(14),
+    height: moderateScale(42),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  secondaryText: { fontSize: moderateScale(13.5) },
   cta: {
-    marginTop: verticalScale(14),
-    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     gap: scale(7),

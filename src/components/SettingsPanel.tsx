@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PlanCard from "./settings/PlanCard";
 import { exportMyData } from "../lib/api/account";
 import DeleteAccountSheet from "./settings/DeleteAccountSheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -98,6 +99,8 @@ export default function SettingsPanel({
         showsVerticalScrollIndicator={false}
       >
         <AccountCard name={userName} email={userEmail} onPress={() => {}} />
+
+        <PlanCard />
 
         <AppearanceSection
           mode={appearanceMode}

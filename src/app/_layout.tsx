@@ -21,6 +21,7 @@ import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif
 import { LanguageProvider } from "../context/LanguageContext";
 import { WorkspaceProvider } from "../context/WorkspaceContext";
 import { AgentRuntimeProvider } from "../context/AgentRuntimeContext";
+import { BillingProvider } from "../context/BillingContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { AccentProvider } from "../context/AccentContext";
 import { SoundProvider } from "../context/SoundContext";
@@ -101,9 +102,11 @@ export default function RootLayout() {
               <LanguageProvider>
                 <WorkspaceProvider>
                   <AgentRuntimeProvider>
-                    <AppLockGate>
-                      <AppShell />
-                    </AppLockGate>
+                    <BillingProvider>
+                      <AppLockGate>
+                        <AppShell />
+                      </AppLockGate>
+                    </BillingProvider>
                   </AgentRuntimeProvider>
                 </WorkspaceProvider>
               </LanguageProvider>
