@@ -81,25 +81,38 @@ export async function fetchVoiceAudio(
 
     if (!response.ok) return null;
 
-    const blob = await response.blob();
-    return await blobToLocalFile(blob);
+    return await responseToLocalFile(response);
   } catch (error) {
     console.error("[fetchVoiceAudio]", error);
     return null;
   }
 }
 
-async function blobToLocalFile(blob: Blob): Promise<string> {
+// ✅ FIX: base64-encodes the ArrayBuffer manually instead of going
+// through response.blob() + FileReader.readAsDataURL() — React
+// Native's Blob polyfill copies the whole response into its native
+// blob store and re-reads it back through base64 encoding (the
+// perf warning this was raised to fix), doing that work TWICE
+// (once implicitly inside blob(), once again in readAsDataURL()).
+// response.arrayBuffer() skips the Blob step entirely; the manual
+// chunk-by-chunk btoa() loop below avoids the classic
+// call-stack-overflow that String.fromCharCode(...bigArray) hits on
+// large audio files.
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
+  }
+  return btoa(binary);
+}
+
+async function responseToLocalFile(response: Response): Promise<string> {
   const { File, Paths } = await import("expo-file-system");
-  const base64 = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = reader.result as string;
-      resolve(result.split(",")[1] ?? "");
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  const buffer = await response.arrayBuffer();
+  const base64 = arrayBufferToBase64(buffer);
 
   const file = new File(Paths.cache, `voice-reply-${Date.now()}.mp3`);
   if (file.exists) file.delete();
@@ -119,17 +132,10 @@ async function getCachedTTSPath(messageId: string): Promise<string | null> {
   return file.exists ? file.uri : null;
 }
 
-async function saveTTSToCache(messageId: string, blob: Blob): Promise<string> {
+async function saveTTSToCache(messageId: string, response: Response): Promise<string> {
   const { File, Paths } = await import("expo-file-system");
-  const base64 = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = reader.result as string;
-      resolve(result.split(",")[1] ?? "");
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  const buffer = await response.arrayBuffer();
+  const base64 = arrayBufferToBase64(buffer);
 
   const { Directory } = await import("expo-file-system");
   const dir = new Directory(Paths.document, "tts-cache");
@@ -186,9 +192,8 @@ export async function fetchMessageTTS(
 
     if (!response.ok) return null;
 
-    const blob = await response.blob();
-    if (messageId) return await saveTTSToCache(messageId, blob);
-    return await blobToLocalFile(blob);
+    if (messageId) return await saveTTSToCache(messageId, response);
+    return await responseToLocalFile(response);
   } catch (error) {
     console.error("[fetchMessageTTS]", error);
     return null;

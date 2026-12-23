@@ -93,11 +93,29 @@ export default function CodeBlock({
           (زي <code>) مش موجودة في React Native، فبتوقّع التطبيق.
           دلوقتي نص Monospace عادي من غير تلوين حسب نوع الكود -- أضمن
           وأثبت، ونقدر نرجع نضيف تلوين حقيقي بمكتبة تانية بعدين. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.codeScroll}>
-        <Text style={[styles.codeText, { color: colors.textPrimary }]} selectable>
-          {displayCode}
-        </Text>
-      </ScrollView>
+      {/* ✅ Line numbers — matches the web's ChatMessages.tsx layout:
+          a fixed left column of numbers (semi-transparent blue,
+          right-aligned) that stays put while the code itself scrolls
+          horizontally, rather than sitting inside the same scroll
+          view (which would scroll the numbers off-screen too). */}
+      <View style={styles.codeRow}>
+        <View style={styles.lineNumbers}>
+          {displayCode.split("\n").map((_, i) => (
+            <Text
+              key={i}
+              style={[styles.lineNumberText, { color: `${colors.accentBlue}66` }]}
+            >
+              {i + 1}
+            </Text>
+          ))}
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.codeScroll}>
+          <Text style={[styles.codeText, { color: colors.textPrimary }]} selectable>
+            {displayCode}
+          </Text>
+        </ScrollView>
+      </View>
 
       {collapsed && shouldOfferCollapse && (
         <Text style={[styles.moreLines, { color: colors.accentBlue, borderTopColor: colors.border }]}>

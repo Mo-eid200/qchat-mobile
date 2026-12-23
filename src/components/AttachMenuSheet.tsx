@@ -37,7 +37,7 @@ export default function AttachMenuSheet({
   const fontBold = useAppFont("bold");
 
   return (
-    <BottomSheet visible={visible} onClose={onClose}>
+    <BottomSheet visible={visible} onClose={onClose} bottomOffset={150}>
       <View style={styles.header}>
         <Pressable onPress={onClose} hitSlop={12}>
           <Feather name="x" size={22} color={colors.textSecondary} />

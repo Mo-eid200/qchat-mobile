@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GoldQLogo } from "./GoldQLogo";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
-import { FONT_HEADING, RADIUS_LG, SPACE_MD, SPACE_SM } from "../constants/sizes";
+import { RADIUS_LG, SPACE_MD, SPACE_SM } from "../constants/sizes";
 import { useAppFont } from "../lib/useAppFont";
 import NewChatIcon from "./icons/NewChatIcon";
 import type { Anchor } from "./PopoverMenu";
@@ -71,15 +72,9 @@ export default function ChatHeader({
       onLayout={(e) => onHeightChange?.(e.nativeEvent.layout.height)}
     >
       <View style={styles.titleArea}>
-        <Animated.Text
-          style={[
-            styles.title,
-            { fontFamily: "PTSerif_700Bold", color: colors.textPrimary },
-            titleAnimStyle,
-          ]}
-        >
-          Q Chat
-        </Animated.Text>
+        <Animated.View style={titleAnimStyle}>
+          <GoldQLogo size={28} chatColor={colors.textPrimary} />
+        </Animated.View>
       </View>
 
       <View style={styles.actions}>
@@ -132,9 +127,6 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   titleArea: { flex: 1, paddingRight: SPACE_SM },
-  title: {
-    fontSize: FONT_HEADING,
-  },
   actions: {
     flexDirection: "row",
     alignItems: "center",

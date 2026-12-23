@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,12 +10,20 @@ import { useAgentRuntime } from "../context/AgentRuntimeContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { useModelsQuery } from "../hooks/useModelsQuery";
 import { useVoiceChat } from "../hooks/useVoiceChat";
-import { VoiceOrbOverlay } from "./VoiceOrbOverlay";
 import { useTranslation } from "../i18n/useTranslation";
 import { useAppFont } from "../lib/useAppFont";
 import AttachMenuSheet from "./AttachMenuSheet";
-import ModelSelectSheet from "./ModelSelectSheet";
 import EffortSelectSheet, { type EffortLevel } from "./EffortSelectSheet";
+import ModelSelectSheet from "./ModelSelectSheet";
+import { VoiceOrbOverlay } from "./VoiceOrbOverlay";
+
+export type ChatAttachment = {
+  id: string;
+  uri: string;
+  name: string;
+  mimeType: string;
+  size?: number;
+};
 
 export default function ChatFooterBar({
   onSend,
@@ -24,7 +33,12 @@ export default function ChatFooterBar({
   onVoiceMessages,
   quotaMessage,
 }: {
-  onSend: (text: string, modelId: string, effort: EffortLevel) => void;
+  onSend: (
+  text: string,
+  modelId: string,
+  effort: EffortLevel,
+  attachments: ChatAttachment[]
+) => void;
   thinkingMode?: boolean;
   onHeightChange?: (height: number) => void;
   ensureSession: (token: string) => Promise<string | null>;
@@ -41,6 +55,7 @@ export default function ChatFooterBar({
   const fontRegular = useAppFont("regular");
   const fontSemibold = useAppFont("semibold");
   const [text, setText] = useState("");
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [modelId, setModelId] = useState<string | null>(null);
   const [effort, setEffort] = useState<EffortLevel>("medium");
   const [effortSheetOpen, setEffortSheetOpen] = useState(false);
@@ -95,13 +110,52 @@ export default function ChatFooterBar({
 
   const selectedModel = models.find((m) => m.id === modelId);
   const hasText = text.trim().length > 0;
+  const canSend = hasText || attachments.length > 0;
 
   function handleSend() {
-    if (!hasText || !modelId) return;
-    onSend(text.trim(), modelId, effort);
-    setText("");
+  if (!canSend || !modelId) return;
+
+  onSend(
+    text.trim(),
+    modelId,
+    effort,
+    attachments
+  );
+
+  setText("");
+  setAttachments([]);
+}
+
+async function handleCameraPress() {
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+  if (!permission.granted) {
+    return;
   }
 
+  const result = await ImagePicker.launchCameraAsync({
+    mediaTypes: ["images"],
+    quality: 0.9,
+    allowsEditing: false,
+  });
+
+  if (result.canceled || !result.assets?.length) {
+    return;
+  }
+
+  const asset = result.assets[0];
+
+  const attachment: ChatAttachment = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    uri: asset.uri,
+    name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+    mimeType: asset.mimeType ?? "image/jpeg",
+    size: asset.fileSize,
+  };
+
+  setAttachments((current) => [...current, attachment]);
+  setAttachSheetOpen(false);
+}
   const footerBottomPadding = Math.max(insets.bottom, verticalScale(6)) + verticalScale(8);
 
   return (
@@ -209,6 +263,7 @@ export default function ChatFooterBar({
         onToggleResearch={setResearch}
         webSearchEnabled={webSearch}
         onToggleWebSearch={setWebSearch}
+        onCameraPress={handleCameraPress}
       />
 
       <EffortSelectSheet

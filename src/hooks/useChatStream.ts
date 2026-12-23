@@ -16,14 +16,21 @@ export function useChatStream({
   setPendingStage,
   agentId,
   workspaceId,
+  onDocumentDetected,
 }: {
   setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
   setPendingStage: React.Dispatch<React.SetStateAction<AIStage | null>>;
   agentId?: string | null;
   workspaceId?: string | null;
+  onDocumentDetected?: (doc: { url: string; title: string; format: "pdf" | "docx" | "xlsx" | "pptx" }) => void;
 }) {
   const { soundsEnabled } = useSound();
   const [sending, setSending] = useState(false);
+  // ✅ Reset per message-turn (see sendMessage below) so a NEW
+  // document link in a later reply can still be detected — without
+  // this, only the very first document link in the whole session
+  // would ever open the panel.
+  const documentDetectedRef = useRef(false);
   // ✅ WALLET_EXHAUSTED/FREE_LIMIT_REACHED shown as a single banner
   // below the composer (same pattern as useVoiceChat's error), never
   // as a chat bubble — appendError() below routes these two codes
@@ -77,6 +84,7 @@ export function useChatStream({
       if (!trimmed || sending) return;
 
       setSending(true);
+      documentDetectedRef.current = false;
 
       const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", text: trimmed, createdAt: Date.now() };
       setMessages((prev) => [...prev, userMsg]);
@@ -124,6 +132,25 @@ export function useChatStream({
           displayedLength = Math.min(displayedLength + 2, fullText.length);
           const visibleText = fullText.slice(0, displayedLength);
           setMessages((prev) => prev.map((m) => (m.id === replyId ? { ...m, text: visibleText } : m)));
+
+          // ✅ Same detection the web's QXTChatClient.tsx uses —
+          // fires the moment a generated document link (R2 URL to a
+          // .pdf/.docx/.xlsx/.pptx) appears in the revealed-so-far
+          // text, opening the preview panel automatically.
+          if (onDocumentDetected && !documentDetectedRef.current) {
+            const docMatch = visibleText.match(
+              /\[([^\]]*)\]\((https?:\/\/[^\s)]+\.(pdf|docx|xlsx|pptx))\)/i
+            );
+            if (docMatch) {
+              documentDetectedRef.current = true;
+              const [, linkText, docUrl, docExt] = docMatch;
+              onDocumentDetected({
+                url: docUrl,
+                title: linkText || "Document",
+                format: docExt.toLowerCase() as "pdf" | "docx" | "xlsx" | "pptx",
+              });
+            }
+          }
         }, 12);
       }
 

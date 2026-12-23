@@ -20,6 +20,7 @@ export default function AssistantMessage({
   text,
   streaming,
   messageId,
+  onOpenArtifact,
 }: {
   text: string;
   streaming?: boolean;
@@ -28,6 +29,7 @@ export default function AssistantMessage({
   // (including after an app restart) instead of re-fetching from
   // the backend each press.
   messageId?: string;
+  onOpenArtifact?: (code: string, language: string) => void;
 }) {
   const colors = useColors();
   const { t } = useTranslation();
@@ -114,7 +116,7 @@ export default function AssistantMessage({
   return (
     <View style={styles.wrap}>
       <View style={styles.textRow}>
-        <MarkdownContent content={displayText} />
+        <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
         {streaming && <TypingCursor />}
       </View>
 

@@ -1,16 +1,16 @@
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-} from "@expo-google-fonts/plus-jakarta-sans";
-import { useFonts } from "expo-font";
-import {
   Cairo_400Regular,
   Cairo_600SemiBold,
   Cairo_700Bold,
 } from "@expo-google-fonts/cairo";
-import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from "@expo-google-fonts/plus-jakarta-sans";
 import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
+import { useFonts } from "expo-font";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -298,7 +298,6 @@ export default function LoaderScreen() {
             resizeMode="contain"
           />
         </View>
-
         <View style={styles.word}>
           {WORD.map((char, i) => (
             <AnimatedLetter

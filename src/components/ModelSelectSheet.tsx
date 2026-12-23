@@ -4,10 +4,10 @@ import { BackHandler, Dimensions, Pressable, ScrollView, StyleSheet, Text, View 
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useColors } from "../constants/colors";
 import { useTranslation } from "../i18n/useTranslation";
-import { useAppFont } from "../lib/useAppFont";
 import type { ChatModel } from "../lib/api/models";
-import type { EffortLevel } from "./EffortSelectSheet";
+import { useAppFont } from "../lib/useAppFont";
 import BottomSheet from "./BottomSheet";
+import type { EffortLevel } from "./EffortSelectSheet";
 
 function groupModels(models: ChatModel[]): [string, ChatModel[]][] {
   const map = new Map<string, ChatModel[]>();
@@ -103,7 +103,7 @@ export default function ModelSelectSheet({
   }
 
   return (
-    <BottomSheet visible={visible} onClose={onClose}>
+    <BottomSheet visible={visible} onClose={onClose} bottomOffset={150}>
       <View style={styles.slideClip}>
         {/* 🔧 الصفحة الرئيسية */}
         <Animated.View style={[styles.page, mainPageStyle]} pointerEvents={showAll ? "none" : "auto"}>

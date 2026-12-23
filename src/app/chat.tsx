@@ -10,6 +10,8 @@ import {
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { verticalScale } from "react-native-size-matters";
 import ChatComposer from "../components/ChatFooterBar";
+import CodeArtifactPanel from "../components/chat/CodeArtifactPanel";
+import DocumentPreviewPanel, { type DocumentFormat } from "../components/chat/DocumentPreviewPanel";
 import ChatHeader from "../components/ChatHeader";
 import MessageList from "../components/chat/MessageList";
 import type { AIStage } from "../components/chat/AIStatusIndicator";
@@ -48,6 +50,10 @@ export default function ChatScreen() {
 
   const [hasSession, setHasSession] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [artifact, setArtifact] = useState<{ code: string; language: string } | null>(null);
+  // ✅ Named documentPreview (not "document") to avoid shadowing
+  // any global — harmless in React Native (no DOM), but confusing.
+  const [documentPreview, setDocumentPreview] = useState<{ url: string; title: string; format: DocumentFormat } | null>(null);
   const [pendingStage, setPendingStage] = useState<AIStage | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
@@ -89,6 +95,7 @@ export default function ChatScreen() {
     setPendingStage,
     agentId: activeAgentId,
     workspaceId: currentWorkspaceId,
+    onDocumentDetected: setDocumentPreview,
   });
 
   // 🔧 رسايل الصوت بتوصل جاهزة (نص المستخدم + نص الرد) دفعة واحدة
@@ -251,6 +258,7 @@ export default function ChatScreen() {
               bottomPadding={verticalScale(12)}
               onEditMessage={(id) => console.log("edit message:", id)}
               pendingStage={pendingStage}
+              onOpenArtifact={(code, language) => setArtifact({ code, language })}
             />
           </Animated.View>
         </View>
@@ -322,6 +330,21 @@ export default function ChatScreen() {
           title={t("session_menu_delete")}
           message={t("sidebar_delete_chat_message")}
           onConfirm={handleDeleteCurrentSession}
+        />
+
+        <CodeArtifactPanel
+          visible={!!artifact}
+          code={artifact?.code ?? null}
+          language={artifact?.language ?? null}
+          onClose={() => setArtifact(null)}
+        />
+
+        <DocumentPreviewPanel
+          visible={!!documentPreview}
+          url={documentPreview?.url ?? null}
+          title={documentPreview?.title ?? null}
+          format={documentPreview?.format ?? null}
+          onClose={() => setDocumentPreview(null)}
         />
       </Animated.View>
     </KeyboardAvoidingView>

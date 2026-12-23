@@ -12,6 +12,7 @@ import {
 import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
 import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif";
 import { LinearGradient } from "expo-linear-gradient";
+import MaskedView from "@react-native-masked-view/masked-view";
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -245,11 +246,42 @@ export default function LoginScreen() {
           {/* 🔧 "Q CHAT" اسم البراند -- ثابت بالإنجليزي دايمًا (مش
               بيتترجم)، فخطه (PT Serif) ثابت بغض النظر عن لغة الواجهة.
               بس "welcome_to" جزء مترجم فعليًا، فبيتبع الخط الديناميكي. */}
-          <Text style={[styles.heading, { fontFamily: fontBold }]}>
-            {t("welcome_to")}{" "}
-            <Text style={[styles.headingQ, { fontFamily: "PTSerif_700Bold" }]}>Q</Text>
-            <Text style={{ fontFamily: "PTSerif_700Bold" }}> CHAT</Text>
-          </Text>
+          {/* ✅ Matches ChatQXT web's SidebarHeader.tsx logo mark's
+              gold gradient exactly — MaskedView + LinearGradient
+              applied just to the "Q", same as ChatHeader.tsx/
+              SidebarLogoHeader.tsx in the chat screens. */}
+          <View style={styles.headingRow}>
+            <Text style={[styles.heading, { fontFamily: fontBold }]}>
+              {t("welcome_to")}{" "}
+            </Text>
+            {/* ✅ FIX: height was 26*1.15 (~30px) — too short for a
+                serif "Q" whose descender (the tail below the
+                baseline) needs real room, so it was getting clipped
+                into looking like an "O". lineHeight on the mask
+                Text ensures the glyph is measured with its full
+                natural box, and the taller 40px container gives the
+                descender space without clipping. marginBottom nudges
+                the whole thing down to sit on the same baseline as
+                the plain text beside it. */}
+            <MaskedView
+              style={styles.qMaskWrap}
+              maskElement={
+                <Text
+                  style={[styles.headingQ, { fontFamily: "PTSerif_700Bold" }]}
+                >
+                  Q
+                </Text>
+              }
+            >
+              <LinearGradient
+                colors={["#fff3d6", "#f5c563", "#c8891f"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.qGradient}
+              />
+            </MaskedView>
+            <Text style={[styles.heading, styles.headingChat, { fontFamily: fontBold }]}>CHAT</Text>
+          </View>
         </FadeInUp>
 
         <FadeInUp delay={120}>
@@ -397,14 +429,40 @@ const styles = StyleSheet.create({
   logo: { width: 64, height: 64, marginBottom: 12 },
   heading: {
     fontSize: 20,
+    lineHeight: 26,
     color: "#fff",
     marginBottom: 24,
   },
+  headingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+  },
+  // ✅ FIX: the "Q" was rendering at a completely different lineHeight
+  // (38) than the plain text beside it (heading's implicit ~24),
+  // which is why no amount of marginBottom fiddling lined them up —
+  // that was patching a symptom, not the mismatch itself. Both now
+  // share the exact same 26px lineHeight/box height, with
+  // alignItems: "center" (not "baseline", which MaskedView doesn't
+  // report a real baseline for) doing the actual vertical alignment.
+  qMaskWrap: {
+    height: 26,
+    width: 22,
+  },
+  qGradient: {
+    height: 26,
+    width: 22,
+  },
   headingQ: {
-    color: "#d4af37",
-    fontSize: 26,
+    fontSize: 24,
+    lineHeight: 26,
+    color: "#000",
+  },
+  headingChat: {
+    marginLeft: -1,
   },
   segment: {
+    marginTop: 20,
     flexDirection: "row",
     backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 999,
@@ -494,8 +552,8 @@ const styles = StyleSheet.create({
   submitBtn: {
     width: "100%",
     backgroundColor: "#f0e6d2",
-    borderRadius: 16,
-    paddingVertical: 22,
+    borderRadius: 999,
+    paddingVertical: 18,
     paddingHorizontal: 20,
     alignItems: "center",
     justifyContent: "center",
