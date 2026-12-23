@@ -397,6 +397,9 @@ function removeAttachment(id: string) {
 
 const styles = StyleSheet.create({
   wrap: {
+    width: "100%",
+    maxWidth: 820,
+    alignSelf: "center",
     borderTopLeftRadius: RADIUS_LG,
     borderTopRightRadius: RADIUS_LG,
     paddingHorizontal: SPACE_MD,

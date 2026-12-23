@@ -133,9 +133,13 @@ export default function MessageList({
 }
 
 const styles = StyleSheet.create({
+  // a readable column on tablets and in landscape, full width on phones
   content: {
     paddingHorizontal: moderateScale(10),
     paddingTop: moderateScale(14),
+    width: "100%",
+    maxWidth: 780,
+    alignSelf: "center",
   },
   scrollToBottomBtn: {
     position: "absolute",

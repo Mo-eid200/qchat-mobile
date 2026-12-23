@@ -21,7 +21,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const DEFAULT_ICON_SIZE = 24;
 const DEFAULT_WAVE_SCALE = 1.9;
-const PANEL_WIDTH = SCREEN_W * 0.9;
+// 90% of a phone; on tablets a comfortable side panel, not the whole screen
+const PANEL_WIDTH = Math.min(SCREEN_W * 0.9, 440);
 const DEFAULT_TOUCH_Y = SCREEN_H * 0.15;
 
 const BULGE_DRAG_DISTANCE = 40;
