@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { getDefaultModel } from "../lib/prefs";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -77,8 +78,17 @@ export default function ChatFooterBar({
   const modelsQuery = useModelsQuery(activeWorkspace?.id ?? null, activeAgentId);
   const models = modelsQuery.data ?? [];
 
+  // start on the default model chosen in Settings (if it's available here)
   useEffect(() => {
-    if (!modelId && models.length > 0) setModelId(models[0].id);
+    if (modelId || models.length === 0) return;
+    let alive = true;
+    getDefaultModel().then((saved) => {
+      if (!alive) return;
+      setModelId(saved && models.some((m) => m.id === saved) ? saved : models[0].id);
+    });
+    return () => {
+      alive = false;
+    };
   }, [modelId, models]);
 
   // 🔧 نفس Session بتاعة الشات النصي بالظبط -- المايك مش نظام منفصل.

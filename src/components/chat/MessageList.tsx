@@ -101,6 +101,7 @@ export default function MessageList({
               videos={item.videos}
               files={item.files}
               kind={item.kind}
+              actions={item.actions}
               onOpenArtifact={onOpenArtifact}
             />
           )

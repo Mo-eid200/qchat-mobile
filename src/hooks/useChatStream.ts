@@ -253,7 +253,8 @@ export function useChatStream({
                 .map((d: any) => (typeof d === "string" ? { url: d } : d?.url ? { url: d.url, name: d.name || d.title, mimeType: d.mimeType || d.content_type } : null))
                 .filter((d: ChatFile | null): d is ChatFile => !!d)
             : [];
-          if (!images.length && !videos.length && !docs.length) return;
+          const actions = Array.isArray(payload.connector) ? payload.connector.filter((a: any) => a?.id) : [];
+          if (!images.length && !videos.length && !docs.length && !actions.length) return;
           ensureReply();
           setMessages((prev) =>
             prev.map((m) =>
@@ -263,6 +264,7 @@ export function useChatStream({
                     images: [...(m.images ?? []), ...images],
                     videos: [...(m.videos ?? []), ...videos],
                     files: [...(m.files ?? []), ...docs],
+                    actions: [...(m.actions ?? []), ...actions],
                   }
                 : m
             )

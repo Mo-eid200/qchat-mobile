@@ -20,4 +20,6 @@ export type ChatMessage = {
    * as an upgrade card, not a reply. "error": a reply that couldn't be made.
    */
   kind?: "text" | "limit" | "error";
+  /** changes Quark prepared in a connected app, waiting for Confirm */
+  actions?: import("../lib/api/plugins").ConnectorAction[];
 };

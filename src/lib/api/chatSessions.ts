@@ -200,9 +200,10 @@ export async function getChatSessionMessages(token: string, sessionId: string): 
           images: strings(p.images),
           videos: strings(p.videos),
           files,
+          actions: Array.isArray(p.connector) ? p.connector.filter((a: any) => a?.id) : [],
         };
       })
-      .filter((m: ChatMessage) => m.text.trim() || m.images?.length || m.videos?.length || m.files?.length);
+      .filter((m: ChatMessage) => m.text.trim() || m.images?.length || m.videos?.length || m.files?.length || m.actions?.length);
   } catch (error) {
     console.error("[getChatSessionMessages]", error);
     return [];

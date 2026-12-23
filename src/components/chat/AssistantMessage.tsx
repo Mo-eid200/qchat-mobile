@@ -12,6 +12,8 @@ import { fontFor, isArabicText } from "../../lib/fonts";
 import MarkdownContent from "./MarkdownContent";
 import MessageMedia from "./MessageMedia";
 import LimitCard from "./LimitCard";
+import ConnectorActionCard from "./ConnectorActionCard";
+import type { ConnectorAction } from "../../lib/api/plugins";
 import type { ChatFile } from "../../types/chat";
 import { fetchMessageTTS } from "../../lib/api/voiceChat";
 import { getStoredToken } from "../../lib/api/authStorage";
@@ -28,7 +30,9 @@ export default function AssistantMessage({
   videos,
   files,
   kind,
+  actions,
 }: {
+  actions?: ConnectorAction[];
   text: string;
   streaming?: boolean;
   images?: string[];
@@ -138,6 +142,7 @@ export default function AssistantMessage({
   return (
     <View style={styles.wrap}>
       <MessageMedia images={images} videos={videos} files={files} />
+      {actions?.map((a) => <ConnectorActionCard key={a.id} action={a} />)}
       <View style={styles.textRow}>
         <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
         {streaming && <TypingCursor />}

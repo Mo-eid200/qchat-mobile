@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
+import PersonalizationSheet from "./settings/PersonalizationSheet";
+import { getDefaultModel, saveDefaultModel } from "../lib/prefs";
 import PlanCard from "./settings/PlanCard";
 import { exportMyData } from "../lib/api/account";
 import DeleteAccountSheet from "./settings/DeleteAccountSheet";
@@ -53,7 +56,14 @@ export default function SettingsPanel({
   const { mode: appearanceMode, setMode: setAppearanceMode } = useTheme();
   const modelsQuery = useModelsQuery(null, null);
   const models = modelsQuery.data ?? [];
-  const [defaultModelId, setDefaultModelId] = useState<string | null>(null);
+  const [defaultModelId, setDefaultModelIdState] = useState<string | null>(null);
+  useEffect(() => {
+    getDefaultModel().then((id) => id && setDefaultModelIdState(id));
+  }, []);
+  const setDefaultModelId = (id: string) => {
+    setDefaultModelIdState(id);
+    saveDefaultModel(id);
+  };
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const [thinkingByDefault, setThinkingByDefault] = useState(true);
   // memory on/off lives on the account (same switch as the website)
@@ -69,6 +79,8 @@ export default function SettingsPanel({
   };
   const [memorySheetOpen, setMemorySheetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [personalizationOpen, setPersonalizationOpen] = useState(false);
+  const [appsOpen, setAppsOpen] = useState(false);
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
   const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
@@ -116,6 +128,8 @@ export default function SettingsPanel({
           onToggleThinking={setThinkingByDefault}
           memoryEnabled={memoryEnabled}
           onPressMemory={() => setMemorySheetOpen(true)}
+          onPressPersonalization={() => setPersonalizationOpen(true)}
+          onPressApps={() => setAppsOpen(true)}
         />
 
         <NotificationsSection
@@ -164,6 +178,9 @@ export default function SettingsPanel({
           setModelSheetOpen(false);
         }}
       />
+
+      <PersonalizationSheet visible={personalizationOpen} onClose={() => setPersonalizationOpen(false)} />
+      <ConnectedAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
       <DeleteAccountSheet
         visible={deleteOpen}
