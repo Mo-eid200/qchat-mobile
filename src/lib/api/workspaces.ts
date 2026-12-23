@@ -22,7 +22,7 @@ function normalizeWorkspace(raw: any): WorkspaceSummary {
 
 export async function fetchWorkspaces(token: string): Promise<WorkspaceSummary[]> {
   try {
-    const response = await fetch(`${API_BASE_URL}${API_PREFIX}/workspaces`, {
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}/workspaces/`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok) return [];
@@ -37,7 +37,7 @@ export async function fetchWorkspaces(token: string): Promise<WorkspaceSummary[]
 
 export async function createWorkspace(token: string, name: string): Promise<WorkspaceSummary | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}${API_PREFIX}/workspaces`, {
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}/workspaces/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ name }),

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setUiLanguage } from "../lib/api/client";
 import * as Localization from "expo-localization";
 import { createContext, useContext, useEffect, useState } from "react";
 
@@ -59,6 +60,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
     init();
   }, []);
+
+  // requests (and the reply's status lines) follow the app's language
+  useEffect(() => {
+    setUiLanguage(language);
+  }, [language]);
 
   function setLanguage(code: LangCode) {
     setLanguageState(code);

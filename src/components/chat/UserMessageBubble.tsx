@@ -6,13 +6,19 @@ import { useColors } from "../../constants/colors";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import type { Anchor } from "../PopoverMenu";
 import MessageActionsSheet from "./MessageActionsSheet";
+import MessageMedia from "./MessageMedia";
+import type { ChatFile } from "../../types/chat";
 
 export default function UserMessageBubble({
   text,
   createdAt,
   onEdit,
+  images,
+  files,
 }: {
   text: string;
+  images?: string[];
+  files?: ChatFile[];
   createdAt: number;
   onEdit?: () => void;
 }) {
@@ -40,6 +46,8 @@ export default function UserMessageBubble({
 
   return (
     <View style={styles.row}>
+      <MessageMedia images={images} files={files} align="end" />
+      {!!text && (
       <Pressable
         ref={wrapRef}
         onLongPress={openMenu}
@@ -55,6 +63,7 @@ export default function UserMessageBubble({
           {text}
         </Text>
       </Pressable>
+      )}
 
       <MessageActionsSheet
         visible={menuOpen}

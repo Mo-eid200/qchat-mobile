@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { exportMyData } from "../lib/api/account";
+import DeleteAccountSheet from "./settings/DeleteAccountSheet";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getSettings, saveSettings } from "../lib/api/settings";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -51,8 +55,19 @@ export default function SettingsPanel({
   const [defaultModelId, setDefaultModelId] = useState<string | null>(null);
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const [thinkingByDefault, setThinkingByDefault] = useState(true);
-  const [memoryEnabled, setMemoryEnabled] = useState(true);
+  // memory on/off lives on the account (same switch as the website)
+  const settingsQuery = useQuery({ queryKey: ["me-settings"], queryFn: getSettings });
+  const qc = useQueryClient();
+  const memoryEnabled = settingsQuery.data?.memory?.enabled ?? true;
+  const setMemoryEnabled = (enabled: boolean) => {
+    const before = qc.getQueryData(["me-settings"]);
+    qc.setQueryData(["me-settings"], (old: any) => (old ? { ...old, memory: { ...old.memory, enabled } } : old));
+    saveSettings({ memory: { enabled } })
+      .then((s) => qc.setQueryData(["me-settings"], s))
+      .catch(() => qc.setQueryData(["me-settings"], before));
+  };
   const [memorySheetOpen, setMemorySheetOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
   const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
@@ -116,8 +131,10 @@ export default function SettingsPanel({
         />
 
         <PrivacySection
-          onExportData={() => console.log("export data")}
-          onDeleteAllData={() => console.log("delete all data")}
+          onExportData={() => {
+            exportMyData().catch((e: any) => Alert.alert(t("privacy_export"), e?.message || t("export_failed")));
+          }}
+          onDeleteAllData={() => setDeleteOpen(true)}
           onPrivacyPolicy={() => WebBrowser.openBrowserAsync("https://openqcore.com/company/legal/privacy")}
         />
 
@@ -142,6 +159,16 @@ export default function SettingsPanel({
         onSelect={(id) => {
           setDefaultModelId(id);
           setModelSheetOpen(false);
+        }}
+      />
+
+      <DeleteAccountSheet
+        visible={deleteOpen}
+        email={userEmail}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => {
+          setDeleteOpen(false);
+          onSignOut?.();
         }}
       />
 

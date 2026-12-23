@@ -10,6 +10,9 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import MarkdownContent from "./MarkdownContent";
+import MessageMedia from "./MessageMedia";
+import LimitCard from "./LimitCard";
+import type { ChatFile } from "../../types/chat";
 import { fetchMessageTTS } from "../../lib/api/voiceChat";
 import { getStoredToken } from "../../lib/api/authStorage";
 import { useWorkspace } from "../../context/WorkspaceContext";
@@ -21,9 +24,17 @@ export default function AssistantMessage({
   streaming,
   messageId,
   onOpenArtifact,
+  images,
+  videos,
+  files,
+  kind,
 }: {
   text: string;
   streaming?: boolean;
+  images?: string[];
+  videos?: string[];
+  files?: ChatFile[];
+  kind?: "text" | "limit" | "error";
   // ✅ Stable per-message key for the persistent TTS cache in
   // voiceChat.ts — same audio file is reused on every replay
   // (including after an app restart) instead of re-fetching from
@@ -113,8 +124,20 @@ export default function AssistantMessage({
     setFeedback((prev) => (prev === value ? null : value));
   }
 
+  if (kind === "limit") return <LimitCard message={text} />;
+
+  if (kind === "error") {
+    return (
+      <View style={[styles.errorRow, { backgroundColor: `${colors.destructive}14`, borderColor: `${colors.destructive}33` }]}>
+        <Feather name="alert-circle" size={moderateScale(15)} color={colors.destructive} />
+        <Text style={[styles.errorText, { fontFamily: fontRegular, color: colors.textPrimary }]}>{text}</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.wrap}>
+      <MessageMedia images={images} videos={videos} files={files} />
       <View style={styles.textRow}>
         <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
         {streaming && <TypingCursor />}
@@ -128,7 +151,7 @@ export default function AssistantMessage({
         </Pressable>
       )}
 
-      {!streaming && (
+      {!streaming && !!text && (
         <View style={styles.actionsRow}>
           <ActionIcon icon={copied ? "check" : "copy"} onPress={handleCopy} />
           <ActionIcon icon={isSpeaking ? "volume-x" : "volume-2"} active={isSpeaking} onPress={handleListen} />
@@ -175,6 +198,16 @@ const styles = StyleSheet.create({
     marginBottom: moderateScale(22),
     paddingHorizontal: moderateScale(4),
   },
+  errorRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: moderateScale(8),
+    borderRadius: moderateScale(12),
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: moderateScale(12),
+    marginBottom: moderateScale(18),
+  },
+  errorText: { flex: 1, fontSize: moderateScale(13), lineHeight: moderateScale(19) },
   textRow: {
     flexDirection: "row",
     alignItems: "flex-end",

@@ -24,13 +24,14 @@ import { useColors } from "../constants/colors";
 import { useAgentRuntime } from "../context/AgentRuntimeContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { useCrossfadeTransition } from "../hooks/useCrossfadeTransition";
-import { useChatStream } from "../hooks/useChatStream";
+import { useChatStream, type OutgoingAttachment } from "../hooks/useChatStream";
 import { useFoldersQuery, useSessionsQuery, useSidebarMutations } from "../hooks/useSidebarQueries";
 import { usePushNotifications } from "../hooks/usePushNotifications";
 import { useCurrentUserQuery } from "../hooks/useCurrentUserQuery";
 import { getStoredToken, removeStoredToken } from "../lib/api/authStorage";
 import { queryClient } from "../lib/queryClient";
 import { getChatSessionMessages } from "../lib/api/chatSessions";
+import { unregisterPushToken } from "../lib/api/pushToken";
 import { shareChatsAsDocx } from "../lib/exportChatsDocx";
 import AddToProjectSheet from "../components/conversations/AddToProjectSheet";
 import ConfirmSheet from "../components/conversations/ConfirmSheet";
@@ -55,6 +56,8 @@ export default function ChatScreen() {
   // any global — harmless in React Native (no DOM), but confusing.
   const [documentPreview, setDocumentPreview] = useState<{ url: string; title: string; format: DocumentFormat } | null>(null);
   const [pendingStage, setPendingStage] = useState<AIStage | null>(null);
+  // the live status line while Quark works ("Searching the web for…")
+  const [pendingDetail, setPendingDetail] = useState<string | undefined>(undefined);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   const { activeAgentId } = useAgentRuntime();
@@ -90,9 +93,10 @@ export default function ChatScreen() {
   // تسجيل التوكن (لسه معلّق لحد ما الباك إند يجهّز الـ endpoint).
   usePushNotifications();
 
-  const { sendMessage, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage } = useChatStream({
+  const { sendMessage, stopRequest, sending, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage } = useChatStream({
     setMessages,
     setPendingStage,
+    setPendingDetail,
     agentId: activeAgentId,
     workspaceId: currentWorkspaceId,
     onDocumentDetected: setDocumentPreview,
@@ -211,14 +215,16 @@ export default function ChatScreen() {
   }));
 
   async function handleSignOut() {
+    const token = await getStoredToken();
+    if (token) await unregisterPushToken(token);
     await removeStoredToken();
     queryClient.clear();
     router.replace("/login");
   }
 
-  function handleSend(text: string, modelId: string, effort: string) {
+  function handleSend(text: string, modelId: string, effort: string, attachments: OutgoingAttachment[] = []) {
     if (!hasSession) setHasSession(true);
-    sendMessage(text, modelId, messages, effort);
+    sendMessage(text, modelId, messages, effort, attachments);
   }
 
   return (
@@ -258,6 +264,7 @@ export default function ChatScreen() {
               bottomPadding={verticalScale(12)}
               onEditMessage={(id) => console.log("edit message:", id)}
               pendingStage={pendingStage}
+              pendingDetail={pendingDetail}
               onOpenArtifact={(code, language) => setArtifact({ code, language })}
             />
           </Animated.View>
@@ -269,6 +276,8 @@ export default function ChatScreen() {
           ensureSession={ensureSession}
           onVoiceMessages={handleVoiceMessages}
           quotaMessage={quotaMessage}
+          sending={sending}
+          onStop={stopRequest}
         />
 
         <LiquidEdgeTab

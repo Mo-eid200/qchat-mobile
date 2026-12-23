@@ -1,21 +1,36 @@
-import { API_BASE_URL } from "./authApi";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { apiRequest } from "./client";
 
-// 🔧 TODO: مفيش endpoint حقيقي لتسجيل الـ Push Token في الباك إند
-// لحد دلوقتي (اتأكدنا من الكود مباشرة). المسار هنا تخميني -- لازم
-// يتظبط بمجرد ما الـ endpoint الحقيقي يتجهّز من ناحية الباك إند.
+// The phone's Expo push token, registered on the account so in-app
+// notifications also arrive as push notifications (POST /api/v1/devices).
+const LAST_TOKEN_KEY = "qchat_push_token";
+
 export async function registerPushToken(token: string, pushToken: string): Promise<boolean> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/devices/register`, {
+    await apiRequest("/api/v1/devices/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ push_token: pushToken, platform: "expo" }),
+      token,
+      body: { push_token: pushToken, platform: "expo" },
     });
-    if (!response.ok) {
-      console.log("[push] backend registration endpoint not ready yet (expected for now)");
-    }
-    return response.ok;
-  } catch (error) {
-    console.log("[push] backend registration skipped -- endpoint not implemented yet", error);
+    await AsyncStorage.setItem(LAST_TOKEN_KEY, pushToken).catch(() => {});
+    return true;
+  } catch {
     return false;
+  }
+}
+
+/** On sign-out: this phone stops receiving the account's notifications. */
+export async function unregisterPushToken(token: string): Promise<void> {
+  try {
+    const pushToken = await AsyncStorage.getItem(LAST_TOKEN_KEY);
+    if (!pushToken) return;
+    await apiRequest("/api/v1/devices/unregister", {
+      method: "POST",
+      token,
+      body: { push_token: pushToken, platform: "expo" },
+      timeoutMs: 5000,
+    });
+  } catch {
+    // signing out never waits on this
   }
 }

@@ -1,3 +1,4 @@
+import type { ChatMessage } from "../../types/chat";
 import { API_BASE_URL } from "./authApi";
 
 const CHAT_API_PREFIX = "/api/v1";
@@ -163,12 +164,8 @@ export async function listChatSessions(
   }
 }
 
-// 🔧 مبسّطة لاحتياجات الموبايل الحالية -- بنستخرج بس role/content
-// من كل رسالة (صور/ملفات/صوت هنضيفهم لاحقًا لما نبني زرار المرفقات).
-export async function getChatSessionMessages(
-  token: string,
-  sessionId: string
-): Promise<{ id: string; role: "user" | "assistant"; text: string; createdAt: number }[]> {
+// Saved messages with their photos, videos and files (from each message's payload).
+export async function getChatSessionMessages(token: string, sessionId: string): Promise<ChatMessage[]> {
   try {
     const response = await fetch(`${API_BASE_URL}${CHAT_API_PREFIX}/sessions/${sessionId}/messages`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -187,12 +184,25 @@ export async function getChatSessionMessages(
 
     return source
       .filter((m: any) => m?.role === "user" || m?.role === "assistant")
-      .map((m: any, i: number) => ({
-        id: m?.id ? String(m.id) : `m-${i}`,
-        role: m.role as "user" | "assistant",
-        text: typeof m?.content === "string" ? m.content : "",
-        createdAt: m?.created_at ? new Date(m.created_at).getTime() : Date.now(),
-      }));
+      .map((m: any, i: number): ChatMessage => {
+        const p = m?.payload && typeof m.payload === "object" ? m.payload : {};
+        const strings = (v: any) => (Array.isArray(v) ? v.filter((x: any) => typeof x === "string") : []);
+        const files = Array.isArray(p.documents)
+          ? p.documents
+              .map((d: any) => (typeof d === "string" ? { url: d } : d?.url ? { url: d.url, name: d.name || d.title, mimeType: d.mimeType || d.content_type, size: d.size } : null))
+              .filter(Boolean)
+          : [];
+        return {
+          id: m?.id ? String(m.id) : `m-${i}`,
+          role: m.role as "user" | "assistant",
+          text: typeof m?.content === "string" ? m.content : "",
+          createdAt: m?.created_at ? new Date(m.created_at).getTime() : Date.now(),
+          images: strings(p.images),
+          videos: strings(p.videos),
+          files,
+        };
+      })
+      .filter((m: ChatMessage) => m.text.trim() || m.images?.length || m.videos?.length || m.files?.length);
   } catch (error) {
     console.error("[getChatSessionMessages]", error);
     return [];

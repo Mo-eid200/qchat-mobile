@@ -87,6 +87,8 @@ export default function MessageList({
           item.role === "user" ? (
             <UserMessageBubble
               text={item.text}
+              images={item.images}
+              files={item.files}
               createdAt={item.createdAt}
               onEdit={() => onEditMessage?.(item.id)}
             />
@@ -95,6 +97,10 @@ export default function MessageList({
               text={item.text}
               streaming={item.streaming}
               messageId={item.id}
+              images={item.images}
+              videos={item.videos}
+              files={item.files}
+              kind={item.kind}
               onOpenArtifact={onOpenArtifact}
             />
           )

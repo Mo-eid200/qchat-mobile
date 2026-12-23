@@ -39,9 +39,9 @@ export default function AIStatusIndicator({
         <View style={styles.lottieWrap}>
           <LottieView source={LOTTIE_SOURCE} autoPlay loop style={styles.lottie} />
         </View>
-        <Text style={[styles.label, { fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={1}>
-          {t(STAGE_KEY[pending])}
-          {detail ? <Text style={{ color: colors.textMuted }}> — "{detail}"</Text> : null}
+        {/* the live line from the server ("Searching the web for…") when there is one */}
+        <Text style={[styles.label, { flexShrink: 1, fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={2}>
+          {detail || t(STAGE_KEY[pending])}
         </Text>
       </View>
     );

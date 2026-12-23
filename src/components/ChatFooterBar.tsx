@@ -1,7 +1,9 @@
 import { Feather } from "@expo/vector-icons";
+import * as DocumentPicker from "expo-document-picker";
+import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
@@ -32,6 +34,8 @@ export default function ChatFooterBar({
   ensureSession,
   onVoiceMessages,
   quotaMessage,
+  sending = false,
+  onStop,
 }: {
   onSend: (
   text: string,
@@ -48,6 +52,9 @@ export default function ChatFooterBar({
   // useChatStream now share the exact same single red banner instead
   // of also appearing as a bubble in the chat.
   quotaMessage?: string | null;
+  /** a reply is on its way: the send button becomes Stop */
+  sending?: boolean;
+  onStop?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -113,7 +120,7 @@ export default function ChatFooterBar({
   const canSend = hasText || attachments.length > 0;
 
   function handleSend() {
-  if (!canSend || !modelId) return;
+  if (!canSend || !modelId || sending) return;
 
   onSend(
     text.trim(),
@@ -126,35 +133,92 @@ export default function ChatFooterBar({
   setAttachments([]);
 }
 
+const MAX_ATTACHMENTS = 10;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+function addAttachments(items: ChatAttachment[]) {
+  const tooBig = items.filter((a) => (a.size ?? 0) > MAX_FILE_BYTES);
+  const ok = items.filter((a) => (a.size ?? 0) <= MAX_FILE_BYTES);
+  if (tooBig.length) Alert.alert(t("attach_too_big_title"), t("attach_too_big_body"));
+  setAttachments((current) => [...current, ...ok].slice(0, MAX_ATTACHMENTS));
+  setAttachSheetOpen(false);
+}
+
+function newId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 async function handleCameraPress() {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
-
   if (!permission.granted) {
+    Alert.alert(t("attach_permission_title"), t("attach_camera_permission"));
     return;
   }
-
-  const result = await ImagePicker.launchCameraAsync({
-    mediaTypes: ["images"],
-    quality: 0.9,
-    allowsEditing: false,
-  });
-
-  if (result.canceled || !result.assets?.length) {
-    return;
-  }
-
+  const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.85, allowsEditing: false });
+  if (result.canceled || !result.assets?.length) return;
   const asset = result.assets[0];
+  addAttachments([
+    {
+      id: newId(),
+      uri: asset.uri,
+      name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+      mimeType: asset.mimeType ?? "image/jpeg",
+      size: asset.fileSize,
+    },
+  ]);
+}
 
-  const attachment: ChatAttachment = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    uri: asset.uri,
-    name: asset.fileName ?? `photo-${Date.now()}.jpg`,
-    mimeType: asset.mimeType ?? "image/jpeg",
-    size: asset.fileSize,
-  };
+async function handlePhotosPress() {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsMultipleSelection: true,
+    selectionLimit: MAX_ATTACHMENTS - attachments.length,
+    quality: 0.85,
+  });
+  if (result.canceled || !result.assets?.length) return;
+  addAttachments(
+    result.assets.map((asset) => ({
+      id: newId(),
+      uri: asset.uri,
+      name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+      mimeType: asset.mimeType ?? "image/jpeg",
+      size: asset.fileSize,
+    }))
+  );
+}
 
-  setAttachments((current) => [...current, attachment]);
-  setAttachSheetOpen(false);
+async function handleFilesPress() {
+  const result = await DocumentPicker.getDocumentAsync({
+    multiple: true,
+    copyToCacheDirectory: true,
+    type: [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "text/*",
+      "application/json",
+      "text/csv",
+      "image/*",
+    ],
+  });
+  if (result.canceled || !result.assets?.length) return;
+  addAttachments(
+    result.assets.map((asset) => ({
+      id: newId(),
+      uri: asset.uri,
+      name: asset.name,
+      mimeType: asset.mimeType ?? "application/octet-stream",
+      size: asset.size,
+    }))
+  );
+}
+
+function removeAttachment(id: string) {
+  setAttachments((current) => current.filter((a) => a.id !== id));
 }
   const footerBottomPadding = Math.max(insets.bottom, verticalScale(6)) + verticalScale(8);
 
@@ -163,6 +227,35 @@ async function handleCameraPress() {
       style={[styles.wrap, { paddingBottom: footerBottomPadding, backgroundColor: colors.surface }]}
       onLayout={(e) => onHeightChange?.(e.nativeEvent.layout.height)}
     >
+      {attachments.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsWrap}>
+          {attachments.map((a) => (
+            <View key={a.id} style={[styles.chip, { backgroundColor: colors.surfaceFloating }]}>
+              {a.mimeType.startsWith("image/") ? (
+                <Image source={{ uri: a.uri }} style={styles.chipThumb} contentFit="cover" />
+              ) : (
+                <View style={[styles.chipIcon, { backgroundColor: `${colors.accentBlue}22` }]}>
+                  <Feather name="file-text" size={moderateScale(16)} color={colors.accentBlue} />
+                </View>
+              )}
+              {!a.mimeType.startsWith("image/") && (
+                <Text style={[styles.chipName, { fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={1}>
+                  {a.name}
+                </Text>
+              )}
+              <Pressable
+                onPress={() => removeAttachment(a.id)}
+                hitSlop={8}
+                style={styles.chipRemove}
+                accessibilityLabel={t("attach_remove")}
+              >
+                <Feather name="x" size={moderateScale(12)} color="#fff" />
+              </Pressable>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+
       <View style={styles.inputRow}>
         <TextInput
           value={text}
@@ -227,16 +320,18 @@ async function handleCameraPress() {
         <Pressable
           style={[
             styles.sendBtn,
-            { backgroundColor: hasText ? colors.accentOrange : colors.surfaceFloating },
+            { backgroundColor: sending ? colors.textPrimary : canSend ? colors.accentOrange : colors.surfaceFloating },
           ]}
-          onPress={handleSend}
-          disabled={!hasText}
+          onPress={sending ? onStop : handleSend}
+          disabled={!sending && !canSend}
+          accessibilityRole="button"
+          accessibilityLabel={sending ? t("composer_stop") : t("composer_send")}
         >
-          <Feather
-            name={hasText ? "arrow-up" : "activity"}
-            size={moderateScale(18)}
-            color={hasText ? "#fff" : colors.textSecondary}
-          />
+          {sending ? (
+            <View style={[styles.stopSquare, { backgroundColor: colors.surface }]} />
+          ) : (
+            <Feather name="arrow-up" size={moderateScale(18)} color={canSend ? "#fff" : colors.textSecondary} />
+          )}
         </Pressable>
       </View>
 
@@ -264,6 +359,8 @@ async function handleCameraPress() {
         webSearchEnabled={webSearch}
         onToggleWebSearch={setWebSearch}
         onCameraPress={handleCameraPress}
+        onPhotosPress={handlePhotosPress}
+        onFilesPress={handleFilesPress}
       />
 
       <EffortSelectSheet
@@ -337,6 +434,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  chipsWrap: { marginBottom: SPACE_SM, marginHorizontal: -scale(2) },
+  chips: { gap: scale(8), paddingHorizontal: scale(2) },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: moderateScale(12),
+    padding: moderateScale(4),
+    paddingRight: moderateScale(26),
+    maxWidth: scale(200),
+  },
+  chipThumb: { width: moderateScale(44), height: moderateScale(44), borderRadius: moderateScale(9) },
+  chipIcon: {
+    width: moderateScale(36),
+    height: moderateScale(36),
+    borderRadius: moderateScale(9),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  chipName: { fontSize: moderateScale(12), marginLeft: scale(8), flexShrink: 1 },
+  chipRemove: {
+    position: "absolute",
+    top: moderateScale(4),
+    right: moderateScale(4),
+    width: moderateScale(18),
+    height: moderateScale(18),
+    borderRadius: moderateScale(9),
+    backgroundColor: "rgba(0,0,0,0.65)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stopSquare: { width: moderateScale(11), height: moderateScale(11), borderRadius: 2 },
   sendBtn: {
     width: moderateScale(34),
     height: moderateScale(34),
