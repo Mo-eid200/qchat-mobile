@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import AccountSheet from "./settings/AccountSheet";
+import DataSheet from "./settings/DataSheet";
 import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
 import PersonalizationSheet from "./settings/PersonalizationSheet";
 import { getDefaultModel, saveDefaultModel } from "../lib/prefs";
@@ -81,6 +83,8 @@ export default function SettingsPanel({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [personalizationOpen, setPersonalizationOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
   const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
@@ -110,7 +114,7 @@ export default function SettingsPanel({
         contentContainerStyle={[styles.scroll, { paddingBottom: verticalScale(16) }]}
         showsVerticalScrollIndicator={false}
       >
-        <AccountCard name={userName} email={userEmail} onPress={() => {}} />
+        <AccountCard name={userName} email={userEmail} onPress={() => setAccountOpen(true)} />
 
         <PlanCard />
 
@@ -148,9 +152,7 @@ export default function SettingsPanel({
         />
 
         <PrivacySection
-          onExportData={() => {
-            exportMyData().catch((e: any) => Alert.alert(t("privacy_export"), e?.message || t("export_failed")));
-          }}
+          onExportData={() => setDataOpen(true)}
           onDeleteAllData={() => setDeleteOpen(true)}
           onPrivacyPolicy={() => WebBrowser.openBrowserAsync("https://openqcore.com/company/legal/privacy")}
         />
@@ -180,6 +182,19 @@ export default function SettingsPanel({
       />
 
       <PersonalizationSheet visible={personalizationOpen} onClose={() => setPersonalizationOpen(false)} />
+      <AccountSheet
+        visible={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        onSignOut={() => {
+          setAccountOpen(false);
+          onSignOut?.();
+        }}
+        onDeleteAccount={() => {
+          setAccountOpen(false);
+          setTimeout(() => setDeleteOpen(true), 350);
+        }}
+      />
+      <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
       <ConnectedAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
       <DeleteAccountSheet

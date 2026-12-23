@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import { useEffect, useRef, useState } from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
+import { Dimensions, Platform, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -28,7 +28,9 @@ const DEFAULT_TOUCH_Y = SCREEN_H * 0.15;
 const BULGE_DRAG_DISTANCE = 40;
 const OPEN_DRAG_DISTANCE = 140;
 const CLOSE_DRAG_DISTANCE = 150;
-const SETTLE_SPRING = { damping: 20, stiffness: 250 };
+// settles softly with no bounce; closing eases out instead of stopping hard
+const SETTLE_SPRING = { damping: 26, stiffness: 220, mass: 0.9, overshootClamping: true };
+const CLOSE_TIMING = { duration: 320, easing: Easing.bezier(0.4, 0, 0.2, 1) };
 
 const PARALLAX_FACTOR = 0.03;
 
@@ -219,7 +221,7 @@ export default function LiquidEdgeTab({
         cancelAnimation(bulge);
         settled.value = false;
 
-        reveal.value = withTiming(0, { duration: 300, easing: Easing.in(Easing.ease) }, (finished) => {
+        reveal.value = withTiming(0, CLOSE_TIMING, (finished) => {
           if (finished) {
             runOnJS(closeJS)();
             bulge.value = restBulge;
@@ -234,7 +236,7 @@ export default function LiquidEdgeTab({
         cancelAnimation(reveal);
         cancelAnimation(bulge);
         settled.value = false;
-        reveal.value = withTiming(0, { duration: 300, easing: Easing.in(Easing.ease) }, (finished) => {
+        reveal.value = withTiming(0, CLOSE_TIMING, (finished) => {
           if (finished) runOnJS(closeJS)();
         });
         bulge.value = restBulge;
@@ -267,7 +269,7 @@ export default function LiquidEdgeTab({
         cancelAnimation(closeBulge);
         settled.value = false;
 
-        reveal.value = withTiming(0, { duration: 300, easing: Easing.in(Easing.ease) }, (finished) => {
+        reveal.value = withTiming(0, CLOSE_TIMING, (finished) => {
           if (finished) {
             runOnJS(closeJS)();
             bulge.value = restBulge;
@@ -291,7 +293,7 @@ export default function LiquidEdgeTab({
     cancelAnimation(closeBulge);
     settled.value = false;
 
-    reveal.value = withTiming(0, { duration: 300, easing: Easing.in(Easing.ease) }, (finished) => {
+    reveal.value = withTiming(0, CLOSE_TIMING, (finished) => {
       if (finished) {
         runOnJS(closeJS)();
         bulge.value = restBulge;
@@ -425,9 +427,17 @@ export default function LiquidEdgeTab({
         style={[styles.panelWrap, side === "left" ? { left: 0 } : { right: 0 }, panelStyle]}
         pointerEvents={isOpen ? "auto" : "none"}
       >
-        <BlurView intensity={40} tint={scheme === "light" ? "light" : "dark"} style={styles.blur}>
-          <View style={[styles.panelTint, { backgroundColor: colors.panelTint }]}>{panelContent}</View>
-        </BlurView>
+        {Platform.OS === "ios" ? (
+          <BlurView intensity={40} tint={scheme === "light" ? "light" : "dark"} style={styles.blur}>
+            <View style={[styles.panelTint, { backgroundColor: colors.panelTint }]}>
+              <View style={{ width: PANEL_WIDTH, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
+            </View>
+          </BlurView>
+        ) : (
+          <View style={[styles.panelTint, { backgroundColor: colors.panelTint }]}>
+            <View style={{ width: PANEL_WIDTH, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
+          </View>
+        )}
 
         <GestureDetector gesture={closeGesture}>
           <View style={[styles.closeZone, side === "left" ? styles.closeZoneLeft : styles.closeZoneRight]}>

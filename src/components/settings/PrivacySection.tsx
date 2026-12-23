@@ -15,7 +15,7 @@ export default function PrivacySection({
   const { t } = useTranslation();
   return (
     <SettingsSection title={t("privacy_title")}>
-      <SettingsNavRow icon="download" label={t("privacy_export")} onPress={onExportData} withDivider />
+      <SettingsNavRow icon="database" label={t("data_row")} onPress={onExportData} withDivider />
       <SettingsNavRow icon="shield" label={t("privacy_policy")} onPress={onPrivacyPolicy} withDivider />
       <SettingsNavRow icon="trash" label={t("privacy_delete_account")} onPress={onDeleteAllData} destructive withDivider={false} />
     </SettingsSection>

@@ -23,8 +23,9 @@ function foldersKey(agentId?: string | null, workspaceId?: string | null) {
   return ["folders", agentId ?? null, workspaceId ?? null] as const;
 }
 
-export function useSessionsQuery(agentId?: string | null, workspaceId?: string | null) {
+export function useSessionsQuery(agentId?: string | null, workspaceId?: string | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: sessionsKey(agentId, workspaceId),
     queryFn: async (): Promise<SessionItem[]> => {
       const token = await getStoredToken();
@@ -41,8 +42,9 @@ export function useSessionsQuery(agentId?: string | null, workspaceId?: string |
   });
 }
 
-export function useFoldersQuery(agentId?: string | null, workspaceId?: string | null) {
+export function useFoldersQuery(agentId?: string | null, workspaceId?: string | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: foldersKey(agentId, workspaceId),
     queryFn: async (): Promise<ProjectFolder[]> => {
       const token = await getStoredToken();

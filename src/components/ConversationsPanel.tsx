@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -47,7 +47,8 @@ export default function ConversationsPanel({
   const { activeAgentId, activeAgentName, clearActiveAgent } = useAgentRuntime();
   const { workspaces, activeWorkspace, setActiveWorkspaceId } = useWorkspace();
 
-  const [environment, setEnvironment] = useState<"personal" | "workspace">("personal");
+  // follows the active space, so the panel and the chat never disagree
+  const [environment, setEnvironment] = useState<"personal" | "workspace">(activeWorkspace ? "workspace" : "personal");
   const [activeSection, setActiveSection] = useState<Section>("chats");
   const [search, setSearch] = useState("");
 
@@ -64,12 +65,15 @@ export default function ConversationsPanel({
 
   // 🔧 React Query -- كاش حقيقي، جلب تلقائي عند تغيير agent/workspace،
   // وmutations بتحديث فوري متأصّل في المكتبة نفسها (مش يدوي).
-  const sessionsQuery = useSessionsQuery(activeAgentId, currentWorkspaceId);
-  const foldersQuery = useFoldersQuery(activeAgentId, currentWorkspaceId);
+  // Workspace tab with no workspace: show the empty state, never the
+  // personal chats under a "Workspace" heading
+  const noWorkspace = environment === "workspace" && !activeWorkspace;
+  const sessionsQuery = useSessionsQuery(activeAgentId, currentWorkspaceId, !noWorkspace);
+  const foldersQuery = useFoldersQuery(activeAgentId, currentWorkspaceId, !noWorkspace);
   const mutations = useSidebarMutations(activeAgentId, currentWorkspaceId);
 
-  const sessions = sessionsQuery.data ?? [];
-  const folders = foldersQuery.data ?? [];
+  const sessions = noWorkspace ? [] : sessionsQuery.data ?? [];
+  const folders = noWorkspace ? [] : foldersQuery.data ?? [];
 
   const contentFade = useSharedValue(1);
   useEffect(() => {
@@ -154,6 +158,17 @@ export default function ConversationsPanel({
         contentContainerStyle={[styles.scroll, { paddingBottom: verticalScale(16) }]}
         showsVerticalScrollIndicator={false}
       >
+        {noWorkspace ? (
+          <View style={[styles.emptyWs, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+            <Feather name="briefcase" size={moderateScale(20)} color={colors.textSecondary} />
+            <Text style={[styles.emptyWsTitle, { color: colors.textPrimary }]}>{t("ws_empty_title")}</Text>
+            <Text style={[styles.emptyWsBody, { color: colors.textMuted }]}>{t("ws_empty_body")}</Text>
+            <Pressable onPress={() => setWorkspacePickerOpen(true)} style={styles.emptyWsBtn}>
+              <Text style={styles.emptyWsBtnText}>{t("ws_empty_create")}</Text>
+            </Pressable>
+          </View>
+        ) : (
+        <>
         <ScopeButton
           icon={<Feather name="edit" size={moderateScale(14)} color={accentColor} />}
           title={t("sidebar_new_chat")}
@@ -207,6 +222,8 @@ export default function ConversationsPanel({
             onSessionLongPress={handleSessionLongPress}
           />
         </View>
+        </>
+        )}
       </Animated.ScrollView>
 
       <SessionMenuSheet
@@ -261,6 +278,11 @@ export default function ConversationsPanel({
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
+  emptyWs: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 18, alignItems: "center", gap: 8, marginTop: 6 },
+  emptyWsTitle: { fontSize: 15, fontWeight: "600", marginTop: 4 },
+  emptyWsBody: { fontSize: 12.5, lineHeight: 18, textAlign: "center" },
+  emptyWsBtn: { marginTop: 8, backgroundColor: "#ffffff", borderRadius: 12, paddingHorizontal: 16, height: 38, alignItems: "center", justifyContent: "center" },
+  emptyWsBtnText: { color: "#0b0f19", fontSize: 13.5, fontWeight: "600" },
   scrollFlex: { flex: 1 },
   scroll: { paddingLeft: moderateScale(8), paddingRight: moderateScale(16), paddingBottom: moderateScale(24), gap: moderateScale(4) },
   section: { marginTop: moderateScale(10) },
