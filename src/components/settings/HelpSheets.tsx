@@ -9,7 +9,7 @@ import { useColors } from "../../constants/colors";
 import { helpArticles } from "../../content/help";
 import { useTranslation } from "../../i18n/useTranslation";
 import { apiRequest } from "../../lib/api/client";
-import { glide, stagger } from "../../lib/motion";
+import { enterFade, stagger } from "../../lib/motion";
 import { useAppFont } from "../../lib/useAppFont";
 import { Button, Field, Group, Note, Sheet } from "../ui/Sheet";
 
@@ -40,18 +40,24 @@ export function HelpCenterSheet({ visible, onClose, onContact }: { visible: bool
           style={[styles.searchInput, { fontFamily: fontRegular, color: colors.textPrimary }]}
         />
       </View>
-      {items.map((a, i) => {
+      <Animated.View entering={enterFade(60)}>
+      {items.map((a) => {
         const isOpen = open === a.id;
         return (
-          <Animated.View key={a.id} entering={stagger(i, 30)} layout={glide} style={[styles.item, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+          <View key={a.id} style={[styles.item, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
             <Pressable onPress={() => setOpen(isOpen ? null : a.id)} style={styles.itemHead}>
               <Text style={[styles.itemQ, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{a.q}</Text>
               <Feather name={isOpen ? "minus" : "plus"} size={16} color={colors.textMuted} />
             </Pressable>
-            {isOpen && <Text style={[styles.itemA, { fontFamily: fontRegular, color: colors.textSecondary }]}>{a.a}</Text>}
-          </Animated.View>
+            {isOpen && (
+              <Animated.Text entering={enterFade()} style={[styles.itemA, { fontFamily: fontRegular, color: colors.textSecondary }]}>
+                {a.a}
+              </Animated.Text>
+            )}
+          </View>
         );
       })}
+      </Animated.View>
       <View style={{ marginTop: 14 }}>
         <Note text={t("help_still")} />
         <Button kind="secondary" label={t("help_contact")} onPress={onContact} />

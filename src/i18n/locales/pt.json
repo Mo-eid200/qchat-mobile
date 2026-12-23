@@ -210,5 +210,9 @@
   "contact_dept_billing": "Cobrança",
   "contact_dept_security": "Segurança",
   "contact_dept_sales": "Vendas",
-  "legal_terms": "Termos de uso"
+  "legal_terms": "Termos de uso",
+  "bday_gate_title": "Quando é seu aniversário?",
+  "bday_gate_sub": "O QChat é para maiores de 13 anos. Adicione sua data de nascimento para continuar.",
+  "bday_gate_private": "Usada só para confirmar sua idade e personalizar o Quark. Nunca é exibida.",
+  "bday_gate_continue": "Continuar"
 }

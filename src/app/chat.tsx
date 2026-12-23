@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import BirthdayGate from "../components/BirthdayGate";
 import { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -356,6 +357,7 @@ export default function ChatScreen() {
           onClose={() => setDocumentPreview(null)}
         />
       </Animated.View>
+      <BirthdayGate onSignOut={handleSignOut} />
     </KeyboardAvoidingView>
   );
 }

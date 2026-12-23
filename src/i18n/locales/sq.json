@@ -210,5 +210,9 @@
   "contact_dept_billing": "Faturimi",
   "contact_dept_security": "Siguria",
   "contact_dept_sales": "Shitjet",
-  "legal_terms": "Kushtet e përdorimit"
+  "legal_terms": "Kushtet e përdorimit",
+  "bday_gate_title": "Kur e ke ditëlindjen?",
+  "bday_gate_sub": "QChat është për moshën 13 vjeç e lart. Shto datëlindjen për të vazhduar.",
+  "bday_gate_private": "Përdoret vetëm për të konfirmuar moshën dhe për Quark. Nuk shfaqet kurrë.",
+  "bday_gate_continue": "Vazhdo"
 }

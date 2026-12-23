@@ -18,6 +18,10 @@ import tr from "./locales/tr.json";
 // it works regardless of that config.
 export type TranslationKey =
   | "welcome_to"
+  | "bday_gate_title"
+  | "bday_gate_sub"
+  | "bday_gate_private"
+  | "bday_gate_continue"
   | "help_title"
   | "help_sub"
   | "help_search"

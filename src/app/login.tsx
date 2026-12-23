@@ -3,6 +3,7 @@ import {
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
+import { MIN_AGE, readBirthday } from "../lib/birthday";
 import { useFonts } from "expo-font";
 import {
   Cairo_400Regular,
@@ -51,24 +52,8 @@ const LOGO_SOURCE = require("../../assets/corelogo.png");
 
 type Mode = "signin" | "signup";
 
-const MIN_AGE = 13;
 
 /** "YYYY-MM-DD" for a real date, or "" — and the age it gives today. */
-function readBirthday(d: string, m: string, y: string): { iso: string; age: number } {
-  const day = Number(d), month = Number(m), year = Number(y);
-  if (!day || !month || y.length !== 4 || !year) return { iso: "", age: -1 };
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    return { iso: "", age: -1 };
-  }
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age -= 1;
-  if (age < 0 || age > 120) return { iso: "", age: -1 };
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return { iso: `${year}-${pad(month)}-${pad(day)}`, age };
-}
-
 function FadeInUp({
   children,
   delay = 0,

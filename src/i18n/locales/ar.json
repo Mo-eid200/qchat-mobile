@@ -396,5 +396,9 @@
   "contact_dept_billing": "الفواتير",
   "contact_dept_security": "الأمان",
   "contact_dept_sales": "المبيعات",
-  "legal_terms": "شروط الاستخدام"
+  "legal_terms": "شروط الاستخدام",
+  "bday_gate_title": "عيد ميلادك امتى؟",
+  "bday_gate_sub": "QChat للي سنهم 13 سنة أو أكتر. ضيف تاريخ ميلادك عشان تكمل.",
+  "bday_gate_private": "بنستخدمه بس للتأكد من السن ولتخصيص Quark. مش بيظهر لأي حد.",
+  "bday_gate_continue": "كمّل"
 }

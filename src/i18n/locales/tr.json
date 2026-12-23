@@ -210,5 +210,9 @@
   "contact_dept_billing": "Faturalandırma",
   "contact_dept_security": "Güvenlik",
   "contact_dept_sales": "Satış",
-  "legal_terms": "Kullanım koşulları"
+  "legal_terms": "Kullanım koşulları",
+  "bday_gate_title": "Doğum günün ne zaman?",
+  "bday_gate_sub": "QChat 13 yaş ve üzeri içindir. Devam etmek için doğum tarihini ekle.",
+  "bday_gate_private": "Yalnızca yaşını doğrulamak ve Quark'ı kişiselleştirmek için kullanılır. Kimseye gösterilmez.",
+  "bday_gate_continue": "Devam"
 }

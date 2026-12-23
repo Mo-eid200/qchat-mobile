@@ -11,7 +11,6 @@ import DeleteAccountSheet from "./settings/DeleteAccountSheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSettings, saveSettings } from "../lib/api/settings";
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import * as WebBrowser from "expo-web-browser";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
