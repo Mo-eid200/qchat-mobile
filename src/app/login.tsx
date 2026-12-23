@@ -38,6 +38,8 @@ import {
   apiRegister,
   MfaRequiredError,
   pickTokenFromResponse,
+  saveBirthday,
+  verifyMfaLogin,
 } from "../lib/api/authApi";
 import { setStoredToken } from "../lib/api/authStorage";
 import { queryClient } from "../lib/queryClient";
@@ -48,6 +50,24 @@ import { useTranslation } from "../i18n/useTranslation";
 const LOGO_SOURCE = require("../../assets/corelogo.png");
 
 type Mode = "signin" | "signup";
+
+const MIN_AGE = 13;
+
+/** "YYYY-MM-DD" for a real date, or "" — and the age it gives today. */
+function readBirthday(d: string, m: string, y: string): { iso: string; age: number } {
+  const day = Number(d), month = Number(m), year = Number(y);
+  if (!day || !month || y.length !== 4 || !year) return { iso: "", age: -1 };
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return { iso: "", age: -1 };
+  }
+  const now = new Date();
+  let age = now.getFullYear() - year;
+  if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age -= 1;
+  if (age < 0 || age > 120) return { iso: "", age: -1 };
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { iso: `${year}-${pad(month)}-${pad(day)}`, age };
+}
 
 function FadeInUp({
   children,
@@ -141,6 +161,43 @@ export default function LoginScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // date of birth (sign-up): three small fields work the same on every phone
+  const [birthDay, setBirthDay] = useState("");
+  const [birthMonth, setBirthMonth] = useState("");
+  const [birthYear, setBirthYear] = useState("");
+  const monthRef = useRef<TextInput>(null);
+  const yearRef = useRef<TextInput>(null);
+  // two-step verification: set when the account asks for a code
+  const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+
+  async function finishSignIn(token: string) {
+    await setStoredToken(token);
+    queryClient.clear();
+    router.replace("/chat");
+  }
+
+  async function handleVerifyMfa() {
+    setErrorMsg(null);
+    const code = mfaCode.replace(/\s+/g, "");
+    if (!mfaChallenge || code.length < 6) {
+      setErrorMsg(t("error_missing_fields"));
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const data = await verifyMfaLogin(mfaChallenge, code);
+      const token = pickTokenFromResponse(data);
+      if (!token) throw new Error(t("oauth_failed"));
+      setMfaChallenge(null);
+      setMfaCode("");
+      await finishSignIn(token);
+    } catch (err: any) {
+      setErrorMsg(err?.message || t("error_generic"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   const isSignin = mode === "signin";
 
@@ -162,6 +219,15 @@ export default function LoginScreen() {
         setErrorMsg(t("error_password_mismatch"));
         return;
       }
+      const { iso, age } = readBirthday(birthDay, birthMonth, birthYear);
+      if (!iso) {
+        setErrorMsg(t("error_birthday_invalid"));
+        return;
+      }
+      if (age < MIN_AGE) {
+        setErrorMsg(t("error_birthday_too_young"));
+        return;
+      }
     }
 
     try {
@@ -172,17 +238,19 @@ export default function LoginScreen() {
         : await apiRegister(cleanEmail, password, fullName.trim());
 
       const token = pickTokenFromResponse(data);
-      if (!token) throw new Error("No token returned");
+      if (!token) throw new Error(t("oauth_failed"));
 
-      await setStoredToken(token);
-      // 🔧 مسح أي كاش قديم (من قبل تسجيل الدخول، أو من مستخدم قبل
-      // كده على نفس الجهاز) -- عشان كل البيانات (Workspaces/Sessions/
-      // Agents..) تتجاب من جديد بالـ Token الصحيح، مش تفضل قديمة.
-      queryClient.clear();
-      router.replace("/chat");
+      if (!isSignin) {
+        // the date of birth lives on the person's settings (same as the website)
+        const { iso } = readBirthday(birthDay, birthMonth, birthYear);
+        if (iso) await saveBirthday(token, iso);
+      }
+      // a fresh cache, so nothing from a previous account shows
+      await finishSignIn(token);
     } catch (err: any) {
       if (err instanceof MfaRequiredError) {
-        setErrorMsg("MFA is required for this account -- code entry screen not yet built.");
+        setMfaChallenge(err.challengeId);
+        setMfaCode("");
         return;
       }
       setErrorMsg(err?.message || t("error_generic"));
@@ -209,19 +277,23 @@ export default function LoginScreen() {
       const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
 
       if (result.type === "success" && result.url) {
-        const parsed = Linking.parse(result.url);
-        const token = parsed.queryParams?.token as string | undefined;
-
-        if (token) {
-          await setStoredToken(token);
-          queryClient.clear();
-          router.replace("/chat");
+        const q = Linking.parse(result.url).queryParams ?? {};
+        const pick = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : "");
+        if (pick("token")) {
+          await finishSignIn(pick("token"));
+        } else if (pick("mfa_challenge")) {
+          setErrorMsg(null);
+          setMfaChallenge(pick("mfa_challenge"));
+          setMfaCode("");
+        } else if (pick("signup")) {
+          setMode("signup");
+          setErrorMsg(t("oauth_no_email"));
         } else {
-          Alert.alert("Sign-in failed", "No token was returned.");
+          setErrorMsg(t("oauth_failed"));
         }
       }
     } catch (err: any) {
-      Alert.alert("Sign-in failed", err?.message || t("error_generic"));
+      setErrorMsg(err?.message || t("oauth_failed"));
     }
   }
 
@@ -284,6 +356,50 @@ export default function LoginScreen() {
           </View>
         </FadeInUp>
 
+        {mfaChallenge ? (
+          <FadeInUp delay={0}>
+            <View style={styles.mfaCard}>
+              <Text style={[styles.mfaTitle, { fontFamily: fontBold }]}>{t("mfa_title")}</Text>
+              <Text style={[styles.mfaHint, { fontFamily: fontRegular }]}>{t("mfa_hint")}</Text>
+              <TextInput
+                value={mfaCode}
+                onChangeText={(v) => setMfaCode(v.replace(/[^0-9a-zA-Z-]/g, "").slice(0, 16))}
+                placeholder={t("mfa_code_placeholder")}
+                placeholderTextColor="rgba(255,255,255,0.3)"
+                style={[styles.mfaInput, { fontFamily: fontSemibold }]}
+                keyboardType="default"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoFocus
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+                returnKeyType="done"
+                onSubmitEditing={handleVerifyMfa}
+              />
+              {errorMsg && (
+                <View style={styles.errorBox}>
+                  <Text style={[styles.errorText, { fontFamily: fontRegular }]}>{errorMsg}</Text>
+                </View>
+              )}
+              <TouchableOpacity
+                style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
+                onPress={handleVerifyMfa}
+                disabled={submitting}
+              >
+                <Text style={[styles.submitText, { fontFamily: fontBold }]}>
+                  {submitting ? t("submit_pending") : t("mfa_verify")}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.mfaBack}
+                onPress={() => { setMfaChallenge(null); setMfaCode(""); setErrorMsg(null); }}
+              >
+                <Text style={[styles.forgotText, { fontFamily: fontRegular }]}>{t("mfa_back")}</Text>
+              </TouchableOpacity>
+            </View>
+          </FadeInUp>
+        ) : (
+          <>
         <FadeInUp delay={120}>
           <View style={styles.segment}>
             {(["signin", "signup"] as Mode[]).map((m) => (
@@ -337,6 +453,60 @@ export default function LoginScreen() {
                 style={[styles.input, { fontFamily: fontRegular }]}
                 autoCapitalize="words"
               />
+            </View>
+          </FadeInUp>
+        )}
+
+        {!isSignin && (
+          <FadeInUp delay={280}>
+            <View style={styles.field}>
+              <Text style={[styles.birthLabel, { fontFamily: fontRegular }]}>{t("birthday_label")}</Text>
+              <View style={[styles.birthRow, isArabicUI && { flexDirection: "row-reverse" }]}>
+                <TextInput
+                  value={birthDay}
+                  onChangeText={(v) => {
+                    const n = v.replace(/\D/g, "").slice(0, 2);
+                    setBirthDay(n);
+                    if (n.length === 2) monthRef.current?.focus();
+                  }}
+                  placeholder={t("birthday_day")}
+                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  style={[styles.input, styles.birthPart, { fontFamily: fontRegular }]}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  textContentType="none"
+                  accessibilityLabel={`${t("birthday_label")} ${t("birthday_day")}`}
+                />
+                <Text style={styles.birthSep}>/</Text>
+                <TextInput
+                  ref={monthRef}
+                  value={birthMonth}
+                  onChangeText={(v) => {
+                    const n = v.replace(/\D/g, "").slice(0, 2);
+                    setBirthMonth(n);
+                    if (n.length === 2) yearRef.current?.focus();
+                  }}
+                  placeholder={t("birthday_month")}
+                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  style={[styles.input, styles.birthPart, { fontFamily: fontRegular }]}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  accessibilityLabel={`${t("birthday_label")} ${t("birthday_month")}`}
+                />
+                <Text style={styles.birthSep}>/</Text>
+                <TextInput
+                  ref={yearRef}
+                  value={birthYear}
+                  onChangeText={(v) => setBirthYear(v.replace(/\D/g, "").slice(0, 4))}
+                  placeholder={t("birthday_year")}
+                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  style={[styles.input, styles.birthYear, { fontFamily: fontRegular }]}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  accessibilityLabel={`${t("birthday_label")} ${t("birthday_year")}`}
+                />
+              </View>
+              <Text style={[styles.birthHint, { fontFamily: fontRegular }]}>{t("birthday_hint")}</Text>
             </View>
           </FadeInUp>
         )}
@@ -408,6 +578,9 @@ export default function LoginScreen() {
             </Text>
           </TouchableOpacity>
         </FadeInUp>
+
+          </>
+        )}
 
         <FadeInUp delay={500}>
           <Text style={[styles.footer, { fontFamily: fontRegular }]}>{t("footer_copyright")}</Text>
@@ -521,6 +694,30 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 16,
   },
+  birthLabel: { color: "rgba(255,255,255,0.55)", fontSize: 12.5, marginBottom: 2 },
+  birthRow: { flexDirection: "row", alignItems: "flex-end", width: "100%" },
+  // flexBasis 0 + minWidth 0: the three boxes share the row's width on any
+  // screen instead of growing to their natural size
+  birthPart: { flexGrow: 2, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center" },
+  birthYear: { flexGrow: 3, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center" },
+  birthSep: { color: "rgba(255,255,255,0.25)", fontSize: 16, paddingHorizontal: 8, paddingBottom: 10 },
+  birthHint: { color: "rgba(255,255,255,0.38)", fontSize: 11.5, marginTop: 6 },
+  mfaCard: { width: "100%", marginTop: 8 },
+  mfaTitle: { color: "#fff", fontSize: 19, textAlign: "center", marginBottom: 8 },
+  mfaHint: { color: "rgba(255,255,255,0.55)", fontSize: 13.5, lineHeight: 20, textAlign: "center", marginBottom: 22 },
+  mfaInput: {
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.15)",
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderRadius: 14,
+    paddingVertical: 14,
+    fontSize: 22,
+    letterSpacing: 6,
+    textAlign: "center",
+    color: "#fff",
+    marginBottom: 16,
+  },
+  mfaBack: { alignSelf: "center", marginTop: 16, padding: 6 },
   input: {
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255,255,255,0.15)",

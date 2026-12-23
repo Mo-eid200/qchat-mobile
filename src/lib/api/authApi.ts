@@ -55,6 +55,22 @@ export async function verifyMfaLogin(challengeId: string, code: string) {
   });
 }
 
+// Saves the date of birth ("YYYY-MM-DD") on the person's settings, the same
+// field the website's Personalization page uses. Best-effort: sign-up has
+// already succeeded by the time this runs.
+export async function saveBirthday(token: string, birthday: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/me/settings`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ personalization: { birthday } }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function pickTokenFromResponse(data: any): string {
   return data?.access_token || data?.token || data?.jwt || data?.data?.access_token || "";
 }

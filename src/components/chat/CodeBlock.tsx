@@ -152,7 +152,22 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(6),
   },
   chipText: { fontSize: moderateScale(10.5), fontWeight: "600" },
-  codeScroll: { maxHeight: verticalScale(420) },
+  // numbers on the left, same line height and top padding as the code so
+  // each number sits beside its line
+  codeRow: { flexDirection: "row", alignItems: "flex-start" },
+  lineNumbers: {
+    paddingTop: moderateScale(12),
+    paddingBottom: moderateScale(12),
+    paddingLeft: moderateScale(10),
+    paddingRight: moderateScale(2),
+    alignItems: "flex-end",
+  },
+  lineNumberText: {
+    fontFamily: "monospace",
+    fontSize: moderateScale(12.5),
+    lineHeight: moderateScale(19),
+  },
+  codeScroll: { flex: 1, maxHeight: verticalScale(420) },
   codeText: {
     fontFamily: "monospace",
     fontSize: moderateScale(12.5),

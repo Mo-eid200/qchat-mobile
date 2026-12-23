@@ -187,5 +187,19 @@
   "security_unlock_button": "Unlock",
   "security_title": "Security",
   "security_biometric_lock": "Require biometric unlock",
-  "security_biometric_unavailable": "Set up a fingerprint or face unlock on your device to use this."
+  "security_biometric_unavailable": "Set up a fingerprint or face unlock on your device to use this.",
+  "birthday_label": "Date of birth",
+  "birthday_day": "DD",
+  "birthday_month": "MM",
+  "birthday_year": "YYYY",
+  "birthday_hint": "You need to be 13 or older to use QChat.",
+  "error_birthday_invalid": "Enter a valid date of birth.",
+  "error_birthday_too_young": "You must be at least 13 years old to create an account.",
+  "mfa_title": "Two-step verification",
+  "mfa_hint": "Enter the 6-digit code from your authenticator app, or one of your backup codes.",
+  "mfa_code_placeholder": "Code",
+  "mfa_verify": "Verify",
+  "mfa_back": "Back to sign in",
+  "oauth_no_email": "Your account didn't share an email address. Sign up with email instead.",
+  "oauth_failed": "Sign-in didn't finish. Please try again."
 }

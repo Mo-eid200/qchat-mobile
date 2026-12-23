@@ -1,1 +1,16 @@
-{}
+{
+  "birthday_label": "Doğum tarihi",
+  "birthday_day": "GG",
+  "birthday_month": "AA",
+  "birthday_year": "YYYY",
+  "birthday_hint": "QChat'i kullanmak için 13 yaşında veya daha büyük olmalısın.",
+  "error_birthday_invalid": "Geçerli bir doğum tarihi gir.",
+  "error_birthday_too_young": "Hesap oluşturmak için en az 13 yaşında olmalısın.",
+  "mfa_title": "İki adımlı doğrulama",
+  "mfa_hint": "Doğrulama uygulamandaki 6 haneli kodu veya yedek kodlarından birini gir.",
+  "mfa_code_placeholder": "Kod",
+  "mfa_verify": "Doğrula",
+  "mfa_back": "Girişe dön",
+  "oauth_no_email": "Hesabın bir e-posta adresi paylaşmadı. Bunun yerine e-postayla kaydol.",
+  "oauth_failed": "Giriş tamamlanmadı. Tekrar dene."
+}

@@ -1,1 +1,16 @@
-{}
+{
+  "birthday_label": "Data de nascimento",
+  "birthday_day": "DD",
+  "birthday_month": "MM",
+  "birthday_year": "AAAA",
+  "birthday_hint": "Você precisa ter 13 anos ou mais para usar o QChat.",
+  "error_birthday_invalid": "Insira uma data de nascimento válida.",
+  "error_birthday_too_young": "Você precisa ter pelo menos 13 anos para criar uma conta.",
+  "mfa_title": "Verificação em duas etapas",
+  "mfa_hint": "Insira o código de 6 dígitos do seu app autenticador ou um dos seus códigos de backup.",
+  "mfa_code_placeholder": "Código",
+  "mfa_verify": "Verificar",
+  "mfa_back": "Voltar ao login",
+  "oauth_no_email": "Sua conta não compartilhou um e-mail. Cadastre-se com e-mail.",
+  "oauth_failed": "O login não foi concluído. Tente novamente."
+}

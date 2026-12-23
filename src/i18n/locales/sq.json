@@ -1,1 +1,16 @@
-{}
+{
+  "birthday_label": "Data e lindjes",
+  "birthday_day": "DD",
+  "birthday_month": "MM",
+  "birthday_year": "VVVV",
+  "birthday_hint": "Duhet të jesh 13 vjeç ose më shumë për të përdorur QChat.",
+  "error_birthday_invalid": "Shkruaj një datë lindjeje të vlefshme.",
+  "error_birthday_too_young": "Duhet të jesh të paktën 13 vjeç për të krijuar një llogari.",
+  "mfa_title": "Verifikimi me dy hapa",
+  "mfa_hint": "Shkruaj kodin 6-shifror nga aplikacioni i vërtetimit ose një nga kodet rezervë.",
+  "mfa_code_placeholder": "Kodi",
+  "mfa_verify": "Verifiko",
+  "mfa_back": "Kthehu te hyrja",
+  "oauth_no_email": "Llogaria jote nuk ndau adresë email-i. Regjistrohu me email.",
+  "oauth_failed": "Hyrja nuk përfundoi. Provo përsëri."
+}

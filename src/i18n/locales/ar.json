@@ -187,5 +187,19 @@
   "security_unlock_button": "افتح القفل",
   "security_title": "الأمان",
   "security_biometric_lock": "طلب البصمة عند الفتح",
-  "security_biometric_unavailable": "لازم تفعّل بصمة أو التعرف على الوجه في إعدادات جهازك الأول عشان تقدر تستخدم الميزة دي."
+  "security_biometric_unavailable": "لازم تفعّل بصمة أو التعرف على الوجه في إعدادات جهازك الأول عشان تقدر تستخدم الميزة دي.",
+  "birthday_label": "تاريخ الميلاد",
+  "birthday_day": "يوم",
+  "birthday_month": "شهر",
+  "birthday_year": "سنة",
+  "birthday_hint": "لازم يكون عمرك 13 سنة أو أكتر عشان تستخدم QChat.",
+  "error_birthday_invalid": "اكتب تاريخ ميلاد صحيح.",
+  "error_birthday_too_young": "لازم يكون عمرك 13 سنة على الأقل عشان تعمل حساب.",
+  "mfa_title": "التحقق بخطوتين",
+  "mfa_hint": "اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة، أو واحد من أكواد الاحتياط.",
+  "mfa_code_placeholder": "الكود",
+  "mfa_verify": "تأكيد",
+  "mfa_back": "رجوع لتسجيل الدخول",
+  "oauth_no_email": "حسابك مابعتش إيميل. اعمل حساب بالإيميل بدلًا من كده.",
+  "oauth_failed": "تسجيل الدخول ماكملش. جرّب تاني."
 }

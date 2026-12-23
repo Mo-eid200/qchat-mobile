@@ -5,22 +5,22 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/corelogo.png",
-    "scheme": "qxtmobile",
+    "scheme": "qchat",
     "userInterfaceStyle": "automatic",
-    "description": "ChatQXT by OpenQCore -- AI conversations, reimagined.",
+    "description": "QChat by OpenQCore: Quark, your AI assistant, on your phone.",
     "owner": "mohamed_eid_00",
     "ios": {
       "icon": "./assets/corelogo.png",
-      "bundleIdentifier": "com.openqcore.chatqxt",
+      "bundleIdentifier": "com.openqcore.qchat",
       "buildNumber": "1",
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "ChatQXT uses your location to show local weather on the welcome screen.",
+        "NSLocationWhenInUseUsageDescription": "QChat uses your location to show local weather on the welcome screen.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.openqcore.chatqxt",
+      "package": "com.openqcore.qchat",
       "softwareKeyboardLayoutMode": "resize",
       "versionCode": 1,
       "adaptiveIcon": {
