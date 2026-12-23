@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useViewer } from "../../context/ViewerContext";
 import { Linking, StyleSheet, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { moderateScale } from "react-native-size-matters";
@@ -78,6 +79,7 @@ export default function MarkdownContent({
     [colors, bodyFont, boldFont]
   );
 
+  const viewer = useViewer();
   return (
     <View>
       {parts.map((part, i) =>
@@ -88,7 +90,9 @@ export default function MarkdownContent({
             key={i}
             style={markdownStyles as any}
             onLinkPress={(url) => {
-              Linking.openURL(url);
+              // web links open in the app's own viewer; mail / phone links in their apps
+              if (/^https?:\/\//i.test(url)) viewer.open(url);
+              else Linking.openURL(url).catch(() => {});
               return false;
             }}
           >

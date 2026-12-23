@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import { useViewer } from "../../context/ViewerContext";
 import { Image } from "expo-image";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
@@ -16,9 +16,6 @@ function isRemote(url: string) {
   return /^https?:\/\//i.test(url);
 }
 
-function open(url: string) {
-  if (isRemote(url)) WebBrowser.openBrowserAsync(url).catch(() => {});
-}
 
 function fileLabel(f: ChatFile) {
   if (f.name) return f.name;
@@ -51,6 +48,10 @@ export default function MessageMedia({
   const colors = useColors();
   const { t } = useTranslation();
   const fontRegular = useAppFont("regular");
+  const viewer = useViewer();
+  const open = (url: string, title?: string) => {
+    if (isRemote(url)) viewer.open(url, title);
+  };
   if (!images.length && !videos.length && !files.length) return null;
 
   const single = images.length === 1;
@@ -62,7 +63,7 @@ export default function MessageMedia({
           {images.map((src, i) => (
             <Pressable
               key={`${src}-${i}`}
-              onPress={() => open(src)}
+              onPress={() => isRemote(src) && viewer.openImage(src)}
               style={[styles.imageBox, single ? styles.imageSingle : styles.imageTile, { backgroundColor: colors.surfaceFloating }]}
               accessibilityRole="imagebutton"
               accessibilityLabel={t("media_open_image")}
@@ -93,7 +94,7 @@ export default function MessageMedia({
       {files.map((f, i) => (
         <Pressable
           key={`${f.url}-${i}`}
-          onPress={() => open(f.url)}
+          onPress={() => open(f.url, fileLabel(f))}
           style={[styles.card, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}
           accessibilityRole="button"
         >

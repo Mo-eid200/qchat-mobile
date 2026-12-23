@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import { useViewer } from "../../context/ViewerContext";
+import { useBilling } from "../../context/BillingContext";
 import * as Linking from "expo-linking";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale } from "react-native-size-matters";
@@ -37,13 +39,19 @@ export default function NotificationsFeedSheet({ visible, onClose }: { visible: 
   const fontBold = useAppFont("bold");
 
   const { data: notifications, isLoading } = useNotificationsQuery();
+  const viewer = useViewer();
+  const { openPlans } = useBilling();
   const { markRead, markAllRead } = useNotificationMutations();
   const items = notifications ?? [];
   const unreadCount = items.filter((n) => !n.isRead).length;
 
   function handlePress(n: AppNotification) {
     if (!n.isRead) markRead(n.id);
-    if (n.link) Linking.openURL(n.link).catch(() => {});
+    if (!n.link) return;
+    if (/billing/.test(n.link)) {
+      onClose();
+      setTimeout(() => openPlans(), 300);
+    } else if (/^https?:\/\//i.test(n.link)) viewer.openWeb(n.link);
   }
 
   return (

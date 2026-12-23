@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import * as WebBrowser from "expo-web-browser";
+import { useViewer } from "../../context/ViewerContext";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale } from "react-native-size-matters";
@@ -27,6 +27,7 @@ export default function ConnectorActionCard({ action: initial }: { action: Conne
   const { t } = useTranslation();
   const fontSemibold = useAppFont("semibold");
   const fontRegular = useAppFont("regular");
+  const viewer = useViewer();
   const [a, setA] = useState<ConnectorAction>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +86,7 @@ export default function ConnectorActionCard({ action: initial }: { action: Conne
         </View>
       )}
       {a.status === "done" && a.result?.url && (
-        <Pressable onPress={() => WebBrowser.openBrowserAsync(a.result!.url!).catch(() => {})} style={styles.link}>
+        <Pressable onPress={() => viewer.openWeb(a.result!.url!, p.name)} style={styles.link}>
           <Feather name="external-link" size={13} color={colors.accentBlue} />
           <Text style={[styles.linkText, { fontFamily: fontSemibold, color: colors.accentBlue }]}>{t("action_open")}</Text>
         </Pressable>

@@ -1,0 +1,139 @@
+import { Feather } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { ActivityIndicator, Modal, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import WebView from "react-native-webview";
+import { useColors } from "../constants/colors";
+import { enterFade } from "../lib/motion";
+
+// =====================================================================
+// Everything opens inside the app: photos full screen, and videos,
+// documents and links in a built-in viewer, instead of jumping out to a
+// browser.
+// =====================================================================
+
+type ViewerValue = {
+  openImage: (url: string) => void;
+  /** a video, document or web page, shown inside the app */
+  openWeb: (url: string, title?: string) => void;
+  /** picks the right viewer for any URL */
+  open: (url: string, title?: string) => void;
+};
+
+const ViewerContext = createContext<ViewerValue | null>(null);
+
+const isImage = (u: string) => /\.(png|jpe?g|gif|webp|heic|avif)(\?|$)/i.test(u);
+const isVideo = (u: string) => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u);
+const isDoc = (u: string) => /\.(pdf|docx?|xlsx?|pptx?)(\?|$)/i.test(u);
+
+function videoHtml(url: string) {
+  const safe = url.replace(/"/g, "%22");
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center}
+video{width:100%;max-height:100%}</style></head>
+<body><video src="${safe}" controls autoplay playsinline></video></body></html>`;
+}
+
+export function ViewerProvider({ children }: { children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const [image, setImage] = useState<string | null>(null);
+  const [web, setWeb] = useState<{ url: string; title?: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const openImage = useCallback((url: string) => setImage(url), []);
+  const openWeb = useCallback((url: string, title?: string) => {
+    setLoading(true);
+    setWeb({ url, title });
+  }, []);
+  const open = useCallback(
+    (url: string, title?: string) => {
+      if (!/^https?:\/\//i.test(url)) return;
+      if (isImage(url)) openImage(url);
+      else openWeb(url, title);
+    },
+    [openImage, openWeb]
+  );
+
+  const value = useMemo(() => ({ openImage, openWeb, open }), [openImage, openWeb, open]);
+
+  const source = web
+    ? isVideo(web.url)
+      ? { html: videoHtml(web.url) }
+      : isDoc(web.url) && Platform.OS === "android"
+        ? // Android's web view can't show PDFs or Office files directly
+          { uri: `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(web.url)}` }
+        : { uri: web.url }
+    : undefined;
+
+  return (
+    <ViewerContext.Provider value={value}>
+      {children}
+
+      {/* photo, full screen */}
+      <Modal visible={!!image} transparent animationType="fade" onRequestClose={() => setImage(null)} statusBarTranslucent>
+        <View style={styles.imageBackdrop}>
+          {image && (
+            <Animated.View entering={enterFade()} style={StyleSheet.absoluteFill}>
+              <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="contain" transition={200} />
+            </Animated.View>
+          )}
+          <View style={[styles.imageBar, { top: insets.top + 8 }]}>
+            <Pressable onPress={() => image && Share.share({ url: image, message: image })} hitSlop={10} style={styles.roundBtn}>
+              <Feather name="share" size={18} color="#fff" />
+            </Pressable>
+            <Pressable onPress={() => setImage(null)} hitSlop={10} style={styles.roundBtn}>
+              <Feather name="x" size={20} color="#fff" />
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* video, document or page */}
+      <Modal visible={!!web} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setWeb(null)}>
+        <View style={{ flex: 1, backgroundColor: colors.bg }}>
+          <View style={[styles.webHead, { paddingTop: Platform.OS === "android" ? insets.top + 8 : 14, borderBottomColor: colors.border }]}>
+            <Text style={[styles.webTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+              {web?.title || web?.url.replace(/^https?:\/\//, "").split(/[?#]/)[0]}
+            </Text>
+            <Pressable onPress={() => web && Share.share({ url: web.url, message: web.url })} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
+              <Feather name="share" size={16} color={colors.textSecondary} />
+            </Pressable>
+            <Pressable onPress={() => setWeb(null)} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
+              <Feather name="x" size={18} color={colors.textSecondary} />
+            </Pressable>
+          </View>
+          {source && (
+            <WebView
+              source={source as any}
+              onLoadEnd={() => setLoading(false)}
+              allowsInlineMediaPlayback
+              mediaPlaybackRequiresUserAction={false}
+              setSupportMultipleWindows={false}
+              style={{ flex: 1, backgroundColor: colors.bg }}
+            />
+          )}
+          {loading && <ActivityIndicator style={styles.spinner} color={colors.textSecondary} />}
+        </View>
+      </Modal>
+    </ViewerContext.Provider>
+  );
+}
+
+export function useViewer(): ViewerValue {
+  const ctx = useContext(ViewerContext);
+  if (!ctx) throw new Error("useViewer must be used within ViewerProvider");
+  return ctx;
+}
+
+const styles = StyleSheet.create({
+  imageBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.96)" },
+  imageBar: { position: "absolute", right: 14, flexDirection: "row", gap: 10 },
+  roundBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
+  webHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  webTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
+  headBtn: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  spinner: { position: "absolute", top: "50%", left: 0, right: 0 },
+});

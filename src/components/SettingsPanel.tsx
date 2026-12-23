@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ContactSheet, HelpCenterSheet, LegalSheet, WhatsNewSheet } from "./settings/HelpSheets";
 import AccountSheet from "./settings/AccountSheet";
 import DataSheet from "./settings/DataSheet";
 import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
@@ -85,6 +86,10 @@ export default function SettingsPanel({
   const [appsOpen, setAppsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [legal, setLegal] = useState<"privacy" | "terms" | null>(null);
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
   const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
@@ -154,13 +159,13 @@ export default function SettingsPanel({
         <PrivacySection
           onExportData={() => setDataOpen(true)}
           onDeleteAllData={() => setDeleteOpen(true)}
-          onPrivacyPolicy={() => WebBrowser.openBrowserAsync("https://openqcore.com/company/legal/privacy")}
+          onPrivacyPolicy={() => setLegal("privacy")}
         />
 
         <HelpSection
-          onHelpCenter={() => WebBrowser.openBrowserAsync("https://openqcore.com/developers/support")}
-          onWhatsNew={() => WebBrowser.openBrowserAsync("https://openqcore.com/changelog")}
-          onContact={() => WebBrowser.openBrowserAsync("https://openqcore.com/developers/support")}
+          onHelpCenter={() => setHelpOpen(true)}
+          onWhatsNew={() => setWhatsNewOpen(true)}
+          onContact={() => setContactOpen(true)}
         />
 
         <Pressable style={styles.signOutBtn} onPress={onSignOut}>
@@ -195,6 +200,17 @@ export default function SettingsPanel({
         }}
       />
       <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
+      <HelpCenterSheet
+        visible={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onContact={() => {
+          setHelpOpen(false);
+          setTimeout(() => setContactOpen(true), 350);
+        }}
+      />
+      <WhatsNewSheet visible={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
+      <ContactSheet visible={contactOpen} onClose={() => setContactOpen(false)} />
+      <LegalSheet visible={!!legal} page={legal ?? "privacy"} onClose={() => setLegal(null)} />
       <ConnectedAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
       <DeleteAccountSheet

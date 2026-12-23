@@ -1,9 +1,9 @@
 import { Feather } from "@expo/vector-icons";
+import * as Linking from "expo-linking";
 import Animated from "react-native-reanimated";
 import { glide, PressableScale, stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import * as WebBrowser from "expo-web-browser";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -125,7 +125,7 @@ export default function PlansSheet({
   function submit() {
     if (!selected) return;
     if (isEnterprise) {
-      WebBrowser.openBrowserAsync("mailto:sales@openqcore.com").catch(() => {});
+      Linking.openURL("mailto:sales@openqcore.com?subject=QChat%20Enterprise").catch(() => {});
       return;
     }
     if (kind === "workspace" && !canManageWorkspace && selectedWorkspace) {

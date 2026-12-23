@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { ViewerProvider } from "../context/ViewerContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { queryClient } from "../lib/queryClient";
@@ -103,9 +104,11 @@ export default function RootLayout() {
                 <WorkspaceProvider>
                   <AgentRuntimeProvider>
                     <BillingProvider>
-                      <AppLockGate>
-                        <AppShell />
-                      </AppLockGate>
+                      <ViewerProvider>
+                        <AppLockGate>
+                          <AppShell />
+                        </AppLockGate>
+                      </ViewerProvider>
                     </BillingProvider>
                   </AgentRuntimeProvider>
                 </WorkspaceProvider>
