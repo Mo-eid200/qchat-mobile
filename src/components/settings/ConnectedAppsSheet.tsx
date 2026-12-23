@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { glide, stagger } from "../../lib/motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -142,11 +144,11 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
             ) : (
               <>
                 <Text style={[styles.section, { fontFamily: fontSemibold, color: colors.textMuted }]}>{t("apps_your_apps")}</Text>
-                {apps.map((p) => {
+                {apps.map((p, i) => {
                   const connected = p.status === "connected";
                   const notSetUp = p.status === "not_configured";
                   return (
-                    <View key={p.id} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+                    <Animated.View key={p.id} entering={stagger(i)} layout={glide} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
                       <View style={[styles.icon, { backgroundColor: colors.surfaceElevated }]}>
                         <Feather name={ICONS[p.icon] ?? "grid"} size={18} color={colors.textPrimary} />
                       </View>
@@ -173,13 +175,13 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
                           <Text style={[styles.primaryText, { fontFamily: fontSemibold }]}>{t("apps_connect")}</Text>
                         </Pressable>
                       )}
-                    </View>
+                    </Animated.View>
                   );
                 })}
 
                 <Text style={[styles.section, { fontFamily: fontSemibold, color: colors.textMuted, marginTop: 22 }]}>{t("apps_tools")}</Text>
-                {tools.map((p) => (
-                  <View key={p.id} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+                {tools.map((p, i) => (
+                  <Animated.View key={p.id} entering={stagger(apps.length + i)} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
                     <View style={[styles.icon, { backgroundColor: colors.surfaceElevated }]}>
                       <Feather name={ICONS[p.icon] ?? "tool"} size={17} color={colors.textPrimary} />
                     </View>
@@ -191,7 +193,7 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
                       </Text>
                     </View>
                     <Switch value={p.enabled !== false} onValueChange={(v) => toggle.mutate({ id: p.id, enabled: v })} />
-                  </View>
+                  </Animated.View>
                 ))}
               </>
             )}

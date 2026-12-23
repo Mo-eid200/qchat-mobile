@@ -1,4 +1,6 @@
 import LottieView from "lottie-react-native";
+import Animated from "react-native-reanimated";
+import { enterFade } from "../../lib/motion";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
@@ -35,7 +37,7 @@ export default function AIStatusIndicator({
 
   if (pending) {
     return (
-      <View style={styles.row}>
+      <Animated.View entering={enterFade()} style={styles.row}>
         <View style={styles.lottieWrap}>
           <LottieView source={LOTTIE_SOURCE} autoPlay loop style={styles.lottie} />
         </View>
@@ -43,7 +45,7 @@ export default function AIStatusIndicator({
         <Text style={[styles.label, { flexShrink: 1, fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={2}>
           {detail || t(STAGE_KEY[pending])}
         </Text>
-      </View>
+      </Animated.View>
     );
   }
 

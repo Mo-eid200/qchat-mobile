@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Animated from "react-native-reanimated";
+import { enterFade, enterUp, exitFade, useIsNew } from "../../lib/motion";
 import { FlatList, Pressable, StyleSheet } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { moderateScale } from "react-native-size-matters";
@@ -31,6 +33,7 @@ export default function MessageList({
   pendingDetail?: string;
 }) {
   const colors = useColors();
+  const isNew = useIsNew();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const contentHeightRef = useRef(0);
   const scrollOffsetRef = useRef(0);
@@ -83,8 +86,9 @@ export default function MessageList({
         ref={listRef}
         data={messages}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) =>
-          item.role === "user" ? (
+        renderItem={({ item }) => (
+          <Animated.View entering={isNew(item.createdAt) ? enterUp() : undefined}>
+          {item.role === "user" ? (
             <UserMessageBubble
               text={item.text}
               images={item.images}
@@ -104,8 +108,9 @@ export default function MessageList({
               actions={item.actions}
               onOpenArtifact={onOpenArtifact}
             />
-          )
-        }
+          )}
+          </Animated.View>
+        )}
         ListFooterComponent={
           showIndicator ? <AIStatusIndicator pending={pendingStage} detail={pendingDetail} /> : null
         }
@@ -118,6 +123,7 @@ export default function MessageList({
       />
 
       {showScrollToBottom && (
+        <Animated.View entering={enterFade()} exiting={exitFade} style={styles.scrollToBottomWrap} pointerEvents="box-none">
         <Pressable
           onPress={scrollToBottom}
           style={[
@@ -127,6 +133,7 @@ export default function MessageList({
         >
           <Feather name="chevron-down" size={moderateScale(20)} color={colors.textPrimary} />
         </Pressable>
+        </Animated.View>
       )}
     </>
   );
@@ -141,6 +148,7 @@ const styles = StyleSheet.create({
     maxWidth: 780,
     alignSelf: "center",
   },
+  scrollToBottomWrap: { position: "absolute", left: 0, right: 0, bottom: 0, top: 0 },
   scrollToBottomBtn: {
     position: "absolute",
     alignSelf: "center",

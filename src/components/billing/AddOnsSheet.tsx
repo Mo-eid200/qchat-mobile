@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -50,8 +52,8 @@ export default function AddOnsSheet({
             {packs.isLoading ? (
               <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
             ) : (
-              (packs.data ?? []).map((p) => (
-                <View key={p.id} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+              (packs.data ?? []).map((p, i) => (
+                <Animated.View key={p.id} entering={stagger(i)} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
                   <View style={styles.bolt}>
                     <Feather name="zap" size={17} color="#fcd34d" />
                   </View>
@@ -74,7 +76,7 @@ export default function AddOnsSheet({
                       </Text>
                     )}
                   </Pressable>
-                </View>
+                </Animated.View>
               ))
             )}
           </View>

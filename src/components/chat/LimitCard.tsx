@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { PressableScale } from "../../lib/motion";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -54,14 +55,10 @@ export default function LimitCard({ message }: { message: string }) {
       </View>
 
       <View style={styles.actions}>
-        <Pressable
-          onPress={() => openPlans()}
-          style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
-          accessibilityRole="button"
-        >
+        <PressableScale onPress={() => openPlans()} style={styles.cta} accessibilityRole="button">
           <Feather name="zap" size={moderateScale(15)} color="#0b0f19" />
           <Text style={[styles.ctaText, { fontFamily: fontSemibold }]}>{t("limit_upgrade")}</Text>
-        </Pressable>
+        </PressableScale>
         {canBuyAddOns && (
           <Pressable
             onPress={openAddOns}

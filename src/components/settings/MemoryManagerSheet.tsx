@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { exitFade, glide, stagger } from "../../lib/motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
@@ -196,8 +197,8 @@ export default function MemoryManagerSheet({
           ) : items.length === 0 ? (
             <Text style={[styles.empty, { fontFamily: fontRegular, color: colors.textDisabled }]}>{t("memory_empty")}</Text>
           ) : (
-            items.map((m) => (
-              <View key={m.id} style={[styles.memoryRow, { backgroundColor: colors.surfaceFloating }]}>
+            items.map((m, i) => (
+              <Animated.View key={m.id} entering={stagger(i, 30)} exiting={exitFade} layout={glide} style={[styles.memoryRow, { backgroundColor: colors.surfaceFloating }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.memoryText, { fontFamily: fontRegular, color: colors.textPrimary }]}>{m.text}</Text>
                   {!!(m.detail || m.created_at) && (
@@ -209,7 +210,7 @@ export default function MemoryManagerSheet({
                 <Pressable onPress={() => forgetOne.mutate(m.id)} hitSlop={10} accessibilityLabel={t("attach_remove")}>
                   <Feather name="trash-2" size={16} color={colors.destructive} />
                 </Pressable>
-              </View>
+              </Animated.View>
             ))
           )}
 

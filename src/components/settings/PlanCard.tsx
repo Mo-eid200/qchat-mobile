@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { enterUp, glide } from "../../lib/motion";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useColors } from "../../constants/colors";
 import { useBilling } from "../../context/BillingContext";
@@ -28,7 +30,7 @@ export default function PlanCard() {
   const barColor = used >= 90 ? colors.destructive : used >= 70 ? "#f59e0b" : "#10b981";
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
+    <Animated.View entering={enterUp()} style={[styles.card, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.label, { fontFamily: fontRegular, color: colors.textMuted }]}>
@@ -44,7 +46,7 @@ export default function PlanCard() {
       </View>
 
       <View style={[styles.track, { backgroundColor: colors.surfaceElevated }]}>
-        <View style={[styles.fill, { width: `${used}%`, backgroundColor: barColor }]} />
+        <Animated.View layout={glide} style={[styles.fill, { width: `${used}%`, backgroundColor: barColor }]} />
       </View>
       <Text style={[styles.meta, { fontFamily: fontRegular, color: colors.textMuted }]}>
         {`${used}%`}
@@ -63,7 +65,7 @@ export default function PlanCard() {
           </Pressable>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

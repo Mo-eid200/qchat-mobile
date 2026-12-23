@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { enterUp } from "../../lib/motion";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -94,6 +96,7 @@ export default function DeleteAccountSheet({
         </View>
 
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 30 }]} keyboardShouldPersistTaps="handled">
+          <Animated.View key={doneDate !== null ? "done" : "form"} entering={enterUp(40)}>
           {doneDate !== null ? (
             <>
               <View style={[styles.icon, { backgroundColor: "rgba(110,231,183,0.12)" }]}>
@@ -152,6 +155,7 @@ export default function DeleteAccountSheet({
               </Pressable>
             </>
           )}
+          </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>

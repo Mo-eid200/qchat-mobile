@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { glide, PressableScale, stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
@@ -275,18 +277,18 @@ export default function PlansSheet({
               </Pressable>
             ) : (
               <View style={[styles.grid, wide && styles.gridWide]}>
-                {plans.map((p) => {
+                {plans.map((p, i) => {
                   const on = p.id === selectedId;
                   const current = p.id === currentPlanId;
                   const ent = p.name.toLowerCase() === "enterprise";
                   const popular = /^pro$/i.test(p.name) || /team/i.test(p.name);
                   return (
-                    <Pressable
-                      key={p.id}
+                    <Animated.View key={`${kind}-${p.id}`} entering={stagger(i)} layout={glide} style={wide ? styles.cardWide : undefined}>
+                    <PressableScale
                       onPress={() => setSelectedId(p.id)}
+                      scaleTo={0.985}
                       style={[
                         styles.card,
-                        wide && styles.cardWide,
                         { backgroundColor: colors.surfaceFloating, borderColor: on ? colors.textPrimary : colors.border },
                         on && styles.cardOn,
                       ]}
@@ -330,7 +332,8 @@ export default function PlansSheet({
                           </View>
                         ))}
                       </View>
-                    </Pressable>
+                    </PressableScale>
+                    </Animated.View>
                   );
                 })}
               </View>
@@ -342,20 +345,17 @@ export default function PlansSheet({
         <View style={[styles.footer, { paddingBottom: insets.bottom + 12, borderTopColor: colors.border, backgroundColor: colors.bg }]}>
           <View style={[styles.inner, wide && styles.innerWide]}>
             {error && <Text style={[styles.error, { fontFamily: fontRegular, color: colors.destructive }]}>{error}</Text>}
-            <Pressable
+            <PressableScale
               onPress={submit}
               disabled={ctaDisabled}
-              style={({ pressed }) => [
-                styles.cta,
-                { backgroundColor: isDowngrade ? colors.surfaceElevated : "#ffffff", opacity: ctaDisabled ? 0.45 : pressed ? 0.88 : 1 },
-              ]}
+              style={[styles.cta, { backgroundColor: isDowngrade ? colors.surfaceElevated : "#ffffff", opacity: ctaDisabled ? 0.45 : 1 }]}
             >
               {busy ? (
                 <ActivityIndicator color="#0b0f19" />
               ) : (
                 <Text style={[styles.ctaText, { fontFamily: fontSemibold, color: isDowngrade ? colors.textPrimary : "#0b0f19" }]}>{cta}</Text>
               )}
-            </Pressable>
+            </PressableScale>
             <View style={styles.secure}>
               <Feather name="lock" size={11} color={colors.textMuted} />
               <Text style={[styles.secureText, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("plans_secure_note")}</Text>

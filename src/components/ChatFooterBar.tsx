@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { enterFade, exitFade, glide } from "../lib/motion";
 import { getDefaultModel } from "../lib/prefs";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
@@ -240,7 +242,7 @@ function removeAttachment(id: string) {
       {attachments.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsWrap}>
           {attachments.map((a) => (
-            <View key={a.id} style={[styles.chip, { backgroundColor: colors.surfaceFloating }]}>
+            <Animated.View key={a.id} entering={enterFade()} exiting={exitFade} layout={glide} style={[styles.chip, { backgroundColor: colors.surfaceFloating }]}>
               {a.mimeType.startsWith("image/") ? (
                 <Image source={{ uri: a.uri }} style={styles.chipThumb} contentFit="cover" />
               ) : (
@@ -261,7 +263,7 @@ function removeAttachment(id: string) {
               >
                 <Feather name="x" size={moderateScale(12)} color="#fff" />
               </Pressable>
-            </View>
+            </Animated.View>
           ))}
         </ScrollView>
       )}

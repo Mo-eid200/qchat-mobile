@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
+import { enterUp } from "../../lib/motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -134,7 +136,7 @@ export default function PersonalizationSheet({ visible, onClose }: { visible: bo
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
         ) : (
           <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-            <View style={inner}>
+            <Animated.View entering={enterUp(60)} style={inner}>
               <View style={[styles.switchRow, { backgroundColor: colors.surfaceFloating }]}>
                 <Text style={[styles.switchLabel, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("pers_enabled")}</Text>
                 <Switch value={enabled} onValueChange={setEnabled} />
@@ -241,7 +243,7 @@ export default function PersonalizationSheet({ visible, onClose }: { visible: bo
                   );
                 })}
               </View>
-            </View>
+            </Animated.View>
           </ScrollView>
         )}
 
