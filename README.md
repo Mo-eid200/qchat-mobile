@@ -1,56 +1,101 @@
-# Welcome to your Expo app 👋
+<div align="center">
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<img src="assets/corelogo.png" alt="QChat" width="96" />
 
-## Get started
+# QChat
 
-1. Install dependencies
+**Quark, your AI assistant, on iOS and Android.**
 
-   ```bash
-   npm install
-   ```
+The mobile app for [QChat](https://www.chatqxt.com), by [OpenQCore](https://www.openqcore.com).
 
-2. Start the app
+![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.86-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
 
-   ```bash
-   npx expo start
-   ```
+</div>
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## What's inside
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| | |
+|---|---|
+| **Chat with Quark** | Streaming replies, Markdown with syntax-highlighted code, a code panel and a document preview panel. |
+| **Models and effort** | Choose the model and how hard it thinks, per message. |
+| **Attachments** | Camera, photo library and files, straight into the conversation. |
+| **Voice** | Talk to Quark hands-free through the voice orb. |
+| **Memory** | See, manage and clear what Quark remembers about you. |
+| **Projects and chats** | Folders for chats, search, rename, star, share, delete. |
+| **Workspaces** | Switch between personal and team spaces; members and agents per workspace. |
+| **Notifications** | Push notifications for replies and an in-app activity feed. |
+| **Security** | Optional Face ID / fingerprint lock; tokens kept in the iOS Keychain / Android Keystore. |
+| **Export** | Export conversations to Word (.docx). |
+| **9 languages** | English, Arabic (full RTL), French, German, Spanish, Italian, Portuguese, Turkish and Albanian. |
 
-## Get a fresh project
+## Sign-in
 
-When you're ready, run:
+- Email and password, with sign-up
+- Google and Microsoft
+
+The app talks to the same OpenQCore API as [chatqxt.com](https://www.chatqxt.com) (`https://api.openqcore.com`), so an account works in both.
+
+## Getting started
+
+**Requirements:** Node.js 20+, and either a phone with a development build, an Android emulator or an iOS simulator (macOS).
 
 ```bash
-npm run reset-project
+npm install
+npx expo start -c
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then press `a` for Android, `i` for iOS, or scan the QR code with a development build on your phone.
 
-### Other setup steps
+> Some features (biometric lock, push notifications, audio) need a **development build**, not Expo Go.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Development build
 
-## Learn more
+```bash
+npx eas build --profile development --platform android   # or ios
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### Release build
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas build --profile production --platform all
+npx eas submit --profile production --platform all
+```
 
-## Join the community
+Build profiles live in [`eas.json`](eas.json); app settings in [`app.json`](app.json).
 
-Join our community of developers creating universal apps.
+## Project structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/
+├── app/                 # Screens (expo-router): index, login, chat
+├── components/
+│   ├── chat/            # Messages, Markdown, code and document panels
+│   ├── conversations/   # Sidebar: chats, projects, agents, members, workspaces
+│   └── settings/        # Appearance, AI behaviour, memory, notifications, security
+├── context/             # Theme, language, workspace, security, sound, agent runtime
+├── hooks/               # Data and streaming hooks (TanStack Query)
+├── lib/
+│   └── api/             # OpenQCore API client: auth, chat stream, sessions, voice…
+├── i18n/                # Translations (9 locales)
+└── constants/           # Colours, sizes, theme tokens
+assets/                  # App icon, fonts, sounds, Lottie animations
+```
+
+## Tech
+
+[Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) · React Native 0.86 · React 19 · expo-router · TanStack Query · Reanimated 4 · expo-secure-store · expo-local-authentication · expo-notifications · expo-audio
+
+## Contributing
+
+This is a private OpenQCore repository. Expo's APIs change between SDKs, so check the [SDK 57 docs](https://docs.expo.dev/versions/v57.0.0/) before writing code (see [`AGENTS.md`](AGENTS.md)).
+
+## License
+
+Copyright © 2026 OpenQCore. All rights reserved.
+
+This code is proprietary and confidential. No part of it may be copied, modified or distributed without written permission from OpenQCore.
