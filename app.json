@@ -12,7 +12,6 @@
     "ios": {
       "icon": "./assets/corelogo.png",
       "bundleIdentifier": "com.openqcore.qchat",
-      "buildNumber": "1",
       "supportsTablet": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "QChat uses your location to show local weather on the welcome screen.",
@@ -22,7 +21,6 @@
     "android": {
       "package": "com.openqcore.qchat",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#05070f",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
