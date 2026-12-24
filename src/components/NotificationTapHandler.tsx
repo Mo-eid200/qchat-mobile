@@ -21,6 +21,11 @@ export default function NotificationTapHandler() {
     const handle = (data: any) => {
       const link = typeof data?.link === "string" ? data.link : "";
       const category = String(data?.category || "");
+      // "Quark replied": open that chat
+      if (data?.session_id) {
+        router.navigate({ pathname: "/chat", params: { session: String(data.session_id) } });
+        return;
+      }
       router.navigate("/chat");
       if (/billing|plan|wallet|q-?power/i.test(link) || category === "billing") {
         setTimeout(() => openPlans(), 400);

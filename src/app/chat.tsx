@@ -1,13 +1,7 @@
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import BirthdayGate from "../components/BirthdayGate";
 import { useEffect, useRef, useState } from "react";
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native";
+import { AppState, Image, KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { verticalScale } from "react-native-size-matters";
 import ChatComposer, { type ComposerHandle } from "../components/ChatFooterBar";
@@ -97,7 +91,7 @@ export default function ChatScreen() {
   // تسجيل التوكن (لسه معلّق لحد ما الباك إند يجهّز الـ endpoint).
   usePushNotifications();
 
-  const { sendMessage, stopRequest, sending, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage } = useChatStream({
+  const { sendMessage, stopRequest, sending, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage, currentSessionId } = useChatStream({
     setMessages,
     setPendingStage,
     setPendingDetail,
@@ -150,8 +144,8 @@ export default function ChatScreen() {
     setOpenSide(null);
   }
 
-  async function handleSelectSession(sessionId: string) {
-    if (sessionId === activeSessionId) {
+  async function handleSelectSession(sessionId: string, force = false) {
+    if (sessionId === activeSessionId && !force) {
       setOpenSide(null);
       return;
     }
@@ -266,6 +260,46 @@ export default function ChatScreen() {
     const m = messages.find((x) => x.id === id);
     if (m?.text) composerRef.current?.fill(m.text);
   }
+
+  // A reply finished while the app was away (or its stream broke when the
+  // app went to the background): reload the chat so the full saved reply shows.
+  async function reloadSession(sessionId: string) {
+    const token = await getStoredToken();
+    if (!token) return;
+    const loaded = await getChatSessionMessages(token, sessionId).catch(() => null);
+    if (loaded && loaded.length) setMessages(loaded);
+  }
+
+  // Tapping "Quark replied" opens that chat
+  const linkParams = useLocalSearchParams<{ session?: string }>();
+  useEffect(() => {
+    const id = typeof linkParams.session === "string" ? linkParams.session : "";
+    if (!id) return;
+    if (id === (currentSessionId() ?? activeSessionId)) reloadSession(id);
+    else handleSelectSession(id, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkParams.session]);
+
+  // Left the app while Quark was replying: when back, show the finished reply
+  const awayWhileSending = useRef(false);
+  const sendingRef = useRef(sending);
+  sendingRef.current = sending;
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        if (sendingRef.current) awayWhileSending.current = true;
+        return;
+      }
+      if (!awayWhileSending.current) return;
+      awayWhileSending.current = false;
+      setTimeout(() => {
+        const id = currentSessionId();
+        if (id && !sendingRef.current) reloadSession(id);
+      }, 1200);
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // New chat from the pen button: start fresh and put the cursor in the box
   function handleNewChatAndFocus() {

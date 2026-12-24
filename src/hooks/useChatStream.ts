@@ -361,5 +361,7 @@ export function useChatStream({
     [abortAll, setPendingStage, setPendingDetail]
   );
 
-  return { sendMessage, stopRequest, resetSession, resumeSession, startInFolder, sending, ensureSession, quotaMessage, setQuotaMessage };
+  const currentSessionId = useCallback(() => sessionIdRef.current, []);
+
+  return { sendMessage, stopRequest, resetSession, resumeSession, startInFolder, sending, ensureSession, quotaMessage, setQuotaMessage, currentSessionId };
 }
