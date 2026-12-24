@@ -1,12 +1,13 @@
 import { Feather } from "@expo/vector-icons";
+import SlideModal from "../ui/SlideModal";
+import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
 import { enterUp } from "../../lib/motion";
 import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
-  Platform,
+    Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -87,12 +88,10 @@ export default function DeleteAccountSheet({
   const input = [styles.input, { fontFamily: fontRegular, color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.surfaceFloating }];
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+    <SlideModal visible={visible} onRequestClose={close}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.header, { paddingTop: Platform.OS === "android" ? insets.top + 8 : 14 }]}>
-          <Pressable onPress={close} hitSlop={12}>
-            <Feather name="x" size={22} color={colors.textSecondary} />
-          </Pressable>
+          <BackButton onPress={close} />
         </View>
 
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 30 }]} keyboardShouldPersistTaps="handled">
@@ -158,12 +157,12 @@ export default function DeleteAccountSheet({
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </Modal>
+    </SlideModal>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 18, paddingBottom: 6, alignItems: "flex-end" },
+  header: { paddingHorizontal: 18, paddingBottom: 6, alignItems: "flex-start" },
   body: { paddingHorizontal: 22 },
   icon: {
     width: moderateScale(46),

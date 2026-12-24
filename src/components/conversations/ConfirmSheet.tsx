@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
+  runOnJS,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -43,13 +44,19 @@ export default function ConfirmSheet({
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.9);
 
+  // stays mounted until the fade-out ends, so closing is animated too
+  const [mounted, setMounted] = useState(visible);
+
   useEffect(() => {
     if (visible) {
+      setMounted(true);
       opacity.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.ease) });
       scale.value = withSpring(1, { damping: 22, stiffness: 300, mass: 0.7 });
     } else {
-      opacity.value = withTiming(0, { duration: 120 });
-      scale.value = withTiming(0.9, { duration: 120 });
+      opacity.value = withTiming(0, { duration: 180 }, (done) => {
+        if (done) runOnJS(setMounted)(false);
+      });
+      scale.value = withTiming(0.9, { duration: 180 });
     }
   }, [visible]);
 
@@ -65,7 +72,7 @@ export default function ConfirmSheet({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View style={StyleSheet.absoluteFill}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />

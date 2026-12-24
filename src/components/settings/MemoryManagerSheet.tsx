@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
+import SlideModal from "../ui/SlideModal";
+import { BackButton } from "../ui/Sheet";
 import { exitFade, glide, stagger } from "../../lib/motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useMemo } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View, Platform } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -131,12 +133,10 @@ export default function MemoryManagerSheet({
   const summaryText = summary.data?.text?.trim() || "";
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View style={[styles.wrap, { paddingTop: insets.top, backgroundColor: colors.bg }, style]}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
+      <View style={[styles.wrap, { paddingTop: Platform.OS === "android" ? insets.top : 0, backgroundColor: colors.bg }]}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} style={styles.backBtn} accessibilityLabel="Back">
-            <Feather name="chevron-left" size={22} color={colors.textSecondary} />
-          </Pressable>
+          <BackButton onPress={onClose} />
           <Text style={[styles.headerTitle, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("memory_header_title")}</Text>
           <View style={{ width: 30 }} />
         </View>
@@ -220,8 +220,8 @@ export default function MemoryManagerSheet({
             </Pressable>
           )}
         </ScrollView>
-      </Animated.View>
-    </Modal>
+      </View>
+    </SlideModal>
   );
 }
 

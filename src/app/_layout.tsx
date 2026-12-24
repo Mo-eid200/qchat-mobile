@@ -19,6 +19,7 @@ import {
 } from "@expo-google-fonts/cairo";
 import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
 import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif";
+import { NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from "@expo-google-fonts/noto-naskh-arabic";
 import { LanguageProvider } from "../context/LanguageContext";
 import { WorkspaceProvider } from "../context/WorkspaceContext";
 import { AgentRuntimeProvider } from "../context/AgentRuntimeContext";
@@ -81,6 +82,8 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
     PTSerif_700Bold,
     PTSerif_400Regular,
+    NotoNaskhArabic_400Regular,
+    NotoNaskhArabic_700Bold,
   });
 
   const onLayoutRootView = useCallback(async () => {

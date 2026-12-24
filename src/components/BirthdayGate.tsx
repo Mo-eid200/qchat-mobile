@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../constants/colors";
@@ -38,7 +38,6 @@ export default function BirthdayGate({ onSignOut }: { onSignOut: () => void }) {
 
   // Only gate once the settings are actually loaded; a network error never locks people out.
   const missing = settings.isSuccess && !settings.data?.personalization?.birthday;
-  if (!missing) return null;
 
   async function save() {
     const { iso, age } = readBirthday(day, month, year);
@@ -48,8 +47,8 @@ export default function BirthdayGate({ onSignOut }: { onSignOut: () => void }) {
     setError(null);
     try {
       const next = await saveSettings({ personalization: { birthday: iso } });
-      qc.setQueryData(["me-settings"], next);
-      qc.invalidateQueries({ queryKey: ["me-settings"] });
+      Keyboard.dismiss();
+      qc.setQueryData(["me-settings"], next?.personalization ? next : { ...settings.data, personalization: { ...settings.data?.personalization, birthday: iso } });
     } catch (e: any) {
       setError(e?.message || t("error_generic"));
     } finally {
@@ -60,7 +59,7 @@ export default function BirthdayGate({ onSignOut }: { onSignOut: () => void }) {
   const box = [styles.input, { fontFamily: fontSemibold, color: colors.textPrimary, backgroundColor: colors.surfaceFloating, borderColor: colors.border }];
 
   return (
-    <Modal visible animationType="fade" onRequestClose={() => {}} statusBarTranslucent>
+    <Modal visible={missing} animationType="fade" onRequestClose={() => {}} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
         <View style={[styles.wrap, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 20 }]}>
           <Animated.View entering={enterFade()} style={[styles.icon, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
@@ -135,5 +134,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 32 },
   sub: { fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 26 },
   row: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingVertical: 15, textAlign: "center", fontSize: 17 },
+  // fixed height + no font padding keeps the text and the cursor in the middle on Android
+  input: {
+    height: 56,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 14,
+    paddingVertical: 0,
+    paddingHorizontal: 8,
+    textAlign: "center",
+    textAlignVertical: "center",
+    includeFontPadding: false,
+    fontSize: 18,
+  },
 });

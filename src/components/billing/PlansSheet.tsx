@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import SlideModal from "../ui/SlideModal";
+import { BackButton } from "../ui/Sheet";
 import * as Linking from "expo-linking";
 import Animated from "react-native-reanimated";
 import { glide, PressableScale, stagger } from "../../lib/motion";
@@ -8,8 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
-  Platform,
+    Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -150,14 +151,14 @@ export default function PlansSheet({
         : "";
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <LinearGradient
           colors={["rgba(99,102,241,0.14)", "rgba(99,102,241,0)"]}
           style={styles.glow}
           pointerEvents="none"
         />
-        <View style={[styles.header, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 18 }]}>
+        <View style={[styles.header, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 14 }]}>
           <View style={[styles.inner, wide && styles.innerWide, styles.headerRow]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("plans_title")}</Text>
@@ -165,9 +166,7 @@ export default function PlansSheet({
                 {kind === "personal" ? t("plans_sub_personal") : t("plans_sub_workspace")}
               </Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={12} style={[styles.close, { backgroundColor: colors.surfaceFloating }]}>
-              <Feather name="x" size={18} color={colors.textSecondary} />
-            </Pressable>
+            <BackButton onPress={onClose} />
           </View>
         </View>
 
@@ -363,7 +362,7 @@ export default function PlansSheet({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </SlideModal>
   );
 }
 
@@ -372,7 +371,7 @@ const styles = StyleSheet.create({
   inner: { width: "100%", paddingHorizontal: 20, alignSelf: "center" },
   innerWide: { maxWidth: 820 },
   header: { paddingBottom: 14 },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  headerRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 12 },
   title: { fontSize: 24, lineHeight: 30 },
   subtitle: { fontSize: 13.5, lineHeight: 19, marginTop: 4 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },

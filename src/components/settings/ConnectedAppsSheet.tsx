@@ -1,4 +1,6 @@
 import { Feather } from "@expo/vector-icons";
+import SlideModal from "../ui/SlideModal";
+import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
 import { glide, stagger } from "../../lib/motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,8 +10,7 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Modal,
-  Platform,
+    Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -120,16 +121,14 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
   const inner = [styles.inner, width >= 700 && { maxWidth: 680 }];
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <View style={[inner, styles.headerRow, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 18 }]}>
+        <View style={[inner, styles.headerRow, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 14 }]}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("apps_title")}</Text>
             <Text style={[styles.subtitle, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("apps_sub")}</Text>
           </View>
-          <Pressable onPress={onClose} hitSlop={12} style={[styles.close, { backgroundColor: colors.surfaceFloating }]}>
-            <Feather name="x" size={18} color={colors.textSecondary} />
-          </Pressable>
+          <BackButton onPress={onClose} />
         </View>
 
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
@@ -200,13 +199,13 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
           </View>
         </ScrollView>
       </View>
-    </Modal>
+    </SlideModal>
   );
 }
 
 const styles = StyleSheet.create({
   inner: { width: "100%", paddingHorizontal: 20, alignSelf: "center" },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingBottom: 18 },
+  headerRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 12, paddingBottom: 18 },
   title: { fontSize: 24, lineHeight: 30 },
   subtitle: { fontSize: 13.5, lineHeight: 19, marginTop: 4 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },

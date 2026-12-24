@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WebView from "react-native-webview";
 import { useColors } from "../constants/colors";
 import { enterFade } from "../lib/motion";
+import SlideModal from "../components/ui/SlideModal";
 
 // =====================================================================
 // Everything opens inside the app: photos full screen, and videos,
@@ -42,11 +43,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [image, setImage] = useState<string | null>(null);
   const [web, setWeb] = useState<{ url: string; title?: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  // keeps the page on screen while it slides out
+  const [lastWeb, setLastWeb] = useState<{ url: string; title?: string } | null>(null);
 
   const openImage = useCallback((url: string) => setImage(url), []);
   const openWeb = useCallback((url: string, title?: string) => {
     setLoading(true);
     setWeb({ url, title });
+    setLastWeb({ url, title });
   }, []);
   const open = useCallback(
     (url: string, title?: string) => {
@@ -59,13 +63,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => ({ openImage, openWeb, open }), [openImage, openWeb, open]);
 
-  const source = web
-    ? isVideo(web.url)
-      ? { html: videoHtml(web.url) }
-      : isDoc(web.url) && Platform.OS === "android"
+  const shown = web ?? lastWeb;
+  const source = shown
+    ? isVideo(shown.url)
+      ? { html: videoHtml(shown.url) }
+      : isDoc(shown.url) && Platform.OS === "android"
         ? // Android's web view can't show PDFs or Office files directly
-          { uri: `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(web.url)}` }
-        : { uri: web.url }
+          { uri: `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(shown.url)}` }
+        : { uri: shown.url }
     : undefined;
 
   return (
@@ -92,11 +97,11 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       </Modal>
 
       {/* video, document or page */}
-      <Modal visible={!!web} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setWeb(null)}>
+      <SlideModal visible={!!web} onRequestClose={() => setWeb(null)}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
-          <View style={[styles.webHead, { paddingTop: Platform.OS === "android" ? insets.top + 8 : 14, borderBottomColor: colors.border }]}>
+          <View style={[styles.webHead, { paddingTop: Platform.OS === "android" ? insets.top + 8 : 10, borderBottomColor: colors.border }]}>
             <Text style={[styles.webTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-              {web?.title || web?.url.replace(/^https?:\/\//, "").split(/[?#]/)[0]}
+              {shown?.title || shown?.url.replace(/^https?:\/\//, "").split(/[?#]/)[0]}
             </Text>
             <Pressable onPress={() => web && Share.share({ url: web.url, message: web.url })} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
               <Feather name="share" size={16} color={colors.textSecondary} />
@@ -117,7 +122,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
           )}
           {loading && <ActivityIndicator style={styles.spinner} color={colors.textSecondary} />}
         </View>
-      </Modal>
+      </SlideModal>
     </ViewerContext.Provider>
   );
 }

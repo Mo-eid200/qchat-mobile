@@ -38,18 +38,31 @@ export type ChatStreamParams = {
   onPayload?: (payload: Record<string, any>) => void;
   onDone: () => void;
   onError: (error: ApiError) => void;
+  /** the chat was deleted: make a new one and return its id, to resend there */
+  onSessionGone?: () => Promise<string | null>;
 };
 
 export type ChatStreamHandle = { abort: () => void };
 
+/** content arrives as a string, or as parts: [{type:"text", text:"…"}] */
+function textOf(content: any): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content.map((p: any) => (typeof p === "string" ? p : typeof p?.text === "string" ? p.text : "")).join("");
+  }
+  return "";
+}
+
 export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle {
-  const { token, sessionId, model, messages, workspaceId, agentId, onDelta, onStatus, onPayload, onDone, onError } =
+  const { token, model, messages, workspaceId, agentId, onDelta, onStatus, onPayload, onDone, onError, onSessionGone } =
     params;
+  let sessionId = params.sessionId;
 
   const controller = new AbortController();
   let buffer = "";
   let finished = false;
   let aborted = false;
+  let sawEvent = false;
 
   function fail(err: ApiError) {
     if (finished) return;
@@ -81,7 +94,31 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
     const payload = delta?.payload ?? json?.payload;
     if (payload && typeof payload === "object" && Object.keys(payload).length) onPayload?.(payload);
 
-    if (typeof delta?.content === "string" && delta.content) onDelta(delta.content);
+    const text = textOf(delta?.content);
+    if (text) onDelta(text);
+  }
+
+  /** A whole reply that came back as plain JSON instead of a stream
+   *  (some models and tools answer that way even when asked to stream). */
+  function handleWhole(raw: string): boolean {
+    let json: any;
+    try {
+      json = JSON.parse(raw);
+    } catch {
+      return false;
+    }
+    if (json?.error || json?.detail) {
+      fail(readApiError(raw, Number(json.status_code) || 0));
+      return true;
+    }
+    const msg = json?.choices?.[0]?.message;
+    const payload = { ...(msg?.payload ?? {}), ...(json?.payload ?? {}) };
+    if (Array.isArray(json?.images) && json.images.length) payload.images = [...(payload.images ?? []), ...json.images];
+    if (Array.isArray(json?.videos) && json.videos.length) payload.videos = [...(payload.videos ?? []), ...json.videos];
+    if (Object.keys(payload).length) onPayload?.(payload);
+    const text = textOf(json?.content) || textOf(msg?.content);
+    if (text) onDelta(text);
+    return true;
   }
 
   /** Server-Sent Events: events end with a blank line; each "data:" line carries JSON. */
@@ -92,13 +129,21 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
       const chunk = buffer.slice(0, boundary);
       buffer = buffer.slice(boundary + 2);
       for (const line of chunk.split("\n")) {
-        if (line.startsWith("data:")) handleEvent(line.slice(5).trim());
+        if (line.startsWith("data:")) {
+          sawEvent = true;
+          handleEvent(line.slice(5).trim());
+        }
         if (finished) return;
       }
     }
     if (flush) {
-      for (const line of buffer.split("\n")) if (line.startsWith("data:")) handleEvent(line.slice(5).trim());
+      const rest = buffer.trim();
       buffer = "";
+      if (!sawEvent && rest && !rest.startsWith("data:")) {
+        handleWhole(rest);
+        return;
+      }
+      for (const line of rest.split("\n")) if (line.startsWith("data:")) handleEvent(line.slice(5).trim());
     }
   }
 
@@ -106,16 +151,33 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
     try {
       // expo/fetch streams the body on Android and iOS: each chunk is read as
       // it arrives, so the reply appears word by word.
-      const res = await expoFetch(`${API_BASE_URL}/api/v1/chat/completions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "text/event-stream",
-          ...scopeHeaders(token, { workspaceId, agentId }),
-        },
-        body: JSON.stringify({ model, session_id: sessionId, messages: messages.slice(-20), stream: true }),
-        signal: controller.signal,
-      });
+      const send = (sid: string) =>
+        expoFetch(`${API_BASE_URL}/api/v1/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "text/event-stream, application/json",
+            ...scopeHeaders(token, { workspaceId, agentId }),
+          },
+          body: JSON.stringify({ model, session_id: sid, messages: messages.slice(-20), stream: true }),
+          signal: controller.signal,
+        });
+
+      let res = await send(sessionId);
+
+      if ((res.status === 404 || res.status === 410) && onSessionGone) {
+        const body = await res.text().catch(() => "");
+        if (/session (deleted|not found)/i.test(body)) {
+          const fresh = await onSessionGone();
+          if (fresh) {
+            sessionId = fresh;
+            res = await send(fresh);
+          }
+        } else {
+          fail(readApiError(body, res.status));
+          return;
+        }
+      }
 
       if (!res.ok) {
         fail(readApiError(await res.text().catch(() => ""), res.status));

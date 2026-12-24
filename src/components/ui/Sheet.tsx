@@ -2,7 +2,6 @@ import { Feather } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -18,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";
 import { useAppFont } from "../../lib/useAppFont";
 import { enterUp, PressableScale } from "../../lib/motion";
+import SlideModal from "./SlideModal";
 
 // =====================================================================
 // The building blocks every full-screen sheet in the app shares: the same
@@ -49,16 +49,14 @@ export function Sheet({
   const inner = [styles.inner, width >= 700 && { maxWidth: 660 }];
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={[inner, styles.headerRow, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 18 }]}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <View style={[inner, styles.headerRow, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 14 }]}>
+          <BackButton onPress={onClose} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{title}</Text>
             {!!subtitle && <Text style={[styles.subtitle, { fontFamily: fontRegular, color: colors.textMuted }]}>{subtitle}</Text>}
           </View>
-          <Pressable onPress={onClose} hitSlop={12} style={[styles.close, { backgroundColor: colors.surfaceFloating }]} accessibilityLabel="Close">
-            <Feather name="x" size={18} color={colors.textSecondary} />
-          </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: footer ? 20 : insets.bottom + 30 }} keyboardShouldPersistTaps="handled">
           <Animated.View entering={enterUp(60)} style={inner}>
@@ -71,7 +69,23 @@ export function Sheet({
           </View>
         ) : null}
       </KeyboardAvoidingView>
-    </Modal>
+    </SlideModal>
+  );
+}
+
+/** The round back button every page uses; presses in with a little spring. */
+export function BackButton({ onPress }: { onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <PressableScale
+      onPress={onPress}
+      hitSlop={12}
+      style={[styles.close, { backgroundColor: colors.surfaceFloating }]}
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+    >
+      <Feather name="chevron-left" size={20} color={colors.textSecondary} />
+    </PressableScale>
   );
 }
 
@@ -183,8 +197,8 @@ export function Note({ text, tone = "muted" }: { text: string; tone?: "muted" | 
 
 const styles = StyleSheet.create({
   inner: { width: "100%", paddingHorizontal: 20, alignSelf: "center" },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingBottom: 16 },
-  title: { fontSize: 24, lineHeight: 30 },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 14, paddingBottom: 16 },
+  title: { fontSize: 24, lineHeight: 34 },
   subtitle: { fontSize: 13.5, lineHeight: 19, marginTop: 4 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12 },

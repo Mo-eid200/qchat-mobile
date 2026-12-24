@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
+import SlideModal from "../ui/SlideModal";
+import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
 import { stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -33,17 +35,15 @@ export default function AddOnsSheet({
   const packs = useQuery({ queryKey: ["billing-addons"], queryFn: getAddonPacks, enabled: visible, staleTime: 5 * 60_000 });
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <View style={[styles.inner, width >= 700 && { maxWidth: 640 }, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 18 }]}>
+        <View style={[styles.inner, width >= 700 && { maxWidth: 640 }, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 14 }]}>
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("addons_title")}</Text>
               <Text style={[styles.subtitle, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("addons_subtitle")}</Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={12} style={[styles.close, { backgroundColor: colors.surfaceFloating }]}>
-              <Feather name="x" size={18} color={colors.textSecondary} />
-            </Pressable>
+            <BackButton onPress={onClose} />
           </View>
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
@@ -82,13 +82,13 @@ export default function AddOnsSheet({
           </View>
         </ScrollView>
       </View>
-    </Modal>
+    </SlideModal>
   );
 }
 
 const styles = StyleSheet.create({
   inner: { width: "100%", paddingHorizontal: 20, alignSelf: "center" },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingBottom: 18 },
+  headerRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 12, paddingBottom: 18 },
   title: { fontSize: 24, lineHeight: 30 },
   subtitle: { fontSize: 13.5, lineHeight: 19, marginTop: 4 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },

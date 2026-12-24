@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { queryClient } from "../lib/queryClient";
 import { getStoredToken } from "../lib/api/authStorage";
 import { createChatSession } from "../lib/api/chatSessions";
 import { streamChatCompletion, type ChatStreamHandle, type StreamMessage } from "../lib/api/chatStream";
@@ -71,6 +72,8 @@ export function useChatStream({
       const created = await createChatSession(token, { agentId, workspaceId, folderId });
       if (created?.id) {
         sessionIdRef.current = created.id;
+        // the new chat shows up in the side list right away
+        queryClient.invalidateQueries({ queryKey: ["sessions"] });
         return created.id;
       }
       return null;
@@ -233,6 +236,10 @@ export function useChatStream({
         messages: streamMessages,
         workspaceId,
         agentId,
+        onSessionGone: async () => {
+          sessionIdRef.current = null;
+          return ensureSession(token);
+        },
         onStatus: ({ stage, detail }) => {
           if (!started) {
             const s = (stage || "").toLowerCase();
@@ -288,6 +295,8 @@ export function useChatStream({
             playMessageReceivedSound(soundsEnabled);
           }
           endTurn();
+          // the chat gets its title from the first exchange
+          setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
         },
         onError: (err) => {
           if (started && fullText) finishReply();

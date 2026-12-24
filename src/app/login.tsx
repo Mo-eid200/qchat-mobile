@@ -683,8 +683,8 @@ const styles = StyleSheet.create({
   birthRow: { flexDirection: "row", alignItems: "flex-end", width: "100%" },
   // flexBasis 0 + minWidth 0: the three boxes share the row's width on any
   // screen instead of growing to their natural size
-  birthPart: { flexGrow: 2, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center" },
-  birthYear: { flexGrow: 3, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center" },
+  birthPart: { flexGrow: 2, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center", textAlignVertical: "center", includeFontPadding: false },
+  birthYear: { flexGrow: 3, flexShrink: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: "center", textAlignVertical: "center", includeFontPadding: false },
   birthSep: { color: "rgba(255,255,255,0.25)", fontSize: 16, paddingHorizontal: 8, paddingBottom: 10 },
   birthHint: { color: "rgba(255,255,255,0.38)", fontSize: 11.5, marginTop: 6 },
   mfaCard: { width: "100%", marginTop: 8 },

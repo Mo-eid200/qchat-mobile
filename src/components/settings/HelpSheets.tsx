@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WebView from "react-native-webview";
@@ -11,7 +11,8 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { apiRequest } from "../../lib/api/client";
 import { enterFade, stagger } from "../../lib/motion";
 import { useAppFont } from "../../lib/useAppFont";
-import { Button, Field, Group, Note, Sheet } from "../ui/Sheet";
+import { BackButton, Button, Field, Group, Note, Sheet } from "../ui/Sheet";
+import SlideModal from "../ui/SlideModal";
 
 /* ── Help center ─────────────────────────────────────────────────── */
 
@@ -218,15 +219,13 @@ export function LegalSheet({ visible, page, onClose }: { visible: boolean; page:
   const [loading, setLoading] = useState(true);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <SlideModal visible={visible} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <View style={[styles.legalHead, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 16, borderBottomColor: colors.border }]}>
+        <View style={[styles.legalHead, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 12, borderBottomColor: colors.border }]}>
+          <BackButton onPress={onClose} />
           <Text style={[styles.legalTitle, { fontFamily: fontBold, color: colors.textPrimary }]}>
             {page === "privacy" ? t("privacy_policy") : t("legal_terms")}
           </Text>
-          <Pressable onPress={onClose} hitSlop={12} style={[styles.close, { backgroundColor: colors.surfaceFloating }]}>
-            <Feather name="x" size={18} color={colors.textSecondary} />
-          </Pressable>
         </View>
         <WebView
           source={{ uri }}
@@ -237,7 +236,7 @@ export function LegalSheet({ visible, page, onClose }: { visible: boolean; page:
         />
         {loading && <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.textSecondary} />}
       </View>
-    </Modal>
+    </SlideModal>
   );
 }
 
@@ -260,7 +259,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 12.5, marginBottom: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 },
-  legalHead: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  legalHead: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   legalTitle: { flex: 1, fontSize: 18 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
 });

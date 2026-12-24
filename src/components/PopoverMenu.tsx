@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Dimensions, Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
+  runOnJS,
   useSharedValue,
   useAnimatedStyle,
   withTiming,
@@ -32,13 +33,19 @@ export default function PopoverMenu({
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.92);
 
+  // stays mounted until the fade-out ends, so closing is animated too
+  const [mounted, setMounted] = useState(visible);
+
   useEffect(() => {
     if (visible) {
+      setMounted(true);
       opacity.value = withTiming(1, { duration: 140, easing: Easing.out(Easing.ease) });
       scale.value = withSpring(1, { damping: 24, stiffness: 320, mass: 0.7 });
     } else {
-      opacity.value = withTiming(0, { duration: 110 });
-      scale.value = withTiming(0.92, { duration: 110 });
+      opacity.value = withTiming(0, { duration: 170 }, (done) => {
+        if (done) runOnJS(setMounted)(false);
+      });
+      scale.value = withTiming(0.92, { duration: 170 });
     }
   }, [visible]);
 
@@ -54,7 +61,7 @@ export default function PopoverMenu({
   const top = anchor.y + anchor.height + GAP_FROM_ANCHOR;
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
       <View style={StyleSheet.absoluteFill}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <Animated.View

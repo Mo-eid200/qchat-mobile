@@ -52,12 +52,17 @@ export default function UserMessageBubble({
         ref={wrapRef}
         onLongPress={openMenu}
         delayLongPress={280}
-        style={[styles.bubble, { backgroundColor: colors.accentBlue }]}
+        style={[
+          styles.bubble,
+          colors.bg === "#0a0a0b"
+            ? { backgroundColor: "#1b1b1e", borderColor: "rgba(255,255,255,0.05)" }
+            : { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
+        ]}
       >
         <Text
           style={[
             styles.text,
-            { fontFamily: fontRegular, textAlign: isArabic ? "right" : "left", writingDirection: isArabic ? "rtl" : "ltr" },
+            { color: colors.bg === "#0a0a0b" ? "#f3f1ec" : colors.textPrimary, fontFamily: fontRegular, textAlign: isArabic ? "right" : "left", writingDirection: isArabic ? "rtl" : "ltr" },
           ]}
         >
           {text}
@@ -84,15 +89,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: moderateScale(4),
   },
   bubble: {
-    maxWidth: "82%",
-    borderRadius: moderateScale(18),
-    borderBottomRightRadius: moderateScale(6),
-    paddingHorizontal: moderateScale(14),
-    paddingVertical: moderateScale(10),
+    maxWidth: "85%",
+    borderRadius: 20,
+    borderBottomRightRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   text: {
-    color: "#fff",
-    fontSize: moderateScale(15),
-    lineHeight: moderateScale(21),
+    fontSize: moderateScale(15, 0.3),
+    lineHeight: moderateScale(24, 0.3),
   },
 });

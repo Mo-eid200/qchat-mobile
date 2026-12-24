@@ -10,7 +10,7 @@ import { useAccent } from "../context/AccentContext";
 // نيلي فاتحة شوية وحديثة (#10131c)، مريحة أكتر للعين بدون ما تفقد
 // إحساس "الداكن" أو تتقارب مع surface اللي فوقها.
 export const DARK_COLORS = {
-  bg: "#10131c",
+  bg: "#0a0a0b",
   surface: "#151517",
   surfaceElevated: "#1c1c1e",
   surfaceFloating: "#232326",

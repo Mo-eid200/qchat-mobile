@@ -89,6 +89,7 @@ export default function SettingsPanel({
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [legal, setLegal] = useState<"privacy" | "terms" | null>(null);
+  const [legalPage, setLegalPage] = useState<"privacy" | "terms">("privacy");
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
   const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
@@ -158,7 +159,10 @@ export default function SettingsPanel({
         <PrivacySection
           onExportData={() => setDataOpen(true)}
           onDeleteAllData={() => setDeleteOpen(true)}
-          onPrivacyPolicy={() => setLegal("privacy")}
+          onPrivacyPolicy={() => {
+            setLegalPage("privacy");
+            setLegal("privacy");
+          }}
         />
 
         <HelpSection
@@ -209,7 +213,7 @@ export default function SettingsPanel({
       />
       <WhatsNewSheet visible={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
       <ContactSheet visible={contactOpen} onClose={() => setContactOpen(false)} />
-      <LegalSheet visible={!!legal} page={legal ?? "privacy"} onClose={() => setLegal(null)} />
+      <LegalSheet visible={!!legal} page={legalPage} onClose={() => setLegal(null)} />
       <ConnectedAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
       <DeleteAccountSheet

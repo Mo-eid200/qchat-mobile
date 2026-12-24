@@ -37,16 +37,31 @@ export default function MarkdownContent({
 }) {
   const colors = useColors();
   const isArabic = isArabicText(content);
-  const bodyFont = fontFor(isArabic ? "ar" : "en", "regular");
-  const boldFont = fontFor(isArabic ? "ar" : "en", "bold");
+  // replies read like the website: PT Serif, and Noto Naskh for Arabic
+  const bodyFont = isArabic ? "NotoNaskhArabic_400Regular" : "PTSerif_400Regular";
+  const boldFont = isArabic ? "NotoNaskhArabic_700Bold" : "PTSerif_700Bold";
+  // headings, tables and inline code keep the clean sans face
+  const uiBold = fontFor(isArabic ? "ar" : "en", "bold");
+  const uiRegular = fontFor(isArabic ? "ar" : "en", "regular");
+  const replyInk = colors.bg === "#0a0a0b" ? "#ebe8e2" : colors.textPrimary;
 
   const parts = useMemo(() => splitCodeBlocks(content), [content]);
 
   const markdownStyles = useMemo(
     () => ({
-      body: { color: colors.textPrimary, fontFamily: bodyFont, fontSize: moderateScale(15), lineHeight: moderateScale(22) },
-      paragraph: { marginTop: 0, marginBottom: moderateScale(8) },
-      strong: { fontFamily: boldFont, color: colors.textPrimary },
+      body: {
+        color: replyInk,
+        fontFamily: bodyFont,
+        fontSize: moderateScale(16.5, 0.3),
+        lineHeight: moderateScale(isArabic ? 31 : 28.5, 0.3),
+        textAlign: isArabic ? ("right" as const) : ("left" as const),
+        writingDirection: isArabic ? ("rtl" as const) : ("ltr" as const),
+      },
+      paragraph: { marginTop: 0, marginBottom: moderateScale(12) },
+      bullet_list: { marginBottom: moderateScale(8) },
+      ordered_list: { marginBottom: moderateScale(8) },
+      list_item: { marginBottom: moderateScale(4) },
+      strong: { fontFamily: boldFont, color: colors.textPrimary, fontWeight: "normal" as const },
       em: { fontStyle: "italic" as const },
       link: { color: colors.accentBlue, textDecorationLine: "underline" as const },
       // 🔧 نفس خط باقي الرد بالظبط (bodyFont) -- التمييز بصريًا
@@ -65,18 +80,15 @@ export default function MarkdownContent({
         paddingLeft: moderateScale(10),
         opacity: 0.85,
       },
-      heading1: { fontFamily: boldFont, color: colors.textPrimary, fontSize: moderateScale(20), marginTop: moderateScale(6), marginBottom: moderateScale(6) },
-      heading2: { fontFamily: boldFont, color: colors.textPrimary, fontSize: moderateScale(18), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
-      heading3: { fontFamily: boldFont, color: colors.textPrimary, fontSize: moderateScale(16), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
-      bullet_list: { marginBottom: moderateScale(6) },
-      ordered_list: { marginBottom: moderateScale(6) },
-      list_item: { marginBottom: moderateScale(2) },
+      heading1: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(20), marginTop: moderateScale(6), marginBottom: moderateScale(6) },
+      heading2: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(18), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
+      heading3: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(16), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
       table: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginVertical: moderateScale(6) },
-      th: { padding: moderateScale(6), backgroundColor: `${colors.accentBlue}14`, fontFamily: boldFont },
-      td: { padding: moderateScale(6), borderColor: colors.border },
+      th: { padding: moderateScale(6), backgroundColor: `${colors.textPrimary}0d`, fontFamily: uiBold },
+      td: { padding: moderateScale(6), borderColor: colors.border, fontFamily: uiRegular, fontSize: moderateScale(14) },
       hr: { backgroundColor: colors.border, height: StyleSheet.hairlineWidth },
     }),
-    [colors, bodyFont, boldFont]
+    [colors, bodyFont, boldFont, uiBold, uiRegular, isArabic, replyInk]
   );
 
   const viewer = useViewer();
