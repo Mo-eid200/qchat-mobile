@@ -11,6 +11,7 @@ import {
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { verticalScale } from "react-native-size-matters";
 import ChatComposer from "../components/ChatFooterBar";
+import type { VoiceTurn } from "../hooks/useVoiceChat";
 import CodeArtifactPanel from "../components/chat/CodeArtifactPanel";
 import DocumentPreviewPanel, { type DocumentFormat } from "../components/chat/DocumentPreviewPanel";
 import ChatHeader from "../components/ChatHeader";
@@ -106,14 +107,27 @@ export default function ChatScreen() {
   // 🔧 رسايل الصوت بتوصل جاهزة (نص المستخدم + نص الرد) دفعة واحدة
   // من useVoiceChat -- بنضيفهم زي أي رسالتين عاديتين، مش عن طريق
   // الـ Streaming (الرد وصل كامل من الأساس، مفيش داعي نمثّل تدريجي).
-  function handleVoiceMessages(userText: string, assistantText: string) {
+  // a voice turn shows up as it happens: the words heard, then the reply word by word
+  function handleVoiceMessages(turn: VoiceTurn) {
     if (!hasSession) setHasSession(true);
-    const now = Date.now();
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-voice-${now}`, role: "user", text: userText, createdAt: now },
-      { id: `a-voice-${now}`, role: "assistant", text: assistantText, createdAt: now + 1 },
-    ]);
+    const uid = `u-${turn.id}`;
+    const aid = `a-${turn.id}`;
+    setMessages((prev) => {
+      let next = prev;
+      const now = Date.now();
+      if (turn.user !== undefined) {
+        next = next.some((m) => m.id === uid)
+          ? next.map((m) => (m.id === uid ? { ...m, text: turn.user! } : m))
+          : [...next, { id: uid, role: "user", text: turn.user, createdAt: now }];
+      }
+      if (turn.reply !== undefined) {
+        next = next.some((m) => m.id === aid)
+          ? next.map((m) => (m.id === aid ? { ...m, text: turn.reply!, streaming: turn.streaming } : m))
+          : [...next, { id: aid, role: "assistant", text: turn.reply, createdAt: now + 1, streaming: turn.streaming }];
+      }
+      return next;
+    });
+    if (!turn.streaming) setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
   }
 
   function handleNewChat() {

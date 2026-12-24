@@ -119,6 +119,7 @@ export default function ModelSelectSheet({
             {quickPicks.map((m, i) => renderModelRow(m, i === quickPicks.length - 1))}
           </View>
 
+          {onEffortPress ? (
           <Pressable style={[styles.navRow, { backgroundColor: colors.surfaceFloating }]} onPress={onEffortPress}>
             <View style={[styles.navIcon, { backgroundColor: `${colors.textPrimary}1A` }]}>
               <Feather name="clock" size={16} color={colors.textSecondary} />
@@ -131,6 +132,7 @@ export default function ModelSelectSheet({
             </View>
             <Feather name="chevron-right" size={18} color={colors.textMuted} />
           </Pressable>
+          ) : null}
 
           <Pressable style={[styles.navRow, { backgroundColor: colors.surfaceFloating }]} onPress={() => setShowAll(true)}>
             <View style={[styles.navIcon, { backgroundColor: `${colors.textPrimary}1A` }]}>

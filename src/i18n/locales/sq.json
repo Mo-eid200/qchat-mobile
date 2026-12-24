@@ -214,5 +214,9 @@
   "bday_gate_title": "Kur e ke ditëlindjen?",
   "bday_gate_sub": "QChat është për moshën 13 vjeç e lart. Shto datëlindjen për të vazhduar.",
   "bday_gate_private": "Përdoret vetëm për të konfirmuar moshën dhe për Quark. Nuk shfaqet kurrë.",
-  "bday_gate_continue": "Vazhdo"
+  "bday_gate_continue": "Vazhdo",
+  "attach_paste": "Ngjit nga kujtesa",
+  "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
+  "attach_auto_note": "Quark kërkon në web dhe përdor aplikacionet e lidhura vetë kur duhet.",
+  "attach_paste_empty": "Nuk ka foto ose tekst në kujtesë."
 }

@@ -214,5 +214,9 @@
   "bday_gate_title": "Doğum günün ne zaman?",
   "bday_gate_sub": "QChat 13 yaş ve üzeri içindir. Devam etmek için doğum tarihini ekle.",
   "bday_gate_private": "Yalnızca yaşını doğrulamak ve Quark'ı kişiselleştirmek için kullanılır. Kimseye gösterilmez.",
-  "bday_gate_continue": "Devam"
+  "bday_gate_continue": "Devam",
+  "attach_paste": "Panodan yapıştır",
+  "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
+  "attach_auto_note": "Quark gerektiğinde web'de kendisi arar ve bağlı uygulamalarını kullanır.",
+  "attach_paste_empty": "Panoda resim veya metin yok."
 }

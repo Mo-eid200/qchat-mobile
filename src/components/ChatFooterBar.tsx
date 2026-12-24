@@ -14,11 +14,14 @@ import { FONT_BODY, FONT_CAPTION, RADIUS_FULL, RADIUS_LG, SPACE_MD, SPACE_SM } f
 import { useAgentRuntime } from "../context/AgentRuntimeContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { useModelsQuery } from "../hooks/useModelsQuery";
-import { useVoiceChat } from "../hooks/useVoiceChat";
+import { useVoiceChat, type VoiceTurn } from "../hooks/useVoiceChat";
 import { useTranslation } from "../i18n/useTranslation";
 import { useAppFont } from "../lib/useAppFont";
 import AttachMenuSheet from "./AttachMenuSheet";
-import EffortSelectSheet, { type EffortLevel } from "./EffortSelectSheet";
+import { type EffortLevel } from "./EffortSelectSheet";
+import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
+import * as Clipboard from "expo-clipboard";
+import { File, Paths } from "expo-file-system";
 import ModelSelectSheet from "./ModelSelectSheet";
 import { VoiceOrbOverlay } from "./VoiceOrbOverlay";
 
@@ -49,7 +52,7 @@ export default function ChatFooterBar({
   thinkingMode?: boolean;
   onHeightChange?: (height: number) => void;
   ensureSession: (token: string) => Promise<string | null>;
-  onVoiceMessages: (userText: string, assistantText: string) => void;
+  onVoiceMessages: (turn: VoiceTurn) => void;
   // ✅ Same banner slot the mic's WALLET_EXHAUSTED/FREE_LIMIT_REACHED
   // message already uses — typed-chat quota errors from
   // useChatStream now share the exact same single red banner instead
@@ -68,12 +71,10 @@ export default function ChatFooterBar({
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [modelId, setModelId] = useState<string | null>(null);
   const [effort, setEffort] = useState<EffortLevel>("medium");
-  const [effortSheetOpen, setEffortSheetOpen] = useState(false);
   const [voiceQuotaMessage, setVoiceQuotaMessage] = useState<string | null>(null);
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const [attachSheetOpen, setAttachSheetOpen] = useState(false);
-  const [research, setResearch] = useState(false);
-  const [webSearch, setWebSearch] = useState(true);
+  const [appsOpen, setAppsOpen] = useState(false);
 
   const { activeAgentId } = useAgentRuntime();
   const { activeWorkspace } = useWorkspace();
@@ -160,6 +161,31 @@ function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+/** a picture on the clipboard is attached; text goes into the message box */
+async function handlePaste() {
+  try {
+    if (await Clipboard.hasImageAsync()) {
+      const img = await Clipboard.getImageAsync({ format: "png" });
+      if (img?.data) {
+        const base64 = img.data.replace(/^data:image\/\w+;base64,/, "");
+        const file = new File(Paths.cache, `pasted-${Date.now()}.png`);
+        file.write(base64, { encoding: "base64" });
+        addAttachments([{ id: newId(), uri: file.uri, name: file.name, mimeType: "image/png", size: file.size ?? undefined }]);
+        return;
+      }
+    }
+    const clip = await Clipboard.getStringAsync();
+    if (clip) {
+      setText((cur) => (cur ? `${cur}${cur.endsWith(" ") ? "" : " "}${clip}` : clip));
+      setAttachSheetOpen(false);
+      return;
+    }
+    Alert.alert(t("attach_paste"), t("attach_paste_empty"));
+  } catch {
+    Alert.alert(t("attach_paste"), t("attach_paste_empty"));
+  }
+}
+
 async function handleCameraPress() {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
@@ -182,7 +208,7 @@ async function handleCameraPress() {
 
 async function handlePhotosPress() {
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ["images"],
+    mediaTypes: ["images", "videos"],
     allowsMultipleSelection: true,
     selectionLimit: MAX_ATTACHMENTS - attachments.length,
     quality: 0.85,
@@ -192,8 +218,8 @@ async function handlePhotosPress() {
     result.assets.map((asset) => ({
       id: newId(),
       uri: asset.uri,
-      name: asset.fileName ?? `photo-${Date.now()}.jpg`,
-      mimeType: asset.mimeType ?? "image/jpeg",
+      name: asset.fileName ?? (asset.type === "video" ? `video-${Date.now()}.mp4` : `photo-${Date.now()}.jpg`),
+      mimeType: asset.mimeType ?? (asset.type === "video" ? "video/mp4" : "image/jpeg"),
       size: asset.fileSize,
     }))
   );
@@ -304,11 +330,6 @@ function removeAttachment(id: string) {
                 {` ${selectedModel.generationLabel}`}
               </Text>
             ) : null}
-            {thinkingMode ? (
-              <Text style={[styles.modelPillText, { fontFamily: fontSemibold, color: "#FFFFFF" }, styles.modelPillGlow]}>
-                {` ${t("footer_thinking_suffix")}`}
-              </Text>
-            ) : null}
           </Text>
         </Pressable>
 
@@ -356,31 +377,22 @@ function removeAttachment(id: string) {
           setModelId(id);
           setModelSheetOpen(false);
         }}
-        effort={effort}
-        onEffortPress={() => {
-          setModelSheetOpen(false);
-          setEffortSheetOpen(true);
-        }}
       />
 
       <AttachMenuSheet
         visible={attachSheetOpen}
         onClose={() => setAttachSheetOpen(false)}
-        researchEnabled={research}
-        onToggleResearch={setResearch}
-        webSearchEnabled={webSearch}
-        onToggleWebSearch={setWebSearch}
+        onConnectorsPress={() => {
+          setAttachSheetOpen(false);
+          setTimeout(() => setAppsOpen(true), 260);
+        }}
+        onPastePress={handlePaste}
         onCameraPress={handleCameraPress}
         onPhotosPress={handlePhotosPress}
         onFilesPress={handleFilesPress}
       />
 
-      <EffortSelectSheet
-        visible={effortSheetOpen}
-        onClose={() => setEffortSheetOpen(false)}
-        selected={effort}
-        onSelect={setEffort}
-      />
+      <ConnectedAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
       <VoiceOrbOverlay
         isRecording={isRecording}

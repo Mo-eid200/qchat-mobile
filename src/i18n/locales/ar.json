@@ -400,5 +400,9 @@
   "bday_gate_title": "عيد ميلادك امتى؟",
   "bday_gate_sub": "QChat للي سنهم 13 سنة أو أكتر. ضيف تاريخ ميلادك عشان تكمل.",
   "bday_gate_private": "بنستخدمه بس للتأكد من السن ولتخصيص Quark. مش بيظهر لأي حد.",
-  "bday_gate_continue": "كمّل"
+  "bday_gate_continue": "كمّل",
+  "attach_paste": "الصق من الحافظة",
+  "attach_connectors_hint": "GitHub وGoogle Drive وNotion وSlack",
+  "attach_auto_note": "Quark بيدوّر على النت ويستخدم تطبيقاتك المربوطة لوحده لما السؤال يحتاج.",
+  "attach_paste_empty": "مفيش صورة أو نص في الحافظة."
 }

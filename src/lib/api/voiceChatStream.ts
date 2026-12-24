@@ -23,7 +23,7 @@ export type VoiceStreamEvent =
       user_text: string;
       response_text: string;
     }
-  | { type: "error"; code?: string; message?: string };
+  | { type: "error"; code?: string; message?: string; status?: { stage: string; detail?: string } };
 
 export type VoiceStreamParams = {
   token: string;

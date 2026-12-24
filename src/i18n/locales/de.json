@@ -214,5 +214,9 @@
   "bday_gate_title": "Wann hast du Geburtstag?",
   "bday_gate_sub": "QChat ist ab 13 Jahren. Gib dein Geburtsdatum ein, um fortzufahren.",
   "bday_gate_private": "Wird nur zur Altersbestätigung und für Quark genutzt. Nie öffentlich sichtbar.",
-  "bday_gate_continue": "Weiter"
+  "bday_gate_continue": "Weiter",
+  "attach_paste": "Aus Zwischenablage einfügen",
+  "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
+  "attach_auto_note": "Quark sucht im Web und nutzt deine verbundenen Apps selbst, wenn eine Frage es braucht.",
+  "attach_paste_empty": "In der Zwischenablage ist kein Bild oder Text."
 }

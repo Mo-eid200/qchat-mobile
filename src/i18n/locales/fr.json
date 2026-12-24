@@ -214,5 +214,9 @@
   "bday_gate_title": "Quelle est votre date de naissance ?",
   "bday_gate_sub": "QChat est réservé aux 13 ans et plus. Ajoutez votre date de naissance pour continuer.",
   "bday_gate_private": "Sert uniquement à vérifier votre âge et à personnaliser Quark. Jamais affichée.",
-  "bday_gate_continue": "Continuer"
+  "bday_gate_continue": "Continuer",
+  "attach_paste": "Coller depuis le presse-papiers",
+  "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
+  "attach_auto_note": "Quark cherche sur le web et utilise vos applications connectées de lui-même quand c'est utile.",
+  "attach_paste_empty": "Rien à coller dans le presse-papiers."
 }

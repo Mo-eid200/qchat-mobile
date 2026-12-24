@@ -18,6 +18,8 @@ import { streamVoiceChat, type VoiceStreamEvent } from "../lib/api/voiceChatStre
 // as soon as each audio_chunk_ready event arrives — same
 // play-while-still-generating behavior as the web app — rather than
 // waiting for the whole reply before any audio starts.
+export type VoiceTurn = { id: string; user?: string; reply?: string; streaming: boolean };
+
 export function useVoiceChat({
   ensureSession,
   modelId,
@@ -30,7 +32,8 @@ export function useVoiceChat({
   modelId: string | null;
   activeSpaceType: string;
   activeWorkspaceId?: string | null;
-  onMessages: (userText: string, assistantText: string) => void;
+  /** called as the turn unfolds: the words heard, then the reply as it's written */
+  onMessages: (turn: VoiceTurn) => void;
   // ✅ Same WALLET_EXHAUSTED/FREE_LIMIT_REACHED handling the web's
   // ChatFooter/QXTChatClient use — lets the caller post the upgrade
   // bubble and open the upgrade/add-ons modal, instead of only
@@ -75,23 +78,41 @@ export function useVoiceChat({
     }
     isPlayingQueueRef.current = true;
     setIsSpeaking(true);
-    try {
-      const player = createAudioPlayer(next);
-      currentPlayerRef.current = player;
-      player.addListener("playbackStatusUpdate", (status: any) => {
-        if (status?.didJustFinish) {
-          try {
-            player.remove();
-          } catch {}
-          if (currentPlayerRef.current === player) currentPlayerRef.current = null;
-          isPlayingQueueRef.current = false;
-          playNextInQueue();
-        }
-      });
-      player.play();
-    } catch {
+    let moved = false;
+    let guard: ReturnType<typeof setTimeout> | null = null;
+    const player = (() => {
+      try {
+        return createAudioPlayer(next);
+      } catch {
+        return null;
+      }
+    })();
+    // go on to the next sentence once: when this one ends, fails, or never starts
+    const advance = () => {
+      if (moved) return;
+      moved = true;
+      if (guard) clearTimeout(guard);
+      try {
+        player?.remove();
+      } catch {}
+      if (currentPlayerRef.current === player) currentPlayerRef.current = null;
       isPlayingQueueRef.current = false;
       playNextInQueue();
+    };
+    if (!player) return advance();
+    currentPlayerRef.current = player;
+    guard = setTimeout(advance, 15000); // a clip that never loads doesn't stall the rest
+    player.addListener("playbackStatusUpdate", (status: any) => {
+      if (status?.isLoaded && status?.duration > 0 && guard) {
+        clearTimeout(guard);
+        guard = setTimeout(advance, (status.duration + 2) * 1000);
+      }
+      if (status?.didJustFinish || status?.playbackState === "failed" || status?.error) advance();
+    });
+    try {
+      player.play();
+    } catch {
+      advance();
     }
   }, []);
 
@@ -147,7 +168,8 @@ export function useVoiceChat({
       }
 
       let responseText = "";
-      let userTextSent = false;
+      let userText = "";
+      const turnId = `voice-${Date.now()}`;
 
       await new Promise<void>((resolve) => {
         streamRef.current = streamVoiceChat({
@@ -158,19 +180,30 @@ export function useVoiceChat({
           spaceType: activeSpaceType,
           workspaceId: activeWorkspaceId,
           onEvent: (evt: VoiceStreamEvent) => {
-            if (evt.type === "status") {
-              setVoiceStage(evt.status.stage);
-              setVoiceDetail(evt.status.detail);
+            // status lines can come on any event, like the website reads them
+            const st = (evt as any)?.status;
+            if (st?.stage) {
+              setVoiceStage(st.stage);
+              setVoiceDetail(st.detail);
+            }
+            if (evt.type === "user_text") {
+              userText = evt.text || "";
+              onMessages({ id: turnId, user: userText, streaming: true });
             } else if (evt.type === "text_delta") {
-              responseText += evt.delta;
+              responseText += evt.delta || "";
+              onMessages({ id: turnId, user: userText || undefined, reply: responseText, streaming: true });
             } else if (evt.type === "audio_chunk_ready") {
-              audioQueueRef.current.push(evt.audio_url);
-              playNextInQueue();
-            } else if (evt.type === "done") {
-              if (!userTextSent) {
-                userTextSent = true;
-                onMessages(evt.user_text, evt.response_text || responseText);
+              if (evt.audio_url) {
+                audioQueueRef.current.push(evt.audio_url);
+                playNextInQueue();
               }
+            } else if (evt.type === "done") {
+              onMessages({
+                id: turnId,
+                user: evt.user_text || userText || undefined,
+                reply: evt.response_text || responseText,
+                streaming: false,
+              });
             } else if (evt.type === "error") {
               // an error after the stream started (speech not clear, a limit…)
               const code = evt.code || "";
@@ -180,6 +213,8 @@ export function useVoiceChat({
           },
           onDone: () => {
             setIsProcessing(false);
+            // the stream ended without a "done": keep what was written
+            if (responseText) onMessages({ id: turnId, user: userText || undefined, reply: responseText, streaming: false });
             resolve();
           },
           onError: (message, code) => {

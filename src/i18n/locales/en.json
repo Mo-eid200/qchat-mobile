@@ -400,5 +400,9 @@
   "bday_gate_title": "When's your birthday?",
   "bday_gate_sub": "QChat is for people 13 and older. Add your date of birth to continue.",
   "bday_gate_private": "Only used to confirm your age and personalise Quark. Never shown to anyone.",
-  "bday_gate_continue": "Continue"
+  "bday_gate_continue": "Continue",
+  "attach_paste": "Paste from clipboard",
+  "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
+  "attach_auto_note": "Quark searches the web and uses your connected apps by itself when a question needs it.",
+  "attach_paste_empty": "There's no picture or text on the clipboard."
 }
