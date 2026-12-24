@@ -220,5 +220,20 @@
   "attach_auto_note": "Quark gerektiğinde web'de kendisi arar ve bağlı uygulamalarını kullanır.",
   "attach_paste_empty": "Panoda resim veya metin yok.",
   "oauth_server_error": "Girişte bizim tarafımızda bir sorun oldu. Birazdan tekrar dene veya e-posta ve şifreni kullan.",
-  "oauth_account_disabled": "Bu hesap devre dışı bırakıldı."
+  "oauth_account_disabled": "Bu hesap devre dışı bırakıldı.",
+  "login_tagline_signin": "Tekrar hoş geldin. Quark hazır.",
+  "login_tagline_signup": "Hesabını oluştur ve Quark ile tanış.",
+  "continue_with_google": "Google ile devam et",
+  "continue_with_microsoft": "Microsoft ile devam et",
+  "login_or": "veya",
+  "no_account": "Hesabın yok mu?",
+  "have_account": "Zaten hesabın var mı?",
+  "forgot_title": "Şifreni sıfırla",
+  "forgot_hint": "E-postanı yaz, yeni şifre için bir bağlantı gönderelim.",
+  "forgot_send": "Bağlantı gönder",
+  "forgot_sent": "Bu e-postayla bir hesap varsa bağlantı yolda. Gelen kutunu kontrol et.",
+  "back_to_sign_in": "Girişe dön",
+  "login_legal_prefix": "Devam ederek şunları kabul edersin:",
+  "login_legal_and": "ve",
+  "forgot_password": "Şifreni mi unuttun?"
 }

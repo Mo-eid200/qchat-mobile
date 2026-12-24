@@ -220,5 +220,20 @@
   "attach_auto_note": "Quark busca en la web y usa tus apps conectadas por sí mismo cuando hace falta.",
   "attach_paste_empty": "No hay imagen ni texto en el portapapeles.",
   "oauth_server_error": "El inicio de sesión tuvo un problema de nuestro lado. Inténtalo en un momento o usa tu correo y contraseña.",
-  "oauth_account_disabled": "Esta cuenta está desactivada."
+  "oauth_account_disabled": "Esta cuenta está desactivada.",
+  "login_tagline_signin": "Bienvenido de nuevo. Quark está listo.",
+  "login_tagline_signup": "Crea tu cuenta y conoce a Quark.",
+  "continue_with_google": "Continuar con Google",
+  "continue_with_microsoft": "Continuar con Microsoft",
+  "login_or": "o",
+  "no_account": "¿No tienes cuenta?",
+  "have_account": "¿Ya tienes cuenta?",
+  "forgot_title": "Restablecer contraseña",
+  "forgot_hint": "Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.",
+  "forgot_send": "Enviar enlace",
+  "forgot_sent": "Si existe una cuenta con ese correo, el enlace va en camino. Revisa tu bandeja.",
+  "back_to_sign_in": "Volver a iniciar sesión",
+  "login_legal_prefix": "Al continuar, aceptas nuestros",
+  "login_legal_and": "y la",
+  "forgot_password": "¿Olvidaste tu contraseña?"
 }

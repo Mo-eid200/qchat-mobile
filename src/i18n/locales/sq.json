@@ -220,5 +220,20 @@
   "attach_auto_note": "Quark kërkon në web dhe përdor aplikacionet e lidhura vetë kur duhet.",
   "attach_paste_empty": "Nuk ka foto ose tekst në kujtesë.",
   "oauth_server_error": "Hyrja pati një problem nga ana jonë. Provo pas pak ose përdor email-in dhe fjalëkalimin.",
-  "oauth_account_disabled": "Kjo llogari është çaktivizuar."
+  "oauth_account_disabled": "Kjo llogari është çaktivizuar.",
+  "login_tagline_signin": "Mirë se u ktheve. Quark është gati.",
+  "login_tagline_signup": "Krijo llogarinë dhe njihu me Quark.",
+  "continue_with_google": "Vazhdo me Google",
+  "continue_with_microsoft": "Vazhdo me Microsoft",
+  "login_or": "ose",
+  "no_account": "Nuk ke llogari?",
+  "have_account": "Ke tashmë llogari?",
+  "forgot_title": "Rivendos fjalëkalimin",
+  "forgot_hint": "Shkruaj email-in dhe do të të dërgojmë një lidhje për fjalëkalim të ri.",
+  "forgot_send": "Dërgo lidhjen",
+  "forgot_sent": "Nëse ka llogari me këtë email, lidhja po vjen. Kontrollo postën.",
+  "back_to_sign_in": "Kthehu te hyrja",
+  "login_legal_prefix": "Duke vazhduar, pranon",
+  "login_legal_and": "dhe",
+  "forgot_password": "Ke harruar fjalëkalimin?"
 }

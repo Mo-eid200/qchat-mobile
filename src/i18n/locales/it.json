@@ -220,5 +220,20 @@
   "attach_auto_note": "Quark cerca sul web e usa le app collegate da solo quando serve.",
   "attach_paste_empty": "Negli appunti non c'è un'immagine o un testo.",
   "oauth_server_error": "L'accesso ha avuto un problema da parte nostra. Riprova tra poco o usa email e password.",
-  "oauth_account_disabled": "Questo account è stato disattivato."
+  "oauth_account_disabled": "Questo account è stato disattivato.",
+  "login_tagline_signin": "Bentornato. Quark è pronto.",
+  "login_tagline_signup": "Crea il tuo account e incontra Quark.",
+  "continue_with_google": "Continua con Google",
+  "continue_with_microsoft": "Continua con Microsoft",
+  "login_or": "oppure",
+  "no_account": "Non hai un account?",
+  "have_account": "Hai già un account?",
+  "forgot_title": "Reimposta la password",
+  "forgot_hint": "Inserisci la tua email e ti invieremo un link per una nuova password.",
+  "forgot_send": "Invia link",
+  "forgot_sent": "Se esiste un account con questa email, il link è in arrivo. Controlla la posta.",
+  "back_to_sign_in": "Torna all'accesso",
+  "login_legal_prefix": "Continuando accetti i nostri",
+  "login_legal_and": "e la",
+  "forgot_password": "Password dimenticata?"
 }

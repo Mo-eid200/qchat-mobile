@@ -48,6 +48,12 @@ export async function apiRegister(email: string, password: string, fullName: str
   });
 }
 
+/** Emails a link to set a new password. Always answers the same way,
+ *  whether or not the address has an account. */
+export async function requestPasswordReset(email: string) {
+  return authFetch("/api/v1/auth/password/forgot", { email });
+}
+
 export async function verifyMfaLogin(challengeId: string, code: string) {
   return authFetch("/api/v1/auth/mfa/verify-login", {
     challenge_id: challengeId,

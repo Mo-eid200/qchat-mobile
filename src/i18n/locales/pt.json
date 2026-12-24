@@ -220,5 +220,20 @@
   "attach_auto_note": "O Quark pesquisa na web e usa seus apps conectados sozinho quando a pergunta precisa.",
   "attach_paste_empty": "Não há imagem nem texto na área de transferência.",
   "oauth_server_error": "O login teve um problema do nosso lado. Tente de novo em instantes ou use seu e-mail e senha.",
-  "oauth_account_disabled": "Esta conta foi desativada."
+  "oauth_account_disabled": "Esta conta foi desativada.",
+  "login_tagline_signin": "Bem-vindo de volta. O Quark está pronto.",
+  "login_tagline_signup": "Crie sua conta e conheça o Quark.",
+  "continue_with_google": "Continuar com Google",
+  "continue_with_microsoft": "Continuar com Microsoft",
+  "login_or": "ou",
+  "no_account": "Não tem uma conta?",
+  "have_account": "Já tem uma conta?",
+  "forgot_title": "Redefinir senha",
+  "forgot_hint": "Digite seu e-mail e enviaremos um link para criar uma nova senha.",
+  "forgot_send": "Enviar link",
+  "forgot_sent": "Se houver uma conta com esse e-mail, o link está a caminho. Confira sua caixa de entrada.",
+  "back_to_sign_in": "Voltar para o login",
+  "login_legal_prefix": "Ao continuar, você concorda com nossos",
+  "login_legal_and": "e a",
+  "forgot_password": "Esqueceu a senha?"
 }

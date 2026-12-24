@@ -220,5 +220,20 @@
   "attach_auto_note": "Quark sucht im Web und nutzt deine verbundenen Apps selbst, wenn eine Frage es braucht.",
   "attach_paste_empty": "In der Zwischenablage ist kein Bild oder Text.",
   "oauth_server_error": "Bei der Anmeldung ist bei uns ein Problem aufgetreten. Versuche es gleich noch einmal oder nutze E-Mail und Passwort.",
-  "oauth_account_disabled": "Dieses Konto wurde deaktiviert."
+  "oauth_account_disabled": "Dieses Konto wurde deaktiviert.",
+  "login_tagline_signin": "Willkommen zurück. Quark ist bereit.",
+  "login_tagline_signup": "Erstelle dein Konto und lerne Quark kennen.",
+  "continue_with_google": "Weiter mit Google",
+  "continue_with_microsoft": "Weiter mit Microsoft",
+  "login_or": "oder",
+  "no_account": "Noch kein Konto?",
+  "have_account": "Schon ein Konto?",
+  "forgot_title": "Passwort zurücksetzen",
+  "forgot_hint": "Gib deine E-Mail ein, wir senden dir einen Link für ein neues Passwort.",
+  "forgot_send": "Link senden",
+  "forgot_sent": "Falls ein Konto mit dieser E-Mail existiert, ist ein Link unterwegs. Sieh in dein Postfach.",
+  "back_to_sign_in": "Zurück zur Anmeldung",
+  "login_legal_prefix": "Mit dem Fortfahren stimmst du unseren",
+  "login_legal_and": "und der",
+  "forgot_password": "Passwort vergessen?"
 }

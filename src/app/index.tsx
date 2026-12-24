@@ -25,6 +25,7 @@ import {
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { LOGO_SIZE } from "../constants/sizes";
 import { getStoredToken } from "../lib/api/authStorage";
+import { GoldQLogo } from "../components/GoldQLogo";
 
 const LOGO_SOURCE = require("../../assets/corelogo.png");
 const WORD = "QCHAT".split("");
@@ -299,14 +300,7 @@ export default function LoaderScreen() {
           />
         </View>
         <View style={styles.word}>
-          {WORD.map((char, i) => (
-            <AnimatedLetter
-              key={i}
-              char={char}
-              index={i}
-              isSpecial={i === 0}
-            />
-          ))}
+          <GoldQLogo size={60} />
         </View>
       </View>
     </View>
