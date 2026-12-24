@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import { select } from "../../lib/haptics";
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { moderateScale } from "react-native-size-matters";
@@ -33,6 +34,7 @@ export default function UserMessageBubble({
   const wrapRef = useRef<View>(null);
 
   function openMenu() {
+    select();
     wrapRef.current?.measureInWindow((x, y, width, height) => {
       setAnchor({ x, y, width, height });
       setMenuOpen(true);

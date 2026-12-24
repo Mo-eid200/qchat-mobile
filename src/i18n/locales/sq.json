@@ -235,5 +235,7 @@
   "back_to_sign_in": "Kthehu te hyrja",
   "login_legal_prefix": "Duke vazhduar, pranon",
   "login_legal_and": "dhe",
-  "forgot_password": "Ke harruar fjalëkalimin?"
+  "forgot_password": "Ke harruar fjalëkalimin?",
+  "message_retry": "Provo përsëri",
+  "message_regenerate": "Rigjenero"
 }

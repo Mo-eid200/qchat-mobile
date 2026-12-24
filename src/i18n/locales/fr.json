@@ -235,5 +235,7 @@
   "back_to_sign_in": "Retour à la connexion",
   "login_legal_prefix": "En continuant, vous acceptez nos",
   "login_legal_and": "et notre",
-  "forgot_password": "Mot de passe oublié ?"
+  "forgot_password": "Mot de passe oublié ?",
+  "message_retry": "Réessayer",
+  "message_regenerate": "Régénérer"
 }

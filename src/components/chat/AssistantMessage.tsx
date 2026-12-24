@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
+import { select, tap } from "../../lib/haptics";
+import { PressableScale } from "../../lib/motion";
 import * as Clipboard from "expo-clipboard";
 import { createAudioPlayer } from "expo-audio";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useColors } from "../../constants/colors";
@@ -31,8 +33,14 @@ export default function AssistantMessage({
   files,
   kind,
   actions,
+  onRegenerate,
+  onRetry,
 }: {
   actions?: ConnectorAction[];
+  /** shown on the latest reply: ask again for a new answer */
+  onRegenerate?: () => void;
+  /** shown on an error: send the same question again */
+  onRetry?: () => void;
   text: string;
   streaming?: boolean;
   images?: string[];
@@ -78,6 +86,7 @@ export default function AssistantMessage({
   }, []);
 
   async function handleCopy() {
+    tap();
     await Clipboard.setStringAsync(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
@@ -125,7 +134,15 @@ export default function AssistantMessage({
   }
 
   function toggleFeedback(value: "up" | "down") {
+    select();
     setFeedback((prev) => (prev === value ? null : value));
+  }
+
+  async function handleShare() {
+    tap();
+    try {
+      await Share.share({ message: text });
+    } catch {}
   }
 
   if (kind === "limit") return <LimitCard message={text} />;
@@ -135,6 +152,20 @@ export default function AssistantMessage({
       <View style={[styles.errorRow, { backgroundColor: `${colors.destructive}14`, borderColor: `${colors.destructive}33` }]}>
         <Feather name="alert-circle" size={moderateScale(15)} color={colors.destructive} />
         <Text style={[styles.errorText, { fontFamily: fontRegular, color: colors.textPrimary }]}>{text}</Text>
+        {onRetry && (
+          <Pressable
+            onPress={() => {
+              tap();
+              onRetry();
+            }}
+            hitSlop={8}
+            style={[styles.retryBtn, { borderColor: colors.border, backgroundColor: colors.surfaceFloating }]}
+            accessibilityRole="button"
+          >
+            <Feather name="rotate-ccw" size={13} color={colors.textPrimary} />
+            <Text style={[styles.retryText, { fontFamily: fontRegular, color: colors.textPrimary }]}>{t("message_retry")}</Text>
+          </Pressable>
+        )}
       </View>
     );
   }
@@ -160,8 +191,19 @@ export default function AssistantMessage({
         <View style={styles.actionsRow}>
           <ActionIcon icon={copied ? "check" : "copy"} onPress={handleCopy} />
           <ActionIcon icon={isSpeaking ? "volume-x" : "volume-2"} active={isSpeaking} onPress={handleListen} />
+          {onRegenerate && (
+            <ActionIcon
+              icon="rotate-ccw"
+              label={t("message_regenerate")}
+              onPress={() => {
+                tap();
+                onRegenerate();
+              }}
+            />
+          )}
           <ActionIcon icon="thumbs-up" active={feedback === "up"} onPress={() => toggleFeedback("up")} />
           <ActionIcon icon="thumbs-down" active={feedback === "down"} onPress={() => toggleFeedback("down")} />
+          <ActionIcon icon="share" onPress={handleShare} />
         </View>
       )}
     </View>
@@ -185,16 +227,18 @@ function ActionIcon({
   icon,
   onPress,
   active,
+  label,
 }: {
   icon: keyof typeof Feather.glyphMap;
   onPress?: () => void;
   active?: boolean;
+  label?: string;
 }) {
   const colors = useColors();
   return (
-    <Pressable onPress={onPress} hitSlop={8} style={styles.actionBtn}>
-      <Feather name={icon} size={moderateScale(15)} color={active ? colors.accentBlue : colors.textMuted} />
-    </Pressable>
+    <PressableScale onPress={onPress} hitSlop={8} style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={label ?? icon}>
+      <Feather name={icon} size={moderateScale(15)} color={active ? colors.textPrimary : colors.textMuted} />
+    </PressableScale>
   );
 }
 
@@ -213,6 +257,17 @@ const styles = StyleSheet.create({
     marginBottom: moderateScale(18),
   },
   errorText: { flex: 1, fontSize: moderateScale(13), lineHeight: moderateScale(19) },
+  retryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    alignSelf: "center",
+  },
+  retryText: { fontSize: 12.5 },
   textRow: {
     flexDirection: "row",
     alignItems: "flex-end",

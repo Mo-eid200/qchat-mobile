@@ -235,5 +235,7 @@
   "back_to_sign_in": "Girişe dön",
   "login_legal_prefix": "Devam ederek şunları kabul edersin:",
   "login_legal_and": "ve",
-  "forgot_password": "Şifreni mi unuttun?"
+  "forgot_password": "Şifreni mi unuttun?",
+  "message_retry": "Tekrar dene",
+  "message_regenerate": "Yeniden oluştur"
 }

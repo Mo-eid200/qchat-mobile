@@ -420,5 +420,7 @@
   "forgot_sent": "If an account exists for that email, a reset link is on its way. Check your inbox.",
   "back_to_sign_in": "Back to sign in",
   "login_legal_prefix": "By continuing, you agree to our",
-  "login_legal_and": "and"
+  "login_legal_and": "and",
+  "message_retry": "Try again",
+  "message_regenerate": "Regenerate"
 }

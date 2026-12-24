@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { verticalScale } from "react-native-size-matters";
-import ChatComposer from "../components/ChatFooterBar";
+import ChatComposer, { type ComposerHandle } from "../components/ChatFooterBar";
 import type { VoiceTurn } from "../hooks/useVoiceChat";
 import CodeArtifactPanel from "../components/chat/CodeArtifactPanel";
 import DocumentPreviewPanel, { type DocumentFormat } from "../components/chat/DocumentPreviewPanel";
@@ -51,6 +51,8 @@ export default function ChatScreen() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
 
+  const composerRef = useRef<ComposerHandle>(null);
+  const lastModelRef = useRef<string | null>(null);
   const [hasSession, setHasSession] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [artifact, setArtifact] = useState<{ code: string; language: string } | null>(null);
@@ -239,7 +241,36 @@ export default function ChatScreen() {
 
   function handleSend(text: string, modelId: string, effort: string, attachments: OutgoingAttachment[] = []) {
     if (!hasSession) setHasSession(true);
+    lastModelRef.current = modelId;
     sendMessage(text, modelId, messages, effort, attachments);
+  }
+
+  // Regenerate a reply, or try again after an error: resend the question
+  // that led to it, with the conversation as it was before that question.
+  function handleResend(assistantId: string) {
+    if (sending) return;
+    const idx = messages.findIndex((m) => m.id === assistantId);
+    let u = idx - 1;
+    while (u >= 0 && messages[u].role !== "user") u--;
+    if (u < 0) return;
+    const question = messages[u];
+    const model = lastModelRef.current ?? composerRef.current?.modelId();
+    if (!model || (!question.text && !question.images?.length)) return;
+    const before = messages.slice(0, u);
+    setMessages(before);
+    sendMessage(question.text, model, before, "medium", []);
+  }
+
+  // Edit: the message goes back into the box, ready to change and send again
+  function handleEditMessage(id: string) {
+    const m = messages.find((x) => x.id === id);
+    if (m?.text) composerRef.current?.fill(m.text);
+  }
+
+  // New chat from the pen button: start fresh and put the cursor in the box
+  function handleNewChatAndFocus() {
+    handleNewChat();
+    setTimeout(() => composerRef.current?.focus(), 320);
   }
 
   return (
@@ -253,7 +284,7 @@ export default function ChatScreen() {
         <ChatHeader
           hasSession={hasSession}
           isStarred={isStarred}
-          onNewChat={handleNewChat}
+          onNewChat={handleNewChatAndFocus}
           onShare={handleShareCurrentSession}
           onRename={() => setRenamePromptOpen(true)}
           onToggleStar={handleToggleStar}
@@ -277,7 +308,9 @@ export default function ChatScreen() {
             <MessageList
               messages={messages}
               bottomPadding={verticalScale(12)}
-              onEditMessage={(id) => console.log("edit message:", id)}
+              onEditMessage={handleEditMessage}
+              onResend={handleResend}
+              busy={sending}
               pendingStage={pendingStage}
               pendingDetail={pendingDetail}
               onOpenArtifact={(code, language) => setArtifact({ code, language })}
@@ -293,6 +326,7 @@ export default function ChatScreen() {
           quotaMessage={quotaMessage}
           sending={sending}
           onStop={stopRequest}
+          controlRef={composerRef}
         />
 
         <LiquidEdgeTab
@@ -311,7 +345,7 @@ export default function ChatScreen() {
               bottomInset={footerHeight}
               activeSessionId={activeSessionId}
               onSelectSession={handleSelectSession}
-              onNewChat={handleNewChat}
+              onNewChat={handleNewChatAndFocus}
               onNewChatInFolder={handleNewChatInFolder}
             />
           }

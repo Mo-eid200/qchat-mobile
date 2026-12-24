@@ -235,5 +235,7 @@
   "back_to_sign_in": "Voltar para o login",
   "login_legal_prefix": "Ao continuar, você concorda com nossos",
   "login_legal_and": "e a",
-  "forgot_password": "Esqueceu a senha?"
+  "forgot_password": "Esqueceu a senha?",
+  "message_retry": "Tentar de novo",
+  "message_regenerate": "Gerar de novo"
 }

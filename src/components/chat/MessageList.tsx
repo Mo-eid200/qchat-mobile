@@ -18,6 +18,8 @@ const NEAR_BOTTOM_THRESHOLD = 120;
 export default function MessageList({
   messages,
   onEditMessage,
+  onResend,
+  busy,
   bottomPadding = 0,
   pendingStage,
   pendingDetail,
@@ -25,6 +27,9 @@ export default function MessageList({
 }: {
   messages: ChatMessage[];
   onEditMessage?: (id: string) => void;
+  /** regenerate a reply / try again after an error */
+  onResend?: (assistantId: string) => void;
+  busy?: boolean;
   onOpenArtifact?: (code: string, language: string) => void;
   bottomPadding?: number;
   // 🔧 لو فيها قيمة، المحرك لسه شغال (بيفكر/بيدوّر/بيكتب..). لو null،
@@ -86,7 +91,7 @@ export default function MessageList({
         ref={listRef}
         data={messages}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <Animated.View entering={isNew(item.createdAt) ? enterUp() : undefined}>
           {item.role === "user" ? (
             <UserMessageBubble
@@ -107,6 +112,9 @@ export default function MessageList({
               kind={item.kind}
               actions={item.actions}
               onOpenArtifact={onOpenArtifact}
+              // regenerate on the latest reply only, like other AI apps
+              onRegenerate={!busy && index === messages.length - 1 && onResend ? () => onResend(item.id) : undefined}
+              onRetry={!busy && onResend ? () => onResend(item.id) : undefined}
             />
           )}
           </Animated.View>

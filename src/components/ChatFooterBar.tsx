@@ -1,11 +1,12 @@
 import { Feather } from "@expo/vector-icons";
+import { tap } from "../lib/haptics";
 import Animated from "react-native-reanimated";
 import { enterFade, exitFade, glide } from "../lib/motion";
 import { getDefaultModel } from "../lib/prefs";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -33,6 +34,13 @@ export type ChatAttachment = {
   size?: number;
 };
 
+export type ComposerHandle = {
+  focus: () => void;
+  /** puts text in the box and focuses it (editing a sent message) */
+  fill: (text: string) => void;
+  modelId: () => string | null;
+};
+
 export default function ChatFooterBar({
   onSend,
   thinkingMode = true,
@@ -42,6 +50,7 @@ export default function ChatFooterBar({
   quotaMessage,
   sending = false,
   onStop,
+  controlRef,
 }: {
   onSend: (
   text: string,
@@ -61,6 +70,8 @@ export default function ChatFooterBar({
   /** a reply is on its way: the send button becomes Stop */
   sending?: boolean;
   onStop?: () => void;
+  /** lets the chat screen focus the box, fill it in (edit) and read the model */
+  controlRef?: React.Ref<ComposerHandle>;
 }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -68,6 +79,7 @@ export default function ChatFooterBar({
   const fontRegular = useAppFont("regular");
   const fontSemibold = useAppFont("semibold");
   const [text, setText] = useState("");
+  const inputRef = useRef<TextInput>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [modelId, setModelId] = useState<string | null>(null);
   const [effort, setEffort] = useState<EffortLevel>("medium");
@@ -128,12 +140,26 @@ export default function ChatFooterBar({
     },
   });
 
+  useImperativeHandle(
+    controlRef,
+    () => ({
+      focus: () => inputRef.current?.focus(),
+      fill: (value: string) => {
+        setText(value);
+        setTimeout(() => inputRef.current?.focus(), 60);
+      },
+      modelId: () => modelId,
+    }),
+    [modelId]
+  );
+
   const selectedModel = models.find((m) => m.id === modelId);
   const hasText = text.trim().length > 0;
   const canSend = hasText || attachments.length > 0;
 
   function handleSend() {
   if (!canSend || !modelId || sending) return;
+  tap();
 
   onSend(
     text.trim(),
@@ -296,6 +322,7 @@ function removeAttachment(id: string) {
 
       <View style={styles.inputRow}>
         <TextInput
+          ref={inputRef}
           value={text}
           onChangeText={setText}
           placeholder={t("footer_input_placeholder")}
@@ -355,7 +382,14 @@ function removeAttachment(id: string) {
             styles.sendBtn,
             { backgroundColor: sending ? colors.textPrimary : canSend ? colors.accentOrange : colors.surfaceFloating },
           ]}
-          onPress={sending ? onStop : handleSend}
+          onPress={
+            sending
+              ? () => {
+                  tap();
+                  onStop?.();
+                }
+              : handleSend
+          }
           disabled={!sending && !canSend}
           accessibilityRole="button"
           accessibilityLabel={sending ? t("composer_stop") : t("composer_send")}

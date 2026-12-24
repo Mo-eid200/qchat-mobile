@@ -18,6 +18,8 @@ import tr from "./locales/tr.json";
 // it works regardless of that config.
 export type TranslationKey =
   | "welcome_to"
+  | "message_retry"
+  | "message_regenerate"
   | "login_tagline_signin"
   | "login_tagline_signup"
   | "continue_with_google"

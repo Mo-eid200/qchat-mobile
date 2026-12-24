@@ -420,5 +420,7 @@
   "forgot_sent": "لو فيه حساب بالإيميل ده، لينك التغيير في الطريق. بص على الإيميل.",
   "back_to_sign_in": "ارجع لتسجيل الدخول",
   "login_legal_prefix": "لما تكمّل، إنت موافق على",
-  "login_legal_and": "و"
+  "login_legal_and": "و",
+  "message_retry": "حاول تاني",
+  "message_regenerate": "رد جديد"
 }

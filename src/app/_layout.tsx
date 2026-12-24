@@ -1,4 +1,6 @@
 import { useCallback, useEffect } from "react";
+import NotificationTapHandler from "../components/NotificationTapHandler";
+import { initMonitoring, wrapRoot } from "../lib/monitoring";
 import { ViewerProvider } from "../context/ViewerContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -42,6 +44,7 @@ import { colorsFor } from "../constants/colors";
 // once here, app-wide, before any screen renders, fixes this for
 // every current and future screen at once.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+initMonitoring();
 
 // 🔧 لازم يبقى مكوّن منفصل جوه الـ Providers (مش في RootLayout
 // نفسه) عشان useTheme() محتاج يكون جوه ThemeProvider أصلاً. بيظبط
@@ -57,6 +60,8 @@ function AppShell() {
   }, [scheme, ready]);
 
   return (
+    <>
+    <NotificationTapHandler />
     <Stack
       screenOptions={{
         headerShown: false,
@@ -71,10 +76,11 @@ function AppShell() {
       <Stack.Screen name="billing" options={{ animation: "none", presentation: "transparentModal" }} />
       <Stack.Screen name="plugins" options={{ animation: "none", presentation: "transparentModal" }} />
     </Stack>
+    </>
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_600SemiBold,
@@ -127,3 +133,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default wrapRoot(RootLayout);
