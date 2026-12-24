@@ -18,6 +18,7 @@ const CATEGORY_CONFIG: Record<string, { icon: keyof typeof Feather.glyphMap; col
   billing: { icon: "credit-card", color: "#fbbf24" },
   support: { icon: "message-circle", color: "#34d399" },
   agents: { icon: "cpu", color: "#c084fc" },
+  announcement: { icon: "bell", color: "#f5c563" },
 };
 
 function timeAgo(iso: string): string {
