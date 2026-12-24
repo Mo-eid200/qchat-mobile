@@ -218,5 +218,7 @@
   "attach_paste": "Aus Zwischenablage einfügen",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark sucht im Web und nutzt deine verbundenen Apps selbst, wenn eine Frage es braucht.",
-  "attach_paste_empty": "In der Zwischenablage ist kein Bild oder Text."
+  "attach_paste_empty": "In der Zwischenablage ist kein Bild oder Text.",
+  "oauth_server_error": "Bei der Anmeldung ist bei uns ein Problem aufgetreten. Versuche es gleich noch einmal oder nutze E-Mail und Passwort.",
+  "oauth_account_disabled": "Dieses Konto wurde deaktiviert."
 }

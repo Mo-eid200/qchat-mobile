@@ -218,5 +218,7 @@
   "attach_paste": "Coller depuis le presse-papiers",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark cherche sur le web et utilise vos applications connectées de lui-même quand c'est utile.",
-  "attach_paste_empty": "Rien à coller dans le presse-papiers."
+  "attach_paste_empty": "Rien à coller dans le presse-papiers.",
+  "oauth_server_error": "La connexion a rencontré un problème de notre côté. Réessayez dans un instant ou utilisez votre e-mail et mot de passe.",
+  "oauth_account_disabled": "Ce compte a été désactivé."
 }

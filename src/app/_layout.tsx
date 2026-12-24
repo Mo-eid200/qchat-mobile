@@ -67,6 +67,9 @@ function AppShell() {
       <Stack.Screen name="index" />
       <Stack.Screen name="login" />
       <Stack.Screen name="chat" />
+      <Stack.Screen name="auth-callback" options={{ animation: "none" }} />
+      <Stack.Screen name="billing" options={{ animation: "none", presentation: "transparentModal" }} />
+      <Stack.Screen name="plugins" options={{ animation: "none", presentation: "transparentModal" }} />
     </Stack>
   );
 }

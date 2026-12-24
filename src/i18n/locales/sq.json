@@ -218,5 +218,7 @@
   "attach_paste": "Ngjit nga kujtesa",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark kërkon në web dhe përdor aplikacionet e lidhura vetë kur duhet.",
-  "attach_paste_empty": "Nuk ka foto ose tekst në kujtesë."
+  "attach_paste_empty": "Nuk ka foto ose tekst në kujtesë.",
+  "oauth_server_error": "Hyrja pati një problem nga ana jonë. Provo pas pak ose përdor email-in dhe fjalëkalimin.",
+  "oauth_account_disabled": "Kjo llogari është çaktivizuar."
 }

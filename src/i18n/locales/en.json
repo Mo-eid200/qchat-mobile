@@ -404,5 +404,7 @@
   "attach_paste": "Paste from clipboard",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark searches the web and uses your connected apps by itself when a question needs it.",
-  "attach_paste_empty": "There's no picture or text on the clipboard."
+  "attach_paste_empty": "There's no picture or text on the clipboard.",
+  "oauth_server_error": "Sign-in hit a problem on our side. Please try again in a moment, or use your email and password.",
+  "oauth_account_disabled": "This account has been disabled."
 }

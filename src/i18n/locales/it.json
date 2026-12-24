@@ -218,5 +218,7 @@
   "attach_paste": "Incolla dagli appunti",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark cerca sul web e usa le app collegate da solo quando serve.",
-  "attach_paste_empty": "Negli appunti non c'è un'immagine o un testo."
+  "attach_paste_empty": "Negli appunti non c'è un'immagine o un testo.",
+  "oauth_server_error": "L'accesso ha avuto un problema da parte nostra. Riprova tra poco o usa email e password.",
+  "oauth_account_disabled": "Questo account è stato disattivato."
 }

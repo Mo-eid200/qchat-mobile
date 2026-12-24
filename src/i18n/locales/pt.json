@@ -218,5 +218,7 @@
   "attach_paste": "Colar da área de transferência",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "O Quark pesquisa na web e usa seus apps conectados sozinho quando a pergunta precisa.",
-  "attach_paste_empty": "Não há imagem nem texto na área de transferência."
+  "attach_paste_empty": "Não há imagem nem texto na área de transferência.",
+  "oauth_server_error": "O login teve um problema do nosso lado. Tente de novo em instantes ou use seu e-mail e senha.",
+  "oauth_account_disabled": "Esta conta foi desativada."
 }

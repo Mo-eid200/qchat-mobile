@@ -404,5 +404,7 @@
   "attach_paste": "الصق من الحافظة",
   "attach_connectors_hint": "GitHub وGoogle Drive وNotion وSlack",
   "attach_auto_note": "Quark بيدوّر على النت ويستخدم تطبيقاتك المربوطة لوحده لما السؤال يحتاج.",
-  "attach_paste_empty": "مفيش صورة أو نص في الحافظة."
+  "attach_paste_empty": "مفيش صورة أو نص في الحافظة.",
+  "oauth_server_error": "حصلت مشكلة عندنا أثناء تسجيل الدخول. جرّب تاني بعد شوية، أو ادخل بالإيميل والباسورد.",
+  "oauth_account_disabled": "الحساب ده متوقف."
 }

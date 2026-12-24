@@ -218,5 +218,7 @@
   "attach_paste": "Panodan yapıştır",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark gerektiğinde web'de kendisi arar ve bağlı uygulamalarını kullanır.",
-  "attach_paste_empty": "Panoda resim veya metin yok."
+  "attach_paste_empty": "Panoda resim veya metin yok.",
+  "oauth_server_error": "Girişte bizim tarafımızda bir sorun oldu. Birazdan tekrar dene veya e-posta ve şifreni kullan.",
+  "oauth_account_disabled": "Bu hesap devre dışı bırakıldı."
 }

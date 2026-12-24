@@ -218,5 +218,7 @@
   "attach_paste": "Pegar del portapapeles",
   "attach_connectors_hint": "GitHub, Google Drive, Notion, Slack",
   "attach_auto_note": "Quark busca en la web y usa tus apps conectadas por sí mismo cuando hace falta.",
-  "attach_paste_empty": "No hay imagen ni texto en el portapapeles."
+  "attach_paste_empty": "No hay imagen ni texto en el portapapeles.",
+  "oauth_server_error": "El inicio de sesión tuvo un problema de nuestro lado. Inténtalo en un momento o usa tu correo y contraseña.",
+  "oauth_account_disabled": "Esta cuenta está desactivada."
 }

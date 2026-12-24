@@ -15,7 +15,7 @@ import { PTSerif_400Regular, PTSerif_700Bold } from "@expo-google-fonts/pt-serif
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
 import * as Linking from "expo-linking";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -156,6 +156,25 @@ export default function LoginScreen() {
   const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
+  // arriving back from the sign-in link page (auth-callback) with a reason or a code request
+  const linkParams = useLocalSearchParams<{ auth_error?: string; mfa?: string }>();
+  useEffect(() => {
+    if (linkParams.mfa) {
+      setMfaChallenge(String(linkParams.mfa));
+      setMfaCode("");
+      setErrorMsg(null);
+    } else if (linkParams.auth_error) {
+      const code = String(linkParams.auth_error);
+      setErrorMsg(
+        code === "NO_EMAIL" ? t("oauth_no_email")
+        : code === "SERVER_ERROR" ? t("oauth_server_error")
+        : code === "ACCOUNT_DISABLED" ? t("oauth_account_disabled")
+        : t("oauth_failed")
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkParams.auth_error, linkParams.mfa]);
+
   async function finishSignIn(token: string) {
     await setStoredToken(token);
     queryClient.clear();
@@ -274,7 +293,12 @@ export default function LoginScreen() {
           setMode("signup");
           setErrorMsg(t("oauth_no_email"));
         } else {
-          setErrorMsg(t("oauth_failed"));
+          const code = pick("auth_error");
+          setErrorMsg(
+            code === "SERVER_ERROR" ? t("oauth_server_error")
+            : code === "ACCOUNT_DISABLED" ? t("oauth_account_disabled")
+            : t("oauth_failed")
+          );
         }
       }
     } catch (err: any) {
