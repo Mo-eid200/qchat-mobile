@@ -266,5 +266,7 @@
   "storage_empty": "Nada aqui ainda.",
   "storage_forge_hint": "Os projetos do Forge são gerenciados e apagados no Forge, pelo site.",
   "storage_load_more": "Carregar mais",
-  "storage_workspace_hint": "Espaço compartilhado de {w}. Você vê seus arquivos; donos e admins veem os de todos."
+  "storage_workspace_hint": "Espaço compartilhado de {w}. Você vê seus arquivos; donos e admins veem os de todos.",
+  "listen_limit": "A leitura em voz alta não está disponível hoje no seu plano.",
+  "listen_failed": "Não foi possível reproduzir agora. Tente novamente."
 }

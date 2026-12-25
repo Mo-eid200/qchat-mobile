@@ -20,6 +20,8 @@ export type TranslationKey =
   | "welcome_to"
   | "message_retry"
   | "message_regenerate"
+  | "listen_limit"
+  | "listen_failed"
   | "login_tagline_signin"
   | "login_tagline_signup"
   | "continue_with_google"

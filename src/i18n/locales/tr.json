@@ -266,5 +266,7 @@
   "storage_empty": "Henüz bir şey yok.",
   "storage_forge_hint": "Forge projeleri web sitesindeki Forge'dan yönetilir ve silinir.",
   "storage_load_more": "Daha fazla yükle",
-  "storage_workspace_hint": "{w} ortak alanı. Kendi dosyalarını görürsün; sahipler ve yöneticiler herkesinkini görür."
+  "storage_workspace_hint": "{w} ortak alanı. Kendi dosyalarını görürsün; sahipler ve yöneticiler herkesinkini görür.",
+  "listen_limit": "Sesli okuma bugün planınızda kullanılamıyor.",
+  "listen_failed": "Şu anda oynatılamadı. Tekrar deneyin."
 }

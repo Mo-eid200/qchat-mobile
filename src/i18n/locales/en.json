@@ -451,5 +451,7 @@
   "storage_empty": "Nothing here yet.",
   "storage_forge_hint": "Forge projects are managed and deleted from Forge on the website.",
   "storage_load_more": "Load more",
-  "storage_workspace_hint": "{w}'s shared space. You see your own files; owners and admins see everyone's."
+  "storage_workspace_hint": "{w}'s shared space. You see your own files; owners and admins see everyone's.",
+  "listen_limit": "Read-aloud isn't available on your current plan today.",
+  "listen_failed": "Couldn't play this right now. Try again."
 }

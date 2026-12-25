@@ -266,5 +266,7 @@
   "storage_empty": "Ende asgjë këtu.",
   "storage_forge_hint": "Projektet Forge menaxhohen dhe fshihen nga Forge në faqe.",
   "storage_load_more": "Ngarko më shumë",
-  "storage_workspace_hint": "Hapësira e përbashkët e {w}. Sheh skedarët e tu; pronarët dhe administratorët shohin të gjithë."
+  "storage_workspace_hint": "Hapësira e përbashkët e {w}. Sheh skedarët e tu; pronarët dhe administratorët shohin të gjithë.",
+  "listen_limit": "Leximi me zë nuk është i disponueshëm sot në planin tuaj.",
+  "listen_failed": "Nuk u luajt dot tani. Provo përsëri."
 }

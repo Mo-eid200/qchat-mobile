@@ -155,49 +155,55 @@ async function saveTTSToCache(messageId: string, response: Response): Promise<st
 // expo-speech engine. messageId enables the persistent cache above
 // — pass the chat message's own stable id so repeat presses (and
 // even app restarts) reuse the same audio file instead of re-fetching.
+// Read-aloud links already made this app session, per message piece.
+const ttsUrlCache = new Map<string, string>();
+
+export type TTSResult = { uri: string } | { error: "limit" | "failed" };
+
+// Read-aloud for one piece of a reply: POST /voice/tts/url voices it on the
+// server (same voice, billing and storage as voice-chat replies) and returns
+// an audio link that expo-audio plays directly, exactly like a voice reply.
+// No audio bytes pass through fetch or the file system.
 export async function fetchMessageTTS(
   token: string,
   text: string,
   language?: string,
-  messageId?: string,
+  cacheKey?: string,
   activeSpaceType?: string,
   activeWorkspaceId?: string | null
-): Promise<string | null> {
-  try {
-    if (messageId) {
-      const cached = await getCachedTTSPath(messageId);
-      if (cached) return cached;
+): Promise<TTSResult> {
+  if (cacheKey && ttsUrlCache.has(cacheKey)) return { uri: ttsUrlCache.get(cacheKey)! };
+  const isWorkspace = activeSpaceType === "workspace" && !!activeWorkspaceId;
+  const formData = new FormData();
+  formData.append("text", text);
+  if (language) formData.append("language", language);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(`${API_BASE_URL}${VOICE_PREFIX}/tts/url`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+          "X-Space-Type": isWorkspace ? "workspace" : "user",
+          "X-Scope-Type": isWorkspace ? "workspace" : "user",
+          ...(isWorkspace ? { "X-Workspace-ID": activeWorkspaceId as string } : {}),
+        },
+        body: formData,
+      });
+      if (response.status === 402) return { error: "limit" };
+      if (response.ok) {
+        const data = (await response.json()) as { audio_url?: string };
+        if (data.audio_url) {
+          if (cacheKey) ttsUrlCache.set(cacheKey, data.audio_url);
+          return { uri: data.audio_url };
+        }
+      }
+      if (response.status === 400 || response.status === 429) break;
+    } catch (error) {
+      console.error("[fetchMessageTTS]", error);
     }
-
-    const formData = new FormData();
-    formData.append("text", text);
-    if (language) formData.append("language", language);
-
-    // ✅ FIX: same root cause as voiceChatStream.ts's original bug —
-    // without X-Space-Type/X-Workspace-ID, the backend billed this
-    // against the PERSONAL wallet regardless of which workspace the
-    // user was actually standing in, causing a 402 even with a
-    // healthy workspace balance.
-    const isWorkspace = activeSpaceType === "workspace" && !!activeWorkspaceId;
-    const response = await fetch(`${API_BASE_URL}${VOICE_PREFIX}/tts`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-Space-Type": isWorkspace ? "workspace" : "user",
-        "X-Scope-Type": isWorkspace ? "workspace" : "user",
-        ...(isWorkspace ? { "X-Workspace-ID": activeWorkspaceId as string } : {}),
-      },
-      body: formData,
-    });
-
-    if (!response.ok) return null;
-
-    if (messageId) return await saveTTSToCache(messageId, response);
-    return await responseToLocalFile(response);
-  } catch (error) {
-    console.error("[fetchMessageTTS]", error);
-    return null;
   }
+  return { error: "failed" };
 }
 
 export async function interruptVoiceSession(token: string, sessionId: string): Promise<void> {

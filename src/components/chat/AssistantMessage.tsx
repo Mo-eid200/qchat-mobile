@@ -68,6 +68,7 @@ export default function AssistantMessage({
   // الصوت مايفضلش شغال ورا المستخدم.
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
+  const [speechError, setSpeechError] = useState<string | null>(null);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   // Bumped on every start/stop, so a read-aloud that was stopped never
   // carries on to its next piece.
@@ -126,7 +127,7 @@ export default function AssistantMessage({
     }
     const spaceType = activeWorkspace ? "workspace" : "user";
     const workspaceId = activeWorkspace?.id ?? null;
-    const fetches: Promise<string | null>[] = [];
+    const fetches: ReturnType<typeof fetchMessageTTS>[] = [];
     const fetchPiece = (i: number) => {
       if (i < chunks.length && !fetches[i]) {
         fetches[i] = fetchMessageTTS(
@@ -140,28 +141,61 @@ export default function AssistantMessage({
       }
     };
 
+    // Same playback as voice-chat replies: go on once the clip ends, fails,
+    // or never starts, so one bad clip can't stall the rest.
     const playUri = (uri: string) =>
       new Promise<void>((resolve) => {
-        const player = createAudioPlayer(uri);
+        let done = false;
+        let guard: ReturnType<typeof setTimeout> | null = null;
+        let player: ReturnType<typeof createAudioPlayer> | null = null;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (guard) clearTimeout(guard);
+          try {
+            player?.remove();
+          } catch {}
+          if (playerRef.current === player) playerRef.current = null;
+          resolve();
+        };
+        try {
+          player = createAudioPlayer(uri);
+        } catch {
+          return finish();
+        }
         playerRef.current = player;
+        guard = setTimeout(finish, 15000);
         player.addListener("playbackStatusUpdate", (status: any) => {
-          if (status?.didJustFinish) {
-            player.remove();
-            if (playerRef.current === player) playerRef.current = null;
-            resolve();
+          if (status?.isLoaded && status?.duration > 0 && guard) {
+            clearTimeout(guard);
+            guard = setTimeout(finish, (status.duration + 2) * 1000);
           }
+          if (status?.didJustFinish || status?.playbackState === "failed" || status?.error) finish();
         });
-        player.play();
+        try {
+          player.play();
+        } catch {
+          finish();
+        }
       });
 
     try {
       fetchPiece(0);
       fetchPiece(1);
       for (let i = 0; i < chunks.length; i++) {
-        const uri = await fetches[i];
+        const result = await fetches[i];
         if (run !== speechRunRef.current) return;
         fetchPiece(i + 2); // stay two pieces ahead
-        if (!uri) continue; // a piece that failed is skipped, not the whole reply
+        if ("error" in result) {
+          if (result.error === "limit" || i === 0) {
+            // nothing could be voiced: say so instead of failing silently
+            setSpeechError(result.error === "limit" ? t("listen_limit") : t("listen_failed"));
+            setTimeout(() => setSpeechError(null), 3500);
+            return;
+          }
+          continue; // a later piece that failed is skipped, not the whole reply
+        }
+        const uri = result.uri;
         setIsLoadingSpeech(false);
         setIsSpeaking(true);
         await playUri(uri);
@@ -232,7 +266,11 @@ export default function AssistantMessage({
       {!streaming && !!text && (
         <View style={styles.actionsRow}>
           <ActionIcon icon={copied ? "check" : "copy"} onPress={handleCopy} />
-          <ActionIcon icon={isSpeaking ? "volume-x" : "volume-2"} active={isSpeaking} onPress={handleListen} />
+          <ActionIcon
+            icon={isLoadingSpeech ? "loader" : isSpeaking ? "volume-x" : "volume-2"}
+            active={isSpeaking || isLoadingSpeech}
+            onPress={handleListen}
+          />
           {onRegenerate && (
             <ActionIcon
               icon="rotate-ccw"
@@ -247,6 +285,9 @@ export default function AssistantMessage({
           <ActionIcon icon="thumbs-down" active={feedback === "down"} onPress={() => toggleFeedback("down")} />
           <ActionIcon icon="share" onPress={handleShare} />
         </View>
+      )}
+      {!!speechError && (
+        <Text style={[styles.speechError, { color: colors.textMuted, fontFamily: fontRegular }]}>{speechError}</Text>
       )}
     </View>
   );
@@ -326,6 +367,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(13),
     marginTop: verticalScale(4),
   },
+  speechError: { fontSize: moderateScale(12), marginTop: 4 },
   actionsRow: {
     flexDirection: "row",
     alignItems: "center",

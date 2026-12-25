@@ -266,5 +266,7 @@
   "storage_empty": "Hier ist noch nichts.",
   "storage_forge_hint": "Forge-Projekte werden in Forge auf der Website verwaltet und gelöscht.",
   "storage_load_more": "Mehr laden",
-  "storage_workspace_hint": "Gemeinsamer Speicher von {w}. Du siehst deine Dateien; Inhaber und Admins sehen alle."
+  "storage_workspace_hint": "Gemeinsamer Speicher von {w}. Du siehst deine Dateien; Inhaber und Admins sehen alle.",
+  "listen_limit": "Vorlesen ist mit deinem Tarif heute nicht verfügbar.",
+  "listen_failed": "Konnte gerade nicht abgespielt werden. Versuch es erneut."
 }

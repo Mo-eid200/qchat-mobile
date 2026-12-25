@@ -266,5 +266,7 @@
   "storage_empty": "Rien ici pour l'instant.",
   "storage_forge_hint": "Les projets Forge se gèrent et se suppriment depuis Forge sur le site.",
   "storage_load_more": "Charger plus",
-  "storage_workspace_hint": "Espace partagé de {w}. Vous voyez vos fichiers ; propriétaires et admins voient tout."
+  "storage_workspace_hint": "Espace partagé de {w}. Vous voyez vos fichiers ; propriétaires et admins voient tout.",
+  "listen_limit": "La lecture à voix haute n'est pas disponible aujourd'hui avec votre offre.",
+  "listen_failed": "Lecture impossible pour le moment. Réessayez."
 }
