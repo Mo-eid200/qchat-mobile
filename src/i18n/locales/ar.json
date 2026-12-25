@@ -472,5 +472,18 @@
   "link_chat_hint": "Quark هيفتكر المحادثات اللي تختارها في المحادثة دي (لحد ٣).",
   "link_chat_empty": "مفيش محادثات تانية لسه",
   "link_chat_done": "تم",
-  "billing_store_note": "الباقات والإضافات مش بتتغير من التطبيق."
+  "billing_store_note": "الباقات والإضافات مش بتتغير من التطبيق.",
+  "report_action": "إبلاغ",
+  "report_title": "الإبلاغ عن الرد ده",
+  "report_hint": "قولنا إيه المشكلة. فريقنا بيراجع كل بلاغ.",
+  "report_reason_offensive": "مسيء",
+  "report_reason_harmful": "ضار أو خطير",
+  "report_reason_sexual": "محتوى جنسي",
+  "report_reason_hateful": "كراهية أو تحرش",
+  "report_reason_false": "غلط أو مضلل",
+  "report_reason_privacy": "معلومات خاصة",
+  "report_reason_other": "حاجة تانية",
+  "report_note": "اكتب تفاصيل (اختياري)",
+  "report_send": "إرسال البلاغ",
+  "report_thanks": "شكرًا، هنراجعه"
 }

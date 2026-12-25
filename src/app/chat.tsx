@@ -443,6 +443,7 @@ export default function ChatScreen() {
               pendingStage={pendingStage}
               pendingDetail={pendingDetail}
               onOpenArtifact={(code, language) => setArtifact({ code, language })}
+              sessionId={activeSessionId ?? currentSessionId()}
               onAnswer={(answer) => {
                 const model = lastModelRef.current ?? composerRef.current?.modelId();
                 if (model) handleSend(answer, model, "medium", []);

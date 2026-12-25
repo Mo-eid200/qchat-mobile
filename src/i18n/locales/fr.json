@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark se souviendra des conversations choisies (jusqu'à 3).",
   "link_chat_empty": "Pas encore d'autres conversations",
   "link_chat_done": "Terminé",
-  "billing_store_note": "Les offres et options ne peuvent pas être modifiées dans l'app."
+  "billing_store_note": "Les offres et options ne peuvent pas être modifiées dans l'app.",
+  "report_action": "Signaler",
+  "report_title": "Signaler cette réponse",
+  "report_hint": "Dites-nous ce qui ne va pas. Notre équipe examine chaque signalement.",
+  "report_reason_offensive": "Offensant",
+  "report_reason_harmful": "Nuisible ou dangereux",
+  "report_reason_sexual": "Contenu sexuel",
+  "report_reason_hateful": "Haine ou harcèlement",
+  "report_reason_false": "Faux ou trompeur",
+  "report_reason_privacy": "Informations privées",
+  "report_reason_other": "Autre chose",
+  "report_note": "Ajouter des détails (facultatif)",
+  "report_send": "Envoyer le signalement",
+  "report_thanks": "Merci, nous allons l'examiner"
 }

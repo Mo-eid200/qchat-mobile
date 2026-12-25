@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark recordará los chats que elijas en esta conversación (hasta 3).",
   "link_chat_empty": "Aún no hay otros chats",
   "link_chat_done": "Listo",
-  "billing_store_note": "Los planes y complementos no se pueden cambiar en la app."
+  "billing_store_note": "Los planes y complementos no se pueden cambiar en la app.",
+  "report_action": "Denunciar",
+  "report_title": "Denunciar esta respuesta",
+  "report_hint": "Cuéntanos qué está mal. Nuestro equipo revisa cada denuncia.",
+  "report_reason_offensive": "Ofensivo",
+  "report_reason_harmful": "Dañino o peligroso",
+  "report_reason_sexual": "Contenido sexual",
+  "report_reason_hateful": "Odio o acoso",
+  "report_reason_false": "Falso o engañoso",
+  "report_reason_privacy": "Información privada",
+  "report_reason_other": "Otra cosa",
+  "report_note": "Añade detalles (opcional)",
+  "report_send": "Enviar denuncia",
+  "report_thanks": "Gracias, lo revisaremos"
 }

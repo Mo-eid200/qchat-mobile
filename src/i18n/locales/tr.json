@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark bu sohbette seçtiğiniz sohbetleri hatırlar (en fazla 3).",
   "link_chat_empty": "Henüz başka sohbet yok",
   "link_chat_done": "Tamam",
-  "billing_store_note": "Planlar ve eklentiler uygulamada değiştirilemez."
+  "billing_store_note": "Planlar ve eklentiler uygulamada değiştirilemez.",
+  "report_action": "Bildir",
+  "report_title": "Bu yanıtı bildir",
+  "report_hint": "Sorunu bize bildirin. Ekibimiz her bildirimi inceler.",
+  "report_reason_offensive": "Saldırgan",
+  "report_reason_harmful": "Zararlı veya tehlikeli",
+  "report_reason_sexual": "Cinsel içerik",
+  "report_reason_hateful": "Nefret veya taciz",
+  "report_reason_false": "Yanlış veya yanıltıcı",
+  "report_reason_privacy": "Özel bilgi",
+  "report_reason_other": "Başka bir şey",
+  "report_note": "Ayrıntı ekleyin (isteğe bağlı)",
+  "report_send": "Bildirimi gönder",
+  "report_thanks": "Teşekkürler, inceleyeceğiz"
 }

@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark ricorderà le chat che scegli in questa conversazione (fino a 3).",
   "link_chat_empty": "Nessun'altra chat",
   "link_chat_done": "Fatto",
-  "billing_store_note": "Piani e componenti aggiuntivi non si possono modificare nell'app."
+  "billing_store_note": "Piani e componenti aggiuntivi non si possono modificare nell'app.",
+  "report_action": "Segnala",
+  "report_title": "Segnala questa risposta",
+  "report_hint": "Dicci cosa non va. Il nostro team esamina ogni segnalazione.",
+  "report_reason_offensive": "Offensivo",
+  "report_reason_harmful": "Dannoso o pericoloso",
+  "report_reason_sexual": "Contenuto sessuale",
+  "report_reason_hateful": "Odio o molestie",
+  "report_reason_false": "Falso o fuorviante",
+  "report_reason_privacy": "Informazioni private",
+  "report_reason_other": "Altro",
+  "report_note": "Aggiungi dettagli (facoltativo)",
+  "report_send": "Invia segnalazione",
+  "report_thanks": "Grazie, lo esamineremo"
 }

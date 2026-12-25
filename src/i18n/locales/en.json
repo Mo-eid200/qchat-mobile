@@ -472,5 +472,18 @@
   "link_chat_hint": "Quark will remember the chats you pick in this conversation (up to 3).",
   "link_chat_empty": "No other chats yet",
   "link_chat_done": "Done",
-  "billing_store_note": "Plans and add-ons can't be changed in the app."
+  "billing_store_note": "Plans and add-ons can't be changed in the app.",
+  "report_action": "Report",
+  "report_title": "Report this reply",
+  "report_hint": "Tell us what's wrong. Our team reviews every report.",
+  "report_reason_offensive": "Offensive",
+  "report_reason_harmful": "Harmful or dangerous",
+  "report_reason_sexual": "Sexual content",
+  "report_reason_hateful": "Hate or harassment",
+  "report_reason_false": "False or misleading",
+  "report_reason_privacy": "Private information",
+  "report_reason_other": "Something else",
+  "report_note": "Add details (optional)",
+  "report_send": "Send report",
+  "report_thanks": "Thanks, we'll review it"
 }

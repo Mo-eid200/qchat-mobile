@@ -25,8 +25,11 @@ export default function MessageList({
   pendingDetail,
   onOpenArtifact,
   onAnswer,
+  sessionId,
 }: {
   messages: ChatMessage[];
+  /** the open chat (sent with a report) */
+  sessionId?: string | null;
   /** answers to Quark's questions go in as the next message */
   onAnswer?: (text: string) => void;
   onEditMessage?: (id: string) => void;
@@ -119,6 +122,7 @@ export default function MessageList({
               forge={item.forge}
               iris={item.iris}
               onAnswer={onAnswer}
+              sessionId={sessionId}
               answered={messages.slice(index + 1).some((m) => m.role === "user")}
               onOpenArtifact={onOpenArtifact}
               // regenerate on the latest reply only, like other AI apps

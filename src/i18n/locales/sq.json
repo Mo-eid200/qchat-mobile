@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark do të kujtojë bisedat që zgjidhni në këtë bisedë (deri në 3).",
   "link_chat_empty": "Ende pa biseda të tjera",
   "link_chat_done": "U krye",
-  "billing_store_note": "Planet dhe shtesat nuk mund të ndryshohen në aplikacion."
+  "billing_store_note": "Planet dhe shtesat nuk mund të ndryshohen në aplikacion.",
+  "report_action": "Raporto",
+  "report_title": "Raporto këtë përgjigje",
+  "report_hint": "Na tregoni çfarë nuk shkon. Ekipi ynë shqyrton çdo raport.",
+  "report_reason_offensive": "Fyese",
+  "report_reason_harmful": "I dëmshëm ose i rrezikshëm",
+  "report_reason_sexual": "Përmbajtje seksuale",
+  "report_reason_hateful": "Urrejtje ose ngacmim",
+  "report_reason_false": "I rremë ose mashtrues",
+  "report_reason_privacy": "Informacion privat",
+  "report_reason_other": "Diçka tjetër",
+  "report_note": "Shto detaje (opsionale)",
+  "report_send": "Dërgo raportin",
+  "report_thanks": "Faleminderit, do ta shqyrtojmë"
 }

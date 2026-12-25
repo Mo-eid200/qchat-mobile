@@ -287,5 +287,18 @@
   "link_chat_hint": "Quark merkt sich die gewählten Chats in diesem Gespräch (bis zu 3).",
   "link_chat_empty": "Noch keine anderen Chats",
   "link_chat_done": "Fertig",
-  "billing_store_note": "Tarife und Add-ons lassen sich in der App nicht ändern."
+  "billing_store_note": "Tarife und Add-ons lassen sich in der App nicht ändern.",
+  "report_action": "Melden",
+  "report_title": "Diese Antwort melden",
+  "report_hint": "Sag uns, was nicht stimmt. Unser Team prüft jede Meldung.",
+  "report_reason_offensive": "Beleidigend",
+  "report_reason_harmful": "Schädlich oder gefährlich",
+  "report_reason_sexual": "Sexuelle Inhalte",
+  "report_reason_hateful": "Hass oder Belästigung",
+  "report_reason_false": "Falsch oder irreführend",
+  "report_reason_privacy": "Private Informationen",
+  "report_reason_other": "Etwas anderes",
+  "report_note": "Details hinzufügen (optional)",
+  "report_send": "Meldung senden",
+  "report_thanks": "Danke, wir prüfen das"
 }

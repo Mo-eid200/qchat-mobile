@@ -24,6 +24,7 @@ import type { ChatStep, ClarifyCard, ForgeRun, IrisCard } from "../../types/chat
 import StepsLog from "./StepsLog";
 import ClarifyQuestions from "./ClarifyQuestions";
 import { ForgeRunCard, IrisResultCard } from "./ToolResultCards";
+import ReportSheet from "./ReportSheet";
 import { getStoredToken } from "../../lib/api/authStorage";
 import { useWorkspace } from "../../context/WorkspaceContext";
 
@@ -47,7 +48,10 @@ export default function AssistantMessage({
   iris,
   onAnswer,
   answered,
+  sessionId,
 }: {
+  /** the chat this reply belongs to (sent with a report) */
+  sessionId?: string | null;
   steps?: ChatStep[];
   clarify?: ClarifyCard;
   forge?: ForgeRun[];
@@ -88,6 +92,7 @@ export default function AssistantMessage({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   // Bumped on every start/stop, so a read-aloud that was stopped never
   // carries on to its next piece.
@@ -311,8 +316,10 @@ export default function AssistantMessage({
           <ActionIcon icon="thumbs-up" active={feedback === "up"} onPress={() => toggleFeedback("up")} />
           <ActionIcon icon="thumbs-down" active={feedback === "down"} onPress={() => toggleFeedback("down")} />
           <ActionIcon icon="share" onPress={handleShare} />
+          <ActionIcon icon="flag" label={t("report_action")} onPress={() => setReportOpen(true)} />
         </View>
       )}
+      <ReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} excerpt={text} messageId={messageId} sessionId={sessionId} />
       {!!speechError && (
         <Text style={[styles.speechError, { color: colors.textMuted, fontFamily: fontRegular }]}>{speechError}</Text>
       )}
