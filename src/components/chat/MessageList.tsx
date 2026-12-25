@@ -24,8 +24,11 @@ export default function MessageList({
   pendingStage,
   pendingDetail,
   onOpenArtifact,
+  onAnswer,
 }: {
   messages: ChatMessage[];
+  /** answers to Quark's questions go in as the next message */
+  onAnswer?: (text: string) => void;
   onEditMessage?: (id: string) => void;
   /** regenerate a reply / try again after an error */
   onResend?: (assistantId: string) => void;
@@ -111,6 +114,12 @@ export default function MessageList({
               files={item.files}
               kind={item.kind}
               actions={item.actions}
+              steps={item.steps}
+              clarify={item.clarify}
+              forge={item.forge}
+              iris={item.iris}
+              onAnswer={onAnswer}
+              answered={messages.slice(index + 1).some((m) => m.role === "user")}
               onOpenArtifact={onOpenArtifact}
               // regenerate on the latest reply only, like other AI apps
               onRegenerate={!busy && index === messages.length - 1 && onResend ? () => onResend(item.id) : undefined}

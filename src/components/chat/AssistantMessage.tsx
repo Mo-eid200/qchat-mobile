@@ -19,6 +19,10 @@ import type { ConnectorAction } from "../../lib/api/plugins";
 import type { ChatFile } from "../../types/chat";
 import { fetchMessageTTS } from "../../lib/api/voiceChat";
 import { splitForSpeech, toSpeechText } from "../../lib/speechChunks";
+import type { ChatStep, ClarifyCard, ForgeRun, IrisCard } from "../../types/chat";
+import StepsLog from "./StepsLog";
+import ClarifyQuestions from "./ClarifyQuestions";
+import { ForgeRunCard, IrisResultCard } from "./ToolResultCards";
 import { getStoredToken } from "../../lib/api/authStorage";
 import { useWorkspace } from "../../context/WorkspaceContext";
 
@@ -36,7 +40,21 @@ export default function AssistantMessage({
   actions,
   onRegenerate,
   onRetry,
+  steps,
+  clarify,
+  forge,
+  iris,
+  onAnswer,
+  answered,
 }: {
+  steps?: ChatStep[];
+  clarify?: ClarifyCard;
+  forge?: ForgeRun[];
+  iris?: IrisCard[];
+  /** answer Quark's questions (sent as the next message) */
+  onAnswer?: (text: string) => void;
+  /** the questions were already answered */
+  answered?: boolean;
   actions?: ConnectorAction[];
   /** shown on the latest reply: ask again for a new answer */
   onRegenerate?: () => void;
@@ -248,12 +266,20 @@ export default function AssistantMessage({
 
   return (
     <View style={styles.wrap}>
+      {!!steps?.length && <StepsLog steps={steps} />}
       <MessageMedia images={images} videos={videos} files={files} />
       {actions?.map((a) => <ConnectorActionCard key={a.id} action={a} />)}
-      <View style={styles.textRow}>
-        <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
-        {streaming && <TypingCursor />}
-      </View>
+      {forge?.map((r, i) => <ForgeRunCard key={`f${i}`} run={r} ar={isArabic} />)}
+      {iris?.map((c, i) => <IrisResultCard key={`i${i}`} card={c} ar={isArabic} />)}
+      {!!displayText && (
+        <View style={styles.textRow}>
+          <View style={styles.textCol}>
+            <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
+          </View>
+          {streaming && <TypingCursor />}
+        </View>
+      )}
+      {!!clarify && <ClarifyQuestions card={clarify} answered={answered} onAnswer={onAnswer} />}
 
       {isLong && (
         <Pressable onPress={() => setExpanded((v) => !v)} hitSlop={6}>
@@ -354,8 +380,9 @@ const styles = StyleSheet.create({
   textRow: {
     flexDirection: "row",
     alignItems: "flex-end",
-    flexWrap: "wrap",
   },
+  // the reply takes the full width; the typing cursor sits after it
+  textCol: { flex: 1, minWidth: 0 },
   cursor: {
     width: moderateScale(7),
     height: moderateScale(15),

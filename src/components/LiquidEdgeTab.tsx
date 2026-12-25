@@ -83,6 +83,7 @@ export default function LiquidEdgeTab({
   bottomInset = 0,
   topInset = 0,
   screenHeight,
+  compact = false,
 }: {
   side: Side;
   icon: React.ReactNode;
@@ -102,6 +103,9 @@ export default function LiquidEdgeTab({
   // 🔧 مضافة -- الارتفاع الحقيقي المقاس للحاوية (مش SCREEN_H الثابتة)
   // عشان حسبة القائمة تبقى دقيقة 100% بغض النظر عن الجهاز.
   screenHeight?: number;
+  /** while reading a conversation: a slim edge with no icon, so it never
+   *  covers the text; it still opens with the same swipe */
+  compact?: boolean;
 }) {
   const colors = useColors();
   const { scheme } = useTheme();
@@ -110,7 +114,8 @@ export default function LiquidEdgeTab({
   // من الشاشة، بيبقى هو المستخدم دايمًا.
   const effectiveScreenH = screenHeight && screenHeight > 0 ? screenHeight : SCREEN_H;
   const iconWrapSize = iconSize + 10;
-  const restBulge = iconWrapSize / 2 + 12;
+  const restBulge = compact ? 12 : iconWrapSize / 2 + 12;
+  const restIcon = compact ? 0 : 1;
   const waveHalf = curveHeight ?? iconWrapSize * waveScale;
 
   const bulge = useSharedValue(restBulge);
@@ -124,7 +129,7 @@ export default function LiquidEdgeTab({
   // لو الـ Spring استقر عند رقم قريب من 1 بس مش 1 بالظبط).
   const settled = useSharedValue(false);
 
-  const iconOpacity = useSharedValue(1);
+  const iconOpacity = useSharedValue(restIcon);
   const waveOpacity = useSharedValue(1);
 
   const [isOpen, setIsOpenState] = useState(false);
@@ -151,9 +156,17 @@ export default function LiquidEdgeTab({
     touchY.value = DEFAULT_TOUCH_Y;
     settled.value = false;
 
-    iconOpacity.value = withTiming(1, { duration: 250, easing: Easing.out(Easing.ease) });
+    iconOpacity.value = withTiming(restIcon, { duration: 250, easing: Easing.out(Easing.ease) });
     waveOpacity.value = withTiming(1, { duration: 250, easing: Easing.out(Easing.ease) });
   }
+
+  // reading mode on/off: glide to the new resting shape
+  useEffect(() => {
+    if (isOpen) return;
+    bulge.value = withSpring(restBulge, SETTLE_SPRING);
+    iconOpacity.value = withTiming(restIcon, { duration: 260, easing: Easing.out(Easing.ease) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compact]);
 
   useEffect(() => {
     if (disabled && isOpen) {
@@ -168,7 +181,7 @@ export default function LiquidEdgeTab({
       closeBulge.value = 0;
       dragging.value = false;
       touchY.value = DEFAULT_TOUCH_Y;
-      iconOpacity.value = 1;
+      iconOpacity.value = restIcon;
       waveOpacity.value = 1;
       closingRef.current = false;
       setIsOpenState(false);

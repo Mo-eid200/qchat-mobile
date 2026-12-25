@@ -443,6 +443,10 @@ export default function ChatScreen() {
               pendingStage={pendingStage}
               pendingDetail={pendingDetail}
               onOpenArtifact={(code, language) => setArtifact({ code, language })}
+              onAnswer={(answer) => {
+                const model = lastModelRef.current ?? composerRef.current?.modelId();
+                if (model) handleSend(answer, model, "medium", []);
+              }}
             />
           </Animated.View>
         </View>
@@ -479,6 +483,7 @@ export default function ChatScreen() {
           bottomInset={footerHeight}
           topInset={headerHeight}
           screenHeight={containerHeight}
+          compact={hasSession && messages.length > 0}
           disabled={openSide === "right"}
           onOpenChange={(open) => setOpenSide(open ? "left" : null)}
           icon={<Image source={LOGO_SOURCE} style={styles.logoIconLeft} resizeMode="contain" />}
@@ -501,6 +506,7 @@ export default function ChatScreen() {
           bottomInset={footerHeight}
           topInset={headerHeight}
           screenHeight={containerHeight}
+          compact={hasSession && messages.length > 0}
           disabled={openSide === "left"}
           onOpenChange={(open) => setOpenSide(open ? "right" : null)}
           icon={<Image source={SETTINGS_SOURCE} style={styles.logoIconRight} resizeMode="contain" />}

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useViewer } from "../../context/ViewerContext";
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
@@ -46,6 +46,32 @@ export default function MarkdownContent({
   const replyInk = colors.bg === "#0a0a0b" ? "#ebe8e2" : colors.textPrimary;
 
   const parts = useMemo(() => splitCodeBlocks(content), [content]);
+  const headingBase = {
+    fontFamily: uiBold,
+    color: colors.textPrimary,
+    marginTop: moderateScale(10),
+    marginBottom: moderateScale(6),
+    textAlign: isArabic ? ("right" as const) : ("left" as const),
+    writingDirection: isArabic ? ("rtl" as const) : ("ltr" as const),
+  };
+
+  // wide tables scroll sideways instead of squeezing every column
+  const rules = useMemo(
+    () => ({
+      table: (node: any, children: any, _parent: any, styles: any) => (
+        <ScrollView
+          key={node.key}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginVertical: moderateScale(8), transform: isArabic ? [{ scaleX: -1 }] : undefined }}
+          contentContainerStyle={{ transform: isArabic ? [{ scaleX: -1 }] : undefined }}
+        >
+          <View style={styles._VIEW_SAFE_table}>{children}</View>
+        </ScrollView>
+      ),
+    }),
+    [isArabic]
+  );
 
   const markdownStyles = useMemo(
     () => ({
@@ -60,7 +86,24 @@ export default function MarkdownContent({
       paragraph: { marginTop: 0, marginBottom: moderateScale(12) },
       bullet_list: { marginBottom: moderateScale(8) },
       ordered_list: { marginBottom: moderateScale(8) },
-      list_item: { marginBottom: moderateScale(4) },
+      // Arabic lists: the bullet / number sits on the right, before the text
+      list_item: { marginBottom: moderateScale(4), flexDirection: isArabic ? ("row-reverse" as const) : ("row" as const) },
+      bullet_list_icon: {
+        color: colors.textMuted,
+        marginLeft: isArabic ? moderateScale(8) : 0,
+        marginRight: isArabic ? 0 : moderateScale(8),
+        fontSize: moderateScale(16.5, 0.3),
+        lineHeight: moderateScale(isArabic ? 31 : 28.5, 0.3),
+      },
+      ordered_list_icon: {
+        color: colors.textMuted,
+        fontFamily: uiRegular,
+        marginLeft: isArabic ? moderateScale(8) : 0,
+        marginRight: isArabic ? 0 : moderateScale(8),
+        lineHeight: moderateScale(isArabic ? 31 : 28.5, 0.3),
+      },
+      bullet_list_content: { flex: 1 },
+      ordered_list_content: { flex: 1 },
       strong: { fontFamily: boldFont, color: colors.textPrimary, fontWeight: "normal" as const },
       em: { fontStyle: "italic" as const },
       link: { color: colors.accentBlue, textDecorationLine: "underline" as const },
@@ -74,20 +117,32 @@ export default function MarkdownContent({
         paddingHorizontal: 4,
         borderRadius: 4,
       },
+      // a quote: a quiet tinted panel with an accent edge on the reading side
+      // (the library's default is a light grey box, unreadable in dark mode)
       blockquote: {
-        borderLeftWidth: 3,
-        borderLeftColor: `${colors.accentBlue}66`,
-        paddingLeft: moderateScale(10),
-        opacity: 0.85,
+        backgroundColor: `${colors.textPrimary}0A`,
+        borderColor: `${colors.accentBlue}88`,
+        borderLeftWidth: isArabic ? 0 : 3,
+        borderRightWidth: isArabic ? 3 : 0,
+        borderRadius: 10,
+        marginLeft: 0,
+        marginVertical: moderateScale(8),
+        paddingHorizontal: moderateScale(12),
+        paddingTop: moderateScale(10),
+        paddingBottom: moderateScale(0),
+        color: colors.textSecondary,
       },
-      heading1: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(20), marginTop: moderateScale(6), marginBottom: moderateScale(6) },
-      heading2: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(18), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
-      heading3: { fontFamily: uiBold, color: colors.textPrimary, fontSize: moderateScale(16), marginTop: moderateScale(6), marginBottom: moderateScale(4) },
-      table: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginVertical: moderateScale(6) },
-      th: { padding: moderateScale(6), backgroundColor: `${colors.textPrimary}0d`, fontFamily: uiBold },
-      td: { padding: moderateScale(6), borderColor: colors.border, fontFamily: uiRegular, fontSize: moderateScale(14) },
+      heading1: { ...headingBase, fontSize: moderateScale(21), lineHeight: moderateScale(isArabic ? 34 : 28) },
+      heading2: { ...headingBase, fontSize: moderateScale(18.5), lineHeight: moderateScale(isArabic ? 31 : 25) },
+      heading3: { ...headingBase, fontSize: moderateScale(16.5), lineHeight: moderateScale(isArabic ? 28 : 23) },
+      heading4: { ...headingBase, fontSize: moderateScale(15.5), lineHeight: moderateScale(isArabic ? 27 : 22) },
+      table: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: 10, overflow: "hidden" as const },
+      tr: { flexDirection: isArabic ? ("row-reverse" as const) : ("row" as const), borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+      th: { width: moderateScale(140), padding: moderateScale(8), backgroundColor: `${colors.textPrimary}0d`, fontFamily: uiBold, fontSize: moderateScale(13.5), color: colors.textPrimary },
+      td: { width: moderateScale(140), padding: moderateScale(8), fontFamily: uiRegular, fontSize: moderateScale(13.5), lineHeight: moderateScale(20) },
       hr: { backgroundColor: colors.border, height: StyleSheet.hairlineWidth },
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [colors, bodyFont, boldFont, uiBold, uiRegular, isArabic, replyInk]
   );
 
@@ -101,6 +156,7 @@ export default function MarkdownContent({
           <Markdown
             key={i}
             style={markdownStyles as any}
+            rules={rules as any}
             onLinkPress={(url) => {
               // web links open in the app's own viewer; mail / phone links in their apps
               if (/^https?:\/\//i.test(url)) viewer.open(url);

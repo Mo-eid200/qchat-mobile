@@ -22,7 +22,7 @@ export type StreamMessage = {
   payload?: StreamAttachmentPayload;
 };
 
-export type StreamStatus = { stage?: string; detail?: string };
+export type StreamStatus = { stage?: string; detail?: string; step?: import("../../types/chat").ChatStep };
 
 export type ChatStreamParams = {
   token: string;
@@ -91,7 +91,7 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
     const delta = json?.choices?.[0]?.delta ?? {};
 
     const status = delta?.status;
-    if (status && (status.stage || status.detail)) onStatus?.({ stage: status.stage, detail: status.detail });
+    if (status && (status.stage || status.detail || status.step)) onStatus?.({ stage: status.stage, detail: status.detail, step: status.step?.id ? status.step : undefined });
 
     const payload = delta?.payload ?? json?.payload;
     if (payload && typeof payload === "object" && Object.keys(payload).length) onPayload?.(payload);

@@ -201,9 +201,13 @@ export async function getChatSessionMessages(token: string, sessionId: string): 
           videos: strings(p.videos),
           files,
           actions: Array.isArray(p.connector) ? p.connector.filter((a: any) => a?.id) : [],
+          steps: Array.isArray(p.steps) ? p.steps : undefined,
+          clarify: Array.isArray(p.clarify?.questions) && p.clarify.questions.length ? p.clarify : undefined,
+          forge: Array.isArray(p.forge) && p.forge.length ? p.forge : undefined,
+          iris: Array.isArray(p.iris) && p.iris.length ? p.iris : undefined,
         };
       })
-      .filter((m: ChatMessage) => m.text.trim() || m.images?.length || m.videos?.length || m.files?.length || m.actions?.length);
+      .filter((m: ChatMessage) => m.text.trim() || m.images?.length || m.videos?.length || m.files?.length || m.actions?.length || m.clarify || m.forge?.length || m.iris?.length);
   } catch (error) {
     console.error("[getChatSessionMessages]", error);
     return [];

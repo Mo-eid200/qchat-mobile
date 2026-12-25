@@ -230,6 +230,11 @@ export function useChatStream({
       // 3. the reply, revealed smoothly
       const replyId = `a-${Date.now()}`;
       let started = false;
+      let steps: import("../types/chat").ChatStep[] = [];
+      const patchReply = (patch: Partial<ChatMessage>) => {
+        ensureReply();
+        setMessages((prev) => prev.map((m) => (m.id === replyId ? { ...m, ...patch } : m)));
+      };
       let fullText = "";
       let displayedLength = 0;
       let revealTimer: ReturnType<typeof setInterval> | null = null;
@@ -290,8 +295,15 @@ export function useChatStream({
           sessionIdRef.current = null;
           return ensureSession(token);
         },
-        onStatus: ({ stage, detail }) => {
-          if (!started) {
+        onStatus: ({ stage, detail, step }) => {
+          if (step) {
+            // the live step log (search, code, image…) shown on the reply
+            const i = steps.findIndex((x) => x.id === step.id);
+            steps = i >= 0 ? steps.map((x, j) => (j === i ? { ...x, ...step } : x)) : [...steps, step];
+            patchReply({ steps });
+            if (!detail) return;
+          }
+          if (!started || !fullText) {
             const s = (stage || "").toLowerCase();
             setPendingStage(
               s.includes("search") ? "searching"
@@ -303,6 +315,26 @@ export function useChatStream({
           if (detail) setPendingDetail?.(detail);
         },
         onPayload: (payload) => {
+          if (Array.isArray(payload.steps)) {
+            steps = payload.steps;
+            patchReply({ steps });
+          }
+          if (Array.isArray(payload.clarify?.questions) && payload.clarify.questions.length) {
+            // questions before the work: answered by the next message
+            setPendingStage(null);
+            setPendingDetail?.(undefined);
+            patchReply({ clarify: payload.clarify });
+          }
+          const forge = Array.isArray(payload.forge) ? payload.forge : [];
+          const iris = Array.isArray(payload.iris) ? payload.iris : [];
+          if (forge.length || iris.length) {
+            setMessages((prev) =>
+              prev.some((m) => m.id === replyId)
+                ? prev.map((m) => (m.id === replyId ? { ...m, forge: [...(m.forge ?? []), ...forge], iris: [...(m.iris ?? []), ...iris] } : m))
+                : [...prev, { id: replyId, role: "assistant", text: "", createdAt: Date.now(), streaming: true, forge, iris }]
+            );
+            started = true;
+          }
           const images: string[] = Array.isArray(payload.images) ? payload.images.filter((x: any) => typeof x === "string") : [];
           const videos: string[] = Array.isArray(payload.videos) ? payload.videos.filter((x: any) => typeof x === "string") : [];
           const docs: ChatFile[] = Array.isArray(payload.documents)
@@ -337,7 +369,7 @@ export function useChatStream({
           startRevealLoop();
         },
         onDone: () => {
-          if (!started) {
+          if (!started && !steps.length) {
             appendProblem({ message: "No reply came back. Please try again." });
             playErrorSound(soundsEnabled);
           } else {
