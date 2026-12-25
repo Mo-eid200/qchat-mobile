@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import NotificationTapHandler from "../components/NotificationTapHandler";
 import { initMonitoring, wrapRoot } from "../lib/monitoring";
+import { warmAppCheck } from "../lib/security/appCheck";
 import { ViewerProvider } from "../context/ViewerContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -45,6 +46,7 @@ import { colorsFor } from "../constants/colors";
 // every current and future screen at once.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 initMonitoring();
+warmAppCheck();
 
 // 🔧 لازم يبقى مكوّن منفصل جوه الـ Providers (مش في RootLayout
 // نفسه) عشان useTheme() محتاج يكون جوه ThemeProvider أصلاً. بيظبط

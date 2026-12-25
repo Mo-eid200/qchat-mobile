@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ContactSheet, HelpCenterSheet, LegalSheet, WhatsNewSheet } from "./settings/HelpSheets";
 import AccountSheet from "./settings/AccountSheet";
 import DataSheet from "./settings/DataSheet";
+import StorageSheet from "./settings/StorageSheet";
 import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
 import PersonalizationSheet from "./settings/PersonalizationSheet";
 import { getDefaultModel, saveDefaultModel } from "../lib/prefs";
@@ -80,6 +81,7 @@ export default function SettingsPanel({
       .catch(() => qc.setQueryData(["me-settings"], before));
   };
   const [memorySheetOpen, setMemorySheetOpen] = useState(false);
+  const [storageOpen, setStorageOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [personalizationOpen, setPersonalizationOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
@@ -157,6 +159,7 @@ export default function SettingsPanel({
         />
 
         <PrivacySection
+          onStorage={() => setStorageOpen(true)}
           onExportData={() => setDataOpen(true)}
           onDeleteAllData={() => setDeleteOpen(true)}
           onPrivacyPolicy={() => {
@@ -203,6 +206,14 @@ export default function SettingsPanel({
         }}
       />
       <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
+      <StorageSheet
+        visible={storageOpen}
+        onClose={() => setStorageOpen(false)}
+        onOpenMemory={() => {
+          setStorageOpen(false);
+          setTimeout(() => setMemorySheetOpen(true), 350);
+        }}
+      />
       <HelpCenterSheet
         visible={helpOpen}
         onClose={() => setHelpOpen(false)}

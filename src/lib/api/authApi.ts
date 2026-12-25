@@ -1,3 +1,5 @@
+import { appCheckHeaders } from "../security/appCheck";
+
 export const API_BASE_URL = "https://api.openqcore.com";
 
 // =====================================================================
@@ -15,10 +17,10 @@ export class MfaRequiredError extends Error {
   }
 }
 
-async function authFetch(path: string, body: object) {
+async function authFetch(path: string, body: object, extraHeaders: Record<string, string> = {}) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...extraHeaders },
     body: JSON.stringify(body),
   });
 
@@ -37,15 +39,15 @@ async function authFetch(path: string, body: object) {
 }
 
 export async function apiLogin(email: string, password: string) {
-  return authFetch("/api/v1/auth/login", { email, password });
+  return authFetch("/api/v1/auth/login", { email, password }, await appCheckHeaders("login", email));
 }
 
 export async function apiRegister(email: string, password: string, fullName: string) {
-  return authFetch("/api/v1/auth/register", {
-    email,
-    password,
-    full_name: fullName,
-  });
+  return authFetch(
+    "/api/v1/auth/register",
+    { email, password, full_name: fullName },
+    await appCheckHeaders("signup", email)
+  );
 }
 
 /** Emails a link to set a new password. Always answers the same way,
