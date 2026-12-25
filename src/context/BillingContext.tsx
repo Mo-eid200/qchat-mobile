@@ -36,6 +36,12 @@ type BillingValue = {
 
 const BillingContext = createContext<BillingValue | null>(null);
 
+// Store builds (Google Play / App Store) set EXPO_PUBLIC_IN_APP_PURCHASES=off:
+// no checkout inside the app, as the stores require for digital goods paid
+// outside their billing. The plan and balance a person already has still
+// work and show everywhere; buying happens on the website.
+export const PURCHASES_IN_APP = process.env.EXPO_PUBLIC_IN_APP_PURCHASES !== "off";
+
 export function BillingProvider({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
   const { t } = useTranslation();
@@ -135,17 +141,19 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<BillingValue>(
     () => ({
       openPlans: (kind) => {
+        if (!PURCHASES_IN_APP) return Alert.alert(t("limit_upgrade"), t("billing_store_note"));
         setError(null);
         setPlansKind(kind ?? (activeWorkspace ? "workspace" : "personal"));
         setPlansOpen(true);
       },
       openAddOns: () => {
+        if (!PURCHASES_IN_APP) return Alert.alert(t("addons_title"), t("billing_store_note"));
         setError(null);
         setAddOnsOpen(true);
       },
-      canBuyAddOns,
+      canBuyAddOns: canBuyAddOns && PURCHASES_IN_APP,
     }),
-    [activeWorkspace, canBuyAddOns]
+    [activeWorkspace, canBuyAddOns, t]
   );
 
   return (

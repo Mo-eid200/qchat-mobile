@@ -33,6 +33,13 @@ import AddToProjectSheet from "../components/conversations/AddToProjectSheet";
 import ConfirmSheet from "../components/conversations/ConfirmSheet";
 import InputPromptSheet from "../components/conversations/InputPromptSheet";
 import { useTranslation } from "../i18n/useTranslation";
+import UsageRing from "../components/UsageRing";
+import UsageSheet from "../components/UsageSheet";
+import LinkChatSheet from "../components/chat/LinkChatSheet";
+import type { ComposerNotice } from "../components/chat/ComposerNotices";
+import { useUsageQuery } from "../hooks/useUsageQuery";
+import { ringOf } from "../lib/api/usage";
+import { useBilling } from "../context/BillingContext";
 
 const LOGO_SOURCE = require("../../assets/corelogo.png");
 const SETTINGS_SOURCE = require("../../assets/setting.png");
@@ -91,14 +98,94 @@ export default function ChatScreen() {
   // تسجيل التوكن (لسه معلّق لحد ما الباك إند يجهّز الـ endpoint).
   usePushNotifications();
 
-  const { sendMessage, stopRequest, sending, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage, currentSessionId } = useChatStream({
+  const messagesRef = useRef<ChatMessage[]>([]);
+  messagesRef.current = messages;
+  const [memoryNoteAt, setMemoryNoteAt] = useState(0);
+
+  const { sendMessage, stopRequest, sending, resetSession, resumeSession, startInFolder, ensureSession, quotaMessage, currentSessionId, queued, unqueue, setPendingLinks } = useChatStream({
     setMessages,
     setPendingStage,
     setPendingDetail,
     agentId: activeAgentId,
     workspaceId: currentWorkspaceId,
     onDocumentDetected: setDocumentPreview,
+    getMessages: () => messagesRef.current,
+    onMemoryUpdated: () => setMemoryNoteAt(Date.now()),
   });
+
+  // ── usage ring, notices above the box, linked chats ────────────────────
+  const usageQuery = useUsageQuery(currentWorkspaceId);
+  const usage = usageQuery.data;
+  const ring = ringOf(usage);
+  const [usageOpen, setUsageOpen] = useState(false);
+  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
+  const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
+  const [linkSheetOpen, setLinkSheetOpen] = useState(false);
+  const [linkedChats, setLinkedChats] = useState<{ id: string; title: string }[]>([]);
+
+  useEffect(() => {
+    if (!memoryNoteAt) return;
+    const timer = setTimeout(() => setMemoryNoteAt(0), 5000);
+    return () => clearTimeout(timer);
+  }, [memoryNoteAt]);
+
+  const fill = (template: string, vars: Record<string, string | number>) =>
+    Object.entries(vars).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), template);
+
+  const chatId = activeSessionId ?? currentSessionId();
+  const notices: ComposerNotice[] = [];
+  if (memoryNoteAt) notices.push({ id: "memory", icon: "cpu", tone: "brand", text: t("notice_memory") });
+  queued.forEach((q, i) =>
+    notices.push({ id: `queued-${i}-${q.text.slice(0, 12)}`, icon: "clock", text: `${t("notice_queued")}: ${q.text || "…"}`, onDismiss: () => unqueue(i) })
+  );
+  if (usage?.plan === "free") {
+    const left = Math.max(0, usage.free_limit - usage.free_used);
+    if (left > 0 && left <= 1 && !dismissed.free)
+      notices.push({
+        id: "free",
+        icon: "zap",
+        tone: "warn",
+        text: fill(t("notice_free_low"), { n: left }),
+        action: { label: t("limit_upgrade"), onPress: () => openPlans() },
+        onDismiss: () => setDismissed((d) => ({ ...d, free: true })),
+      });
+  } else if (usage?.plan === "paid") {
+    if (usage.percent_left > 0 && usage.percent_left < 15 && !dismissed.wallet)
+      notices.push({
+        id: "wallet",
+        icon: "battery",
+        tone: "warn",
+        text: t("notice_wallet_low"),
+        action: canBuyAddOns ? { label: t("addons_title"), onPress: openAddOns } : { label: t("limit_upgrade"), onPress: () => openPlans() },
+        onDismiss: () => setDismissed((d) => ({ ...d, wallet: true })),
+      });
+    if (usage.paid_limit > 0 && usage.paid_used >= usage.paid_limit * 0.9 && !dismissed.fair)
+      notices.push({ id: "fair", icon: "shield", tone: "warn", text: t("notice_fair_use"), onDismiss: () => setDismissed((d) => ({ ...d, fair: true })) });
+  }
+  if (hasSession && chatId && messages.length >= 100 && !dismissed[`long-${chatId}`])
+    notices.push({
+      id: "long",
+      icon: "layers",
+      text: t("notice_long_chat"),
+      action: {
+        label: t("notice_long_chat_action"),
+        onPress: () => {
+          const title = currentSession?.title || "";
+          handleNewChat();
+          setPendingLinks([chatId]);
+          setLinkedChats([{ id: chatId, title }]);
+          setTimeout(() => composerRef.current?.focus(), 320);
+        },
+      },
+      onDismiss: () => setDismissed((d) => ({ ...d, [`long-${chatId}`]: true })),
+    });
+
+  const linkableSessions = (sessionsQuery.data ?? []).filter((s) => s.id !== chatId);
+  function changeLinked(ids: string[]) {
+    const all = [...(sessionsQuery.data ?? []), ...(foldersQuery.data?.flatMap((f) => f.chats ?? []) ?? [])];
+    setLinkedChats(ids.map((id) => ({ id, title: all.find((x) => x.id === id)?.title ?? "" })));
+    setPendingLinks(ids);
+  }
 
   // 🔧 رسايل الصوت بتوصل جاهزة (نص المستخدم + نص الرد) دفعة واحدة
   // من useVoiceChat -- بنضيفهم زي أي رسالتين عاديتين، مش عن طريق
@@ -128,6 +215,7 @@ export default function ChatScreen() {
 
   function handleNewChat() {
     resetSession();
+    setLinkedChats([]);
     setMessages([]);
     setPendingStage(null);
     setHasSession(false);
@@ -237,6 +325,8 @@ export default function ChatScreen() {
     if (!hasSession) setHasSession(true);
     lastModelRef.current = modelId;
     sendMessage(text, modelId, messages, effort, attachments);
+    // the links go with this message; the server keeps them on the chat
+    if (linkedChats.length) setLinkedChats([]);
   }
 
   // Regenerate a reply, or try again after an error: resend the question
@@ -325,6 +415,11 @@ export default function ChatScreen() {
           onAddToProject={() => setAddToProjectOpen(true)}
           onDelete={() => setDeleteConfirmOpen(true)}
           onHeightChange={setHeaderHeight}
+          usageSlot={
+            ring ? (
+              <UsageRing left={ring.left} state={ring.state} segments={ring.segments} onPress={() => setUsageOpen(true)} label={t("usage_title")} />
+            ) : null
+          }
         />
 
         <View style={styles.content}>
@@ -361,6 +456,19 @@ export default function ChatScreen() {
           sending={sending}
           onStop={stopRequest}
           controlRef={composerRef}
+          notices={notices}
+          onLinkChat={() => setLinkSheetOpen(true)}
+          linkedChats={linkedChats}
+          onUnlinkChat={(id) => changeLinked(linkedChats.filter((c) => c.id !== id).map((c) => c.id))}
+        />
+
+        <UsageSheet visible={usageOpen} onClose={() => setUsageOpen(false)} usage={usage} />
+        <LinkChatSheet
+          visible={linkSheetOpen}
+          onClose={() => setLinkSheetOpen(false)}
+          sessions={linkableSessions}
+          selected={linkedChats.map((c) => c.id)}
+          onChange={changeLinked}
         />
 
         <LiquidEdgeTab

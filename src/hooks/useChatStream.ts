@@ -9,6 +9,7 @@ import type { ChatFile, ChatMessage } from "../types/chat";
 import type { AIStage } from "../components/chat/AIStatusIndicator";
 import { useSound } from "../context/SoundContext";
 import { playErrorSound, playMessageReceivedSound, playMessageSentSound } from "../lib/sounds";
+import { takeMemoryNote } from "../lib/api/usage";
 
 export type OutgoingAttachment = { id: string; uri: string; name: string; mimeType: string; size?: number };
 
@@ -46,6 +47,8 @@ export function useChatStream({
   agentId,
   workspaceId,
   onDocumentDetected,
+  getMessages,
+  onMemoryUpdated,
 }: {
   setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
   setPendingStage: React.Dispatch<React.SetStateAction<AIStage | null>>;
@@ -53,6 +56,10 @@ export function useChatStream({
   agentId?: string | null;
   workspaceId?: string | null;
   onDocumentDetected?: (doc: { url: string; title: string; format: DocFormat }) => void;
+  /** the conversation as it is now (a queued message is sent with it) */
+  getMessages?: () => ChatMessage[];
+  /** the last reply changed what Quark remembers */
+  onMemoryUpdated?: () => void;
 }) {
   const { soundsEnabled } = useSound();
   const [sending, setSending] = useState(false);
@@ -63,6 +70,15 @@ export function useChatStream({
   const streamRef = useRef<ChatStreamHandle | null>(null);
   const uploadAbortRef = useRef<(() => void)[]>([]);
   const pendingFolderIdRef = useRef<string | null>(null);
+  // messages sent while a reply was on its way: each goes right after it,
+  // answered with the full conversation (like Claude)
+  type Queued = { text: string; modelId: string; effort?: string; attachments: OutgoingAttachment[]; linked?: string[] };
+  const queueRef = useRef<Queued[]>([]);
+  const [queued, setQueued] = useState<Queued[]>([]);
+  const sendingRef = useRef(false);
+  const sendRef = useRef<((...args: any[]) => any) | null>(null);
+  // earlier chats to link with the next message
+  const pendingLinksRef = useRef<string[]>([]);
 
   const ensureSession = useCallback(
     async (token: string): Promise<string | null> => {
@@ -85,8 +101,32 @@ export function useChatStream({
     setPendingStage(null);
     setPendingDetail?.(undefined);
     setSending(false);
+    sendingRef.current = false;
     streamRef.current = null;
     uploadAbortRef.current = [];
+    // the ring and notices follow what was just used
+    queryClient.invalidateQueries({ queryKey: ["usage"] });
+    // next waiting message, with the conversation as it now stands
+    const next = queueRef.current.shift();
+    setQueued([...queueRef.current]);
+    if (next) {
+      setTimeout(() => {
+        sendRef.current?.(next.text, next.modelId, getMessages?.() ?? [], next.effort, next.attachments, next.linked);
+      }, 120);
+    }
+  }
+
+  /** a few seconds after a reply, see whether it changed Quark's memory */
+  function checkMemory(sid: string) {
+    if (!onMemoryUpdated) return;
+    let tries = 0;
+    const look = async () => {
+      tries += 1;
+      const note = await takeMemoryNote(sid);
+      if (note.updated) onMemoryUpdated();
+      else if (tries < 3) setTimeout(look, 4000);
+    };
+    setTimeout(look, 3500);
   }
 
   /** a limit becomes an upgrade card; anything else a short readable error */
@@ -110,11 +150,20 @@ export function useChatStream({
       modelId: string,
       history: ChatMessage[],
       _effort?: string,
-      attachments: OutgoingAttachment[] = []
+      attachments: OutgoingAttachment[] = [],
+      linked?: string[]
     ) => {
       const trimmed = text.trim();
-      if ((!trimmed && attachments.length === 0) || sending) return;
+      if (!trimmed && attachments.length === 0) return;
+      if (sendingRef.current) {
+        // a reply is on its way: this one waits and goes right after it
+        queueRef.current.push({ text: trimmed, modelId, effort: _effort, attachments, linked: pendingLinksRef.current.splice(0) });
+        setQueued([...queueRef.current]);
+        return;
+      }
+      const linkedIds = linked && linked.length ? linked : pendingLinksRef.current.splice(0);
 
+      sendingRef.current = true;
       setSending(true);
       documentDetectedRef.current = false;
       setQuotaMessage(null);
@@ -236,6 +285,7 @@ export function useChatStream({
         messages: streamMessages,
         workspaceId,
         agentId,
+        linkedSessionIds: linkedIds,
         onSessionGone: async () => {
           sessionIdRef.current = null;
           return ensureSession(token);
@@ -295,6 +345,7 @@ export function useChatStream({
             playMessageReceivedSound(soundsEnabled);
           }
           endTurn();
+          if (started) checkMemory(sid);
           // the chat gets its title from the first exchange
           setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
         },
@@ -309,8 +360,20 @@ export function useChatStream({
         },
       });
     },
-    [sending, ensureSession, setMessages, setPendingStage, setPendingDetail, agentId, workspaceId, soundsEnabled, onDocumentDetected]
+    [ensureSession, setMessages, setPendingStage, setPendingDetail, agentId, workspaceId, soundsEnabled, onDocumentDetected]
   );
+  sendRef.current = sendMessage;
+
+  /** chats to remember, sent with the next message (the server then keeps them) */
+  const setPendingLinks = useCallback((ids: string[]) => {
+    pendingLinksRef.current = ids.slice(0, 3);
+  }, []);
+
+  /** drop a message that was waiting to be sent */
+  const unqueue = useCallback((index: number) => {
+    queueRef.current.splice(index, 1);
+    setQueued([...queueRef.current]);
+  }, []);
 
   const abortAll = useCallback(() => {
     streamRef.current?.abort();
@@ -321,6 +384,9 @@ export function useChatStream({
 
   const stopRequest = useCallback(() => {
     abortAll();
+    queueRef.current = [];
+    setQueued([]);
+    sendingRef.current = false;
     setPendingStage(null);
     setPendingDetail?.(undefined);
     setSending(false);
@@ -330,6 +396,10 @@ export function useChatStream({
   // New chat: the next message starts a new conversation
   const resetSession = useCallback(() => {
     abortAll();
+    queueRef.current = [];
+    setQueued([]);
+    sendingRef.current = false;
+    pendingLinksRef.current = [];
     sessionIdRef.current = null;
     setPendingStage(null);
     setPendingDetail?.(undefined);
@@ -340,6 +410,10 @@ export function useChatStream({
   const resumeSession = useCallback(
     (sessionId: string) => {
       abortAll();
+      queueRef.current = [];
+      setQueued([]);
+      sendingRef.current = false;
+      pendingLinksRef.current = [];
       sessionIdRef.current = sessionId;
       setPendingStage(null);
       setPendingDetail?.(undefined);
@@ -352,6 +426,9 @@ export function useChatStream({
   const startInFolder = useCallback(
     (folderId: string) => {
       abortAll();
+      queueRef.current = [];
+      setQueued([]);
+      sendingRef.current = false;
       sessionIdRef.current = null;
       pendingFolderIdRef.current = folderId;
       setPendingStage(null);
@@ -363,5 +440,5 @@ export function useChatStream({
 
   const currentSessionId = useCallback(() => sessionIdRef.current, []);
 
-  return { sendMessage, stopRequest, resetSession, resumeSession, startInFolder, sending, ensureSession, quotaMessage, setQuotaMessage, currentSessionId };
+  return { sendMessage, stopRequest, resetSession, resumeSession, startInFolder, sending, ensureSession, quotaMessage, setQuotaMessage, currentSessionId, queued, unqueue, setPendingLinks };
 }

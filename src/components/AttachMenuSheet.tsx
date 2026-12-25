@@ -13,6 +13,7 @@ export default function AttachMenuSheet({
   onPhotosPress,
   onFilesPress,
   onPastePress,
+  onLinkChatPress,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -21,6 +22,7 @@ export default function AttachMenuSheet({
   onPhotosPress?: () => void;
   onFilesPress?: () => void;
   onPastePress?: () => void;
+  onLinkChatPress?: () => void;
 }) {
   const { t } = useTranslation();
   const colors = useColors();
@@ -51,6 +53,19 @@ export default function AttachMenuSheet({
         <Text style={[styles.navLabel, { flex: 1, fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("attach_paste")}</Text>
         <Feather name="chevron-right" size={18} color={colors.textMuted} />
       </Pressable>
+
+      {onLinkChatPress && (
+        <Pressable style={[styles.navRow, { backgroundColor: colors.surfaceFloating }]} onPress={onLinkChatPress}>
+          <View style={[styles.navIcon, { backgroundColor: `${colors.textPrimary}1A` }]}>
+            <Feather name="git-merge" size={16} color={colors.textSecondary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.navLabel, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("link_chat")}</Text>
+            <Text style={{ fontFamily: fontRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 }}>{t("link_chat_title")}</Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={colors.textMuted} />
+        </Pressable>
+      )}
 
       <Pressable style={[styles.navRow, { backgroundColor: colors.surfaceFloating }]} onPress={onConnectorsPress}>
         <View style={[styles.navIcon, { backgroundColor: `${colors.textPrimary}1A` }]}>

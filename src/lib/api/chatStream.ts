@@ -40,6 +40,8 @@ export type ChatStreamParams = {
   onError: (error: ApiError) => void;
   /** the chat was deleted: make a new one and return its id, to resend there */
   onSessionGone?: () => Promise<string | null>;
+  /** earlier chats to remember in this one (kept on the chat by the server) */
+  linkedSessionIds?: string[];
 };
 
 export type ChatStreamHandle = { abort: () => void };
@@ -54,7 +56,7 @@ function textOf(content: any): string {
 }
 
 export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle {
-  const { token, model, messages, workspaceId, agentId, onDelta, onStatus, onPayload, onDone, onError, onSessionGone } =
+  const { token, model, messages, workspaceId, agentId, onDelta, onStatus, onPayload, onDone, onError, onSessionGone, linkedSessionIds } =
     params;
   let sessionId = params.sessionId;
 
@@ -159,7 +161,15 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
             Accept: "text/event-stream, application/json",
             ...scopeHeaders(token, { workspaceId, agentId }),
           },
-          body: JSON.stringify({ model, session_id: sid, messages: messages.slice(-20), stream: true }),
+          // the chat's history lives on the server: send only the newest
+          // message (the server keeps it as the source of truth)
+          body: JSON.stringify({
+            model,
+            session_id: sid,
+            messages: messages.slice(-1),
+            stream: true,
+            ...(linkedSessionIds?.length ? { linked_session_ids: linkedSessionIds } : {}),
+          }),
           signal: controller.signal,
         });
 

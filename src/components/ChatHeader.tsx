@@ -23,6 +23,7 @@ export default function ChatHeader({
   onAddToProject,
   onDelete,
   onHeightChange,
+  usageSlot,
 }: {
   title?: string;
   hasSession?: boolean;
@@ -34,6 +35,8 @@ export default function ChatHeader({
   onAddToProject?: () => void;
   onDelete?: () => void;
   onHeightChange?: (height: number) => void;
+  /** the usage ring, shown before the new-chat button */
+  usageSlot?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const fontBold = useAppFont("bold");
@@ -74,6 +77,7 @@ export default function ChatHeader({
       </View>
 
       <View style={styles.actions}>
+        {usageSlot}
         <Pressable
           style={styles.iconBtn}
           onPress={onNewChat}

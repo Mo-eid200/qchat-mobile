@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { tap } from "../lib/haptics";
 import Animated from "react-native-reanimated";
 import { enterFade, exitFade, glide } from "../lib/motion";
+import ComposerNotices, { type ComposerNotice } from "./chat/ComposerNotices";
 import { getDefaultModel } from "../lib/prefs";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
@@ -51,6 +52,10 @@ export default function ChatFooterBar({
   sending = false,
   onStop,
   controlRef,
+  notices = [],
+  onLinkChat,
+  linkedChats = [],
+  onUnlinkChat,
 }: {
   onSend: (
   text: string,
@@ -72,6 +77,13 @@ export default function ChatFooterBar({
   onStop?: () => void;
   /** lets the chat screen focus the box, fill it in (edit) and read the model */
   controlRef?: React.Ref<ComposerHandle>;
+  /** short notes above the box: usage, long chat, memory updated, queued message */
+  notices?: ComposerNotice[];
+  /** "Link a chat" in the + menu */
+  onLinkChat?: () => void;
+  /** chats linked to this one (shown as chips until sent) */
+  linkedChats?: { id: string; title: string }[];
+  onUnlinkChat?: (id: string) => void;
 }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -156,9 +168,13 @@ export default function ChatFooterBar({
   const selectedModel = models.find((m) => m.id === modelId);
   const hasText = text.trim().length > 0;
   const canSend = hasText || attachments.length > 0;
+  // typing during a reply turns Stop back into Send (the message waits its turn)
+  const showStop = sending && !canSend;
 
   function handleSend() {
-  if (!canSend || !modelId || sending) return;
+  // while a reply is on its way the message still goes in: it waits and is
+  // sent right after, answered in context (like Claude)
+  if (!canSend || !modelId) return;
   tap();
 
   onSend(
@@ -291,6 +307,26 @@ function removeAttachment(id: string) {
       style={[styles.wrap, { paddingBottom: footerBottomPadding, backgroundColor: colors.surface }]}
       onLayout={(e) => onHeightChange?.(e.nativeEvent.layout.height)}
     >
+      <ComposerNotices notices={notices} />
+
+      {linkedChats.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsWrap}>
+          {linkedChats.map((c) => (
+            <Animated.View key={c.id} entering={enterFade()} exiting={exitFade} layout={glide} style={[styles.linkChip, { backgroundColor: colors.surfaceFloating }]}>
+              <Feather name="git-merge" size={moderateScale(12)} color="#B46BFF" />
+              <Text style={[styles.chipName, { fontFamily: fontRegular, color: colors.textSecondary }]} numberOfLines={1}>
+                {c.title || "Untitled"}
+              </Text>
+              {onUnlinkChat && (
+                <Pressable onPress={() => onUnlinkChat(c.id)} hitSlop={8} accessibilityLabel={t("attach_remove")}>
+                  <Feather name="x" size={moderateScale(12)} color={colors.textMuted} />
+                </Pressable>
+              )}
+            </Animated.View>
+          ))}
+        </ScrollView>
+      )}
+
       {attachments.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsWrap}>
           {attachments.map((a) => (
@@ -380,21 +416,21 @@ function removeAttachment(id: string) {
         <Pressable
           style={[
             styles.sendBtn,
-            { backgroundColor: sending ? colors.textPrimary : canSend ? colors.accentOrange : colors.surfaceFloating },
+            { backgroundColor: showStop ? colors.textPrimary : canSend ? colors.accentOrange : colors.surfaceFloating },
           ]}
           onPress={
-            sending
+            showStop
               ? () => {
                   tap();
                   onStop?.();
                 }
               : handleSend
           }
-          disabled={!sending && !canSend}
+          disabled={!showStop && !canSend}
           accessibilityRole="button"
-          accessibilityLabel={sending ? t("composer_stop") : t("composer_send")}
+          accessibilityLabel={showStop ? t("composer_stop") : t("composer_send")}
         >
-          {sending ? (
+          {showStop ? (
             <View style={[styles.stopSquare, { backgroundColor: colors.surface }]} />
           ) : (
             <Feather name="arrow-up" size={moderateScale(18)} color={canSend ? "#fff" : colors.textSecondary} />
@@ -416,6 +452,14 @@ function removeAttachment(id: string) {
       <AttachMenuSheet
         visible={attachSheetOpen}
         onClose={() => setAttachSheetOpen(false)}
+        onLinkChatPress={
+          onLinkChat
+            ? () => {
+                setAttachSheetOpen(false);
+                setTimeout(onLinkChat, 280);
+              }
+            : undefined
+        }
         onConnectorsPress={() => {
           setAttachSheetOpen(false);
           setTimeout(() => setAppsOpen(true), 260);
@@ -444,6 +488,7 @@ function removeAttachment(id: string) {
 }
 
 const styles = StyleSheet.create({
+  linkChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, maxWidth: 220 },
   wrap: {
     width: "100%",
     maxWidth: 820,
