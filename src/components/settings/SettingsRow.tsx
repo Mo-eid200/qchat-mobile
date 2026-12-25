@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useAppFont } from "../../lib/useAppFont";

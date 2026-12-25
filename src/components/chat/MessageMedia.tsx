@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import { useViewer } from "../../context/ViewerContext";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { moderateScale, scale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";

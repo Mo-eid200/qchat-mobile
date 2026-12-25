@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
-import { BackHandler, Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { BackHandler, Dimensions, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "./ui/AppText";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useColors } from "../constants/colors";
 import { useTranslation } from "../i18n/useTranslation";

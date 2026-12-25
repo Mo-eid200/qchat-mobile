@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
 import { useBilling } from "../context/BillingContext";

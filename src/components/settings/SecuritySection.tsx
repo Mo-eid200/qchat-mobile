@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "../ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";

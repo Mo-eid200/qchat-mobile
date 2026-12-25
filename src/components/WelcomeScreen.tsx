@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
+import { Text } from "./ui/AppText";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
 import { SPACE_MD } from "../constants/sizes";

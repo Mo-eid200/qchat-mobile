@@ -1,7 +1,8 @@
 import LottieView from "lottie-react-native";
 import Animated from "react-native-reanimated";
 import { enterFade } from "../../lib/motion";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";

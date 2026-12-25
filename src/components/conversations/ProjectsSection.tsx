@@ -1,6 +1,7 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
 import React, { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useAppFont } from "../../lib/useAppFont";
 import { useTranslation } from "../../i18n/useTranslation";

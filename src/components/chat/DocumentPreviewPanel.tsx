@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";

@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, Pressable, Share, StyleSheet, View } from "react-native";
+import { Text } from "../components/ui/AppText";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WebView from "react-native-webview";

@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 import { enterUp, glide } from "../../lib/motion";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { useColors } from "../../constants/colors";
 import { useBilling } from "../../context/BillingContext";
 import { useWorkspace } from "../../context/WorkspaceContext";

@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../ui/AppText";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 

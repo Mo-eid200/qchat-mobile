@@ -1,6 +1,7 @@
 import * as LocalAuthentication from "expo-local-authentication";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { AppState, Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./ui/AppText";
 import { useColors } from "../constants/colors";
 import { useSecurity } from "../context/SecurityContext";
 import { useTranslation } from "../i18n/useTranslation";

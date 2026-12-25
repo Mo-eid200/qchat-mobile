@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-    Animated,
-    Easing,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ui/AppText";
 import { LANGUAGES, useLanguage, type LangCode } from "../context/LanguageContext";
 import { fontFor } from "../lib/fonts";
 import { useAppFont } from "../lib/useAppFont";
