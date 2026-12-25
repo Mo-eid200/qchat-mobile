@@ -18,6 +18,7 @@ import ConnectorActionCard from "./ConnectorActionCard";
 import type { ConnectorAction } from "../../lib/api/plugins";
 import type { ChatFile } from "../../types/chat";
 import { fetchMessageTTS } from "../../lib/api/voiceChat";
+import { splitForSpeech, toSpeechText } from "../../lib/speechChunks";
 import { getStoredToken } from "../../lib/api/authStorage";
 import { useWorkspace } from "../../context/WorkspaceContext";
 
@@ -68,11 +69,15 @@ export default function AssistantMessage({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
+  // Bumped on every start/stop, so a read-aloud that was stopped never
+  // carries on to its next piece.
+  const speechRunRef = useRef(0);
 
   const isLong = !streaming && text.length > TRUNCATE_LENGTH;
   const displayText = isLong && !expanded ? `${text.slice(0, TRUNCATE_LENGTH).trimEnd()}…` : text;
 
   function stopSpeaking() {
+    speechRunRef.current += 1;
     playerRef.current?.pause();
     playerRef.current?.remove();
     playerRef.current = null;
@@ -99,37 +104,74 @@ export default function AssistantMessage({
   // POST /voice/tts (same endpoint text-to-speech uses standalone,
   // no session/audio-file required) and plays the returned audio
   // through expo-audio, matching the voice pipeline's playback.
+  // Read-aloud in pieces: the first short piece is voiced and starts playing
+  // at once while the next ones are made in the background, instead of
+  // waiting for the whole reply to be voiced (and failing past 5000 chars).
+  // Each piece is cached per message, so a second listen plays instantly.
   async function handleListen() {
-    if (isSpeaking) {
+    if (isSpeaking || isLoadingSpeech) {
       stopSpeaking();
+      setIsLoadingSpeech(false);
       return;
     }
+    const run = ++speechRunRef.current;
+    const chunks = splitForSpeech(toSpeechText(text));
+    if (chunks.length === 0) return;
     setIsLoadingSpeech(true);
-    try {
-      const token = await getStoredToken();
-      if (!token) return;
-      const audioUri = await fetchMessageTTS(
-        token,
-        text,
-        isArabic ? "ar" : "en",
-        messageId,
-        activeWorkspace ? "workspace" : "user",
-        activeWorkspace?.id ?? null
-      );
-      if (!audioUri) return;
 
-      const player = createAudioPlayer(audioUri);
-      playerRef.current = player;
-      player.addListener("playbackStatusUpdate", (status: any) => {
-        if (status?.didJustFinish) {
-          setIsSpeaking(false);
-          playerRef.current = null;
-        }
-      });
-      player.play();
-      setIsSpeaking(true);
-    } finally {
+    const token = await getStoredToken();
+    if (!token || run !== speechRunRef.current) {
       setIsLoadingSpeech(false);
+      return;
+    }
+    const spaceType = activeWorkspace ? "workspace" : "user";
+    const workspaceId = activeWorkspace?.id ?? null;
+    const fetches: Promise<string | null>[] = [];
+    const fetchPiece = (i: number) => {
+      if (i < chunks.length && !fetches[i]) {
+        fetches[i] = fetchMessageTTS(
+          token,
+          chunks[i],
+          isArabicText(chunks[i]) ? "ar" : undefined, // other languages: the voice follows the text
+          messageId ? `${messageId}.p${i}` : undefined,
+          spaceType,
+          workspaceId
+        );
+      }
+    };
+
+    const playUri = (uri: string) =>
+      new Promise<void>((resolve) => {
+        const player = createAudioPlayer(uri);
+        playerRef.current = player;
+        player.addListener("playbackStatusUpdate", (status: any) => {
+          if (status?.didJustFinish) {
+            player.remove();
+            if (playerRef.current === player) playerRef.current = null;
+            resolve();
+          }
+        });
+        player.play();
+      });
+
+    try {
+      fetchPiece(0);
+      fetchPiece(1);
+      for (let i = 0; i < chunks.length; i++) {
+        const uri = await fetches[i];
+        if (run !== speechRunRef.current) return;
+        fetchPiece(i + 2); // stay two pieces ahead
+        if (!uri) continue; // a piece that failed is skipped, not the whole reply
+        setIsLoadingSpeech(false);
+        setIsSpeaking(true);
+        await playUri(uri);
+        if (run !== speechRunRef.current) return;
+      }
+    } finally {
+      if (run === speechRunRef.current) {
+        setIsSpeaking(false);
+        setIsLoadingSpeech(false);
+      }
     }
   }
 

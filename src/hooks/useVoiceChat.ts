@@ -10,6 +10,18 @@ import { useCallback, useRef, useState } from "react";
 import { getStoredToken } from "../lib/api/authStorage";
 import { streamVoiceChat, type VoiceStreamEvent } from "../lib/api/voiceChatStream";
 
+// Speech, not music: mono 16 kHz AAC at 32 kbps. About 4x smaller than
+// HIGH_QUALITY (stereo 44.1 kHz, 128 kbps), so the voice message uploads much
+// faster, and it is what the speech model hears anyway.
+const SPEECH_RECORDING = {
+  ...RecordingPresets.HIGH_QUALITY,
+  sampleRate: 16000,
+  numberOfChannels: 1,
+  bitRate: 32000,
+  isMeteringEnabled: true,
+  web: { mimeType: "audio/webm", bitsPerSecond: 32000 },
+};
+
 // ✅ Rebuilt to match the web's useVoice.ts pipeline exactly — a
 // SINGLE streaming request to /voice/chat/meta (via streamVoiceChat's
 // XMLHttpRequest-based SSE reader, matching chatStream.ts's RN-safe
@@ -44,7 +56,7 @@ export function useVoiceChat({
   // without it, recorderState.metering stays undefined and there's
   // no way to drive a live pulsing ring the way the web's
   // AnalyserNode-based level does.
-  const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
+  const audioRecorder = useAudioRecorder(SPEECH_RECORDING);
   // ✅ Short poll interval (default is 500ms, too coarse for a smooth
   // pulse) — 80ms is a reasonable middle ground between responsiveness
   // and battery/CPU overhead on a mobile device.
