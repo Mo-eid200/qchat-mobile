@@ -49,9 +49,12 @@ export function useChatStream({
   onDocumentDetected,
   getMessages,
   onMemoryUpdated,
+  onSessionCreated,
 }: {
   setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
   setPendingStage: React.Dispatch<React.SetStateAction<AIStage | null>>;
+  /** a new chat was just made (first message, typed or spoken) */
+  onSessionCreated?: (id: string) => void;
   setPendingDetail?: (detail: string | undefined) => void;
   agentId?: string | null;
   workspaceId?: string | null;
@@ -88,12 +91,14 @@ export function useChatStream({
       const created = await createChatSession(token, { agentId, workspaceId, folderId });
       if (created?.id) {
         sessionIdRef.current = created.id;
+        onSessionCreated?.(created.id);
         // the new chat shows up in the side list right away
         queryClient.invalidateQueries({ queryKey: ["sessions"] });
         return created.id;
       }
       return null;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [agentId, workspaceId]
   );
 

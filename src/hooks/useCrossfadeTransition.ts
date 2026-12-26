@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
 import { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 // 🔧 نمط الانتقال الموحّد لكل تنقل داخل التطبيق (ترحيب↔شات، شات↔شات
@@ -10,12 +11,29 @@ const DEFAULT_DURATION = 950;
 export function useCrossfadeTransition(active: boolean, duration = DEFAULT_DURATION) {
   const progress = useSharedValue(active ? 1 : 0);
 
+  const activeRef = useRef(active);
+  activeRef.current = active;
+
   useEffect(() => {
     progress.value = withTiming(active ? 1 : 0, {
       duration,
       easing: Easing.inOut(Easing.cubic),
     });
+    // safety net: if Android paused the app mid-fade, land on the end state
+    const timer = setTimeout(() => {
+      progress.value = activeRef.current ? 1 : 0;
+    }, duration + 400);
+    return () => clearTimeout(timer);
   }, [active]);
+
+  // back from the background (or a system prompt): never stay half-faded
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") progress.value = activeRef.current ? 1 : 0;
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 🔧 الشاشة اللي بنطلع منها -- بتتلاشى وتصغّر شوية (إحساس ابتعاد).
   const fromStyle = useAnimatedStyle(() => ({

@@ -96,7 +96,7 @@ export default function ChatFooterBar({
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [modelId, setModelId] = useState<string | null>(null);
   const [effort, setEffort] = useState<EffortLevel>("medium");
-  const [voiceQuotaMessage, setVoiceQuotaMessage] = useState<string | null>(null);
+  const voiceQuotaMessage: string | null = null;
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const [attachSheetOpen, setAttachSheetOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
@@ -146,11 +146,8 @@ export default function ChatFooterBar({
     // it through the same voiceError banner the mic already uses for
     // other errors, until a proper upgrade-prompt UI (matching the
     // web's) is built for mobile.
-    onQuotaExceeded: () => {
-      setVoiceQuotaMessage(
-        "You've reached today's free limit or your Q-Power balance is exhausted. Please upgrade your plan."
-      );
-    },
+    // a limit now shows as the upgrade card in the chat, like typed messages
+    onQuotaExceeded: () => {},
   });
 
   useImperativeHandle(

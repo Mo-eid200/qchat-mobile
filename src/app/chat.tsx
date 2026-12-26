@@ -111,6 +111,8 @@ export default function ChatScreen() {
     onDocumentDetected: setDocumentPreview,
     getMessages: () => messagesRef.current,
     onMemoryUpdated: () => setMemoryNoteAt(Date.now()),
+    // the header's rename / star / delete work on a brand-new chat too
+    onSessionCreated: (id) => setActiveSessionId(id),
   });
 
   // ── usage ring, notices above the box, linked chats ────────────────────
@@ -195,6 +197,23 @@ export default function ChatScreen() {
     if (!hasSession) setHasSession(true);
     const uid = `u-${turn.id}`;
     const aid = `a-${turn.id}`;
+    if (turn.remove) {
+      const next = messagesRef.current.filter((m) => m.id !== uid);
+      setMessages(next);
+      // nothing left: back to the welcome screen, as before the mic
+      if (!next.length) setHasSession(false);
+      return;
+    }
+    if (turn.problem) {
+      const { message, limit } = turn.problem;
+      setHasSession(true);
+      setMessages((prev) => [
+        ...prev,
+        { id: `${limit ? "limit" : "err"}-${turn.id}`, role: "assistant", text: message, createdAt: Date.now(), kind: limit ? "limit" : "error" },
+      ]);
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
+      return;
+    }
     setMessages((prev) => {
       let next = prev;
       const now = Date.now();
@@ -210,7 +229,10 @@ export default function ChatScreen() {
       }
       return next;
     });
-    if (!turn.streaming) setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
+    if (!turn.streaming) {
+      setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
+    }
   }
 
   function handleNewChat() {
@@ -279,10 +301,9 @@ export default function ChatScreen() {
 
   const { fromStyle: welcomeAnimStyle, toStyle: sessionAnimStyle } = useCrossfadeTransition(hasSession);
 
-  const screenEntry = useSharedValue(0);
-  useEffect(() => {
-    screenEntry.value = withTiming(1, { duration: 450, easing: Easing.out(Easing.ease) });
-  }, []);
+  // no fade-in of our own here: the page transition already fades. A fade that
+  // starts invisible could stay invisible when Android paused the app at that
+  // moment (a permission prompt right after sign-in) — the black screen.
 
   // ✅ FIX: switching between Personal and a Workspace (or between
   // two different workspaces) via ConversationsPanel's
@@ -309,9 +330,6 @@ export default function ChatScreen() {
     setHasSession(false);
     setActiveSessionId(null);
   }, [currentWorkspaceId]);
-  const screenEntryStyle = useAnimatedStyle(() => ({
-    opacity: screenEntry.value,
-  }));
 
   async function handleSignOut() {
     const token = await getStoredToken();
@@ -404,7 +422,7 @@ export default function ChatScreen() {
       keyboardVerticalOffset={0}
       onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}
     >
-      <Animated.View style={[styles.entryWrap, screenEntryStyle]}>
+      <Animated.View style={styles.entryWrap}>
         <ChatHeader
           hasSession={hasSession}
           isStarred={isStarred}

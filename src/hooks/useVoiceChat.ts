@@ -1,3 +1,4 @@
+import { LIMIT_CODES } from "../lib/api/client";
 import {
   AudioModule,
   createAudioPlayer,
@@ -31,7 +32,16 @@ const SPEECH_RECORDING = {
 // as soon as each audio_chunk_ready event arrives — same
 // play-while-still-generating behavior as the web app — rather than
 // waiting for the whole reply before any audio starts.
-export type VoiceTurn = { id: string; user?: string; reply?: string; streaming: boolean };
+export type VoiceTurn = {
+  id: string;
+  user?: string;
+  reply?: string;
+  streaming: boolean;
+  /** the turn didn't go through: take its "…" bubble away */
+  remove?: boolean;
+  /** a limit or failure to show in the chat, the same way typed messages do */
+  problem?: { message: string; limit: boolean };
+};
 
 export function useVoiceChat({
   ensureSession,
@@ -167,6 +177,10 @@ export function useVoiceChat({
     }
 
     setIsProcessing(true);
+    // the chat opens right away, like a typed message: a "…" bubble that
+    // becomes the words heard
+    const turnId = `voice-${Date.now()}`;
+    onMessages({ id: turnId, user: "…", streaming: true });
     setVoiceStage(null);
     setVoiceDetail(undefined);
     audioQueueRef.current = [];
@@ -175,6 +189,7 @@ export function useVoiceChat({
     try {
       const token = await getStoredToken();
       if (!token) {
+        onMessages({ id: turnId, streaming: false, remove: true });
         setError("You need to sign in again.");
         setIsProcessing(false);
         return;
@@ -182,6 +197,7 @@ export function useVoiceChat({
 
       const sessionId = await ensureSession(token);
       if (!sessionId) {
+        onMessages({ id: turnId, streaming: false, remove: true });
         setError("Couldn't start a session. Please try again.");
         setIsProcessing(false);
         return;
@@ -189,7 +205,7 @@ export function useVoiceChat({
 
       let responseText = "";
       let userText = "";
-      const turnId = `voice-${Date.now()}`;
+      let heard = false;
 
       await new Promise<void>((resolve) => {
         streamRef.current = streamVoiceChat({
@@ -208,6 +224,7 @@ export function useVoiceChat({
             }
             if (evt.type === "user_text") {
               userText = evt.text || "";
+              heard = true;
               onMessages({ id: turnId, user: userText, streaming: true });
             } else if (evt.type === "text_delta") {
               responseText += evt.delta || "";
@@ -227,27 +244,36 @@ export function useVoiceChat({
             } else if (evt.type === "error") {
               // an error after the stream started (speech not clear, a limit…)
               const code = evt.code || "";
-              if (["WALLET_EXHAUSTED", "FREE_LIMIT_REACHED", "UPGRADE_REQUIRED"].includes(code)) onQuotaExceeded?.();
-              else setError(evt.message || "The voice reply didn't finish. Please try again.");
+              const limit = LIMIT_CODES.has(code);
+              if (limit) onQuotaExceeded?.();
+              onMessages({
+                id: turnId,
+                streaming: false,
+                problem: { message: evt.message || "The voice reply didn't finish. Please try again.", limit },
+              });
             }
           },
           onDone: () => {
             setIsProcessing(false);
+            if (!heard && !responseText) onMessages({ id: turnId, streaming: false, remove: true });
             // the stream ended without a "done": keep what was written
             if (responseText) onMessages({ id: turnId, user: userText || undefined, reply: responseText, streaming: false });
             resolve();
           },
           onError: (message, code) => {
             setIsProcessing(false);
-            if (code === "WALLET_EXHAUSTED" || code === "FREE_LIMIT_REACHED" || code === "UPGRADE_REQUIRED") {
-              onQuotaExceeded?.();
-            } else {
-              setError(message);
-            }
+            const limit = LIMIT_CODES.has(code || "");
+            if (limit) onQuotaExceeded?.();
+            // nothing was heard: the "…" bubble goes; the reason shows in the chat
+            if (!heard) onMessages({ id: turnId, streaming: false, remove: true });
+            onMessages({ id: turnId, streaming: false, problem: { message, limit } });
             resolve();
           },
         });
       });
+    } catch {
+      onMessages({ id: turnId, streaming: false, remove: true });
+      setError("The voice message didn't go through. Please try again.");
     } finally {
       setIsProcessing(false);
     }

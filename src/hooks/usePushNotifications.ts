@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
 import { getStoredToken } from "../lib/api/authStorage";
 import { registerPushToken } from "../lib/api/pushToken";
 import { isPushCapableEnvironment, registerForPushNotificationsAsync } from "../lib/pushNotifications";
@@ -23,7 +24,23 @@ export function usePushNotifications() {
 
     let mounted = true;
 
-    (async () => {
+    // ask for notifications only once the chat is on screen and settled —
+    // a system prompt during the sign-in → chat transition froze the page
+    const start = async () => {
+      await new Promise((r) => setTimeout(r, 2500));
+      if (!mounted) return;
+      if (AppState.currentState !== "active") {
+        await new Promise<void>((resolve) => {
+          const sub = AppState.addEventListener("change", (st) => {
+            if (st === "active") {
+              sub.remove();
+              resolve();
+            }
+          });
+        });
+        await new Promise((r) => setTimeout(r, 800));
+      }
+      if (!mounted) return;
       const pushToken = await registerForPushNotificationsAsync();
       if (!pushToken || !mounted) return;
 
@@ -46,7 +63,8 @@ export function usePushNotifications() {
       responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
         console.log("[push] notification tapped:", response.notification.request.content.data);
       });
-    })();
+    };
+    start().catch(() => {});
 
     return () => {
       mounted = false;
