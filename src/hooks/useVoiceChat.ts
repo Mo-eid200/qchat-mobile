@@ -8,6 +8,7 @@ import {
 } from "expo-audio";
 import { useCallback, useRef, useState } from "react";
 import { getStoredToken } from "../lib/api/authStorage";
+import { Linking } from "react-native";
 import { streamVoiceChat, type VoiceStreamEvent } from "../lib/api/voiceChatStream";
 
 // Speech, not music: mono 16 kHz AAC at 32 kbps. About 4x smaller than
@@ -132,7 +133,14 @@ export function useVoiceChat({
     setError(null);
     const status = await AudioModule.requestRecordingPermissionsAsync();
     if (!status.granted) {
-      setError("Microphone permission denied.");
+      // asked before and refused for good: the phone won't show the prompt
+      // again, so take the person to the app's settings to allow it there
+      if (status.canAskAgain === false) {
+        setError("Allow the microphone for QChat in Settings to use voice.");
+        Linking.openSettings().catch(() => {});
+      } else {
+        setError("Microphone permission denied.");
+      }
       return;
     }
     // ✅ FIX: without explicitly enabling recording mode first, the

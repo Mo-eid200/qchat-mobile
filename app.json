@@ -75,7 +75,7 @@
         {
           "photosPermission": "QChat uses your photos so you can send pictures to Quark.",
           "cameraPermission": "QChat uses the camera so you can take a photo and send it to Quark.",
-          "microphonePermission": false
+          "microphonePermission": "QChat uses the microphone so you can talk to Quark in voice conversations."
         }
       ],
       [
