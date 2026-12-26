@@ -112,6 +112,10 @@
       "url": "https://u.expo.dev/470d4c5a-166e-4c05-a2f3-6a3e3818c3ca",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
-    }
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ]
   }
 }
