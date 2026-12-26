@@ -24,7 +24,7 @@ export function formatReset(seconds: number) {
 export default function UsageSheet({ visible, onClose, usage }: { visible: boolean; onClose: () => void; usage?: UsageToday | null }) {
   const colors = useColors();
   const { t } = useTranslation();
-  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
+  const { openPlans, openAddOns, canBuyAddOns, canPurchase } = useBilling();
   const fontBold = useAppFont("bold");
   const fontRegular = useAppFont("regular");
   const fontSemibold = useAppFont("semibold");
@@ -60,6 +60,7 @@ export default function UsageSheet({ visible, onClose, usage }: { visible: boole
               </Text>
             )}
             <View style={styles.actions}>
+              {canPurchase && (
               <PressableScale
                 onPress={() => {
                   onClose();
@@ -70,6 +71,7 @@ export default function UsageSheet({ visible, onClose, usage }: { visible: boole
                 <Feather name="arrow-up-circle" size={moderateScale(15)} color={colors.surface} />
                 <Text style={[styles.btnText, { fontFamily: fontSemibold, color: colors.surface }]}>{t("limit_upgrade")}</Text>
               </PressableScale>
+              )}
               {!isFree && canBuyAddOns && (
                 <PressableScale
                   onPress={() => {

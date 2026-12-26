@@ -300,5 +300,11 @@
   "report_reason_other": "Etwas anderes",
   "report_note": "Details hinzufügen (optional)",
   "report_send": "Meldung senden",
-  "report_thanks": "Danke, wir prüfen das"
+  "report_thanks": "Danke, wir prüfen das",
+  "plans_free": "Kostenlos",
+  "billing_play_note": "Abrechnung über Google Play. Jederzeit kündbar unter Google Play → Abos.",
+  "billing_play_addon_note": "Bezahlt über Google Play. Q-Power wird direkt nach der Zahlung gutgeschrieben.",
+  "billing_play_unavailable": "Käufe über Google Play sind gerade nicht möglich. Prüfe, ob du bei Google Play angemeldet bist, und versuche es erneut.",
+  "billing_play_pending": "Deine Zahlung ist ausstehend. Sie wird aktiv, sobald Google Play sie bestätigt.",
+  "billing_play_workspace": "Workspace-Tarife und Q-Power kaufen die Workspace-Admins auf chatqxt.com."
 }

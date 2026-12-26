@@ -17,7 +17,7 @@ export default function PlanCard() {
   const fontBold = useAppFont("bold");
   const fontSemibold = useAppFont("semibold");
   const fontRegular = useAppFont("regular");
-  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
+  const { openPlans, openAddOns, canBuyAddOns, canPurchase, manageInStore } = useBilling();
   const { activeWorkspace } = useWorkspace();
   const { data } = useBootstrapQuery();
 
@@ -57,12 +57,19 @@ export default function PlanCard() {
       </Text>
 
       <View style={styles.actions}>
+        {canPurchase && (
         <Pressable onPress={() => openPlans()} style={({ pressed }) => [styles.primary, pressed && { opacity: 0.88 }]}>
           <Text style={[styles.primaryText, { fontFamily: fontSemibold }]}>{t("billing_manage")}</Text>
         </Pressable>
+        )}
         {canBuyAddOns && (
           <Pressable onPress={openAddOns} style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
             <Text style={[styles.secondaryText, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("billing_add_qpower")}</Text>
+          </Pressable>
+        )}
+        {manageInStore && (
+          <Pressable onPress={manageInStore} style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}>
+            <Text style={[styles.secondaryText, { fontFamily: fontSemibold, color: colors.textPrimary }]}>Google Play</Text>
           </Pressable>
         )}
       </View>

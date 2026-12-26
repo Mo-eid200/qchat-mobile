@@ -300,5 +300,11 @@
   "report_reason_other": "Başka bir şey",
   "report_note": "Ayrıntı ekleyin (isteğe bağlı)",
   "report_send": "Bildirimi gönder",
-  "report_thanks": "Teşekkürler, inceleyeceğiz"
+  "report_thanks": "Teşekkürler, inceleyeceğiz",
+  "plans_free": "Ücretsiz",
+  "billing_play_note": "Google Play üzerinden ücretlendirilir. İstediğin zaman Google Play → Abonelikler'den iptal et.",
+  "billing_play_addon_note": "Google Play ile ödenir. Q-Power ödemeden hemen sonra eklenir.",
+  "billing_play_unavailable": "Google Play satın alımları şu anda kullanılamıyor. Google Play'de oturum açtığını kontrol edip tekrar dene.",
+  "billing_play_pending": "Ödemen beklemede. Google Play onaylar onaylamaz başlar.",
+  "billing_play_workspace": "Çalışma alanı planlarını ve Q-Power'ı yöneticiler chatqxt.com'dan satın alır."
 }

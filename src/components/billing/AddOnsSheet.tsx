@@ -19,12 +19,15 @@ export default function AddOnsSheet({
   error,
   onClose,
   onBuy,
+  store,
 }: {
   visible: boolean;
   busyId: number | null;
   error: string | null;
   onClose: () => void;
   onBuy: (pack: AddonPack) => void;
+  /** Google Play builds: Play's own prices, and only the packs sold there */
+  store?: { prices: Record<number, string>; loading: boolean };
 }) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
@@ -50,10 +53,10 @@ export default function AddOnsSheet({
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
           <View style={[styles.inner, width >= 700 && { maxWidth: 640 }]}>
             {error && <Text style={[styles.error, { fontFamily: fontRegular, color: colors.destructive }]}>{error}</Text>}
-            {packs.isLoading ? (
+            {packs.isLoading || store?.loading ? (
               <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
             ) : (
-              (packs.data ?? []).map((p, i) => (
+              (packs.data ?? []).filter((p) => !store || !!store.prices[p.id]).map((p, i) => (
                 <Animated.View key={p.id} entering={stagger(i)} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
                   <View style={styles.bolt}>
                     <Feather name="zap" size={17} color="#fcd34d" />
@@ -73,12 +76,15 @@ export default function AddOnsSheet({
                       <ActivityIndicator color="#0b0f19" size="small" />
                     ) : (
                       <Text style={[styles.buyText, { fontFamily: fontSemibold }]}>
-                        {`${(p.currency || "USD").toUpperCase() === "USD" ? "$" : ""}${Number(p.price).toLocaleString()}`}
+                        {store ? store.prices[p.id] : `${(p.currency || "USD").toUpperCase() === "USD" ? "$" : ""}${Number(p.price).toLocaleString()}`}
                       </Text>
                     )}
                   </Pressable>
                 </Animated.View>
               ))
+            )}
+            {store && !store.loading && (
+              <Text style={[styles.storeNote, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("billing_play_addon_note")}</Text>
             )}
           </View>
         </ScrollView>
@@ -94,6 +100,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13.5, lineHeight: 19, marginTop: 4 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   error: { fontSize: 12.5, marginBottom: 10 },
+  storeNote: { fontSize: 12, lineHeight: 17, marginTop: 6, textAlign: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 14, marginBottom: 10 },
   bolt: {
     width: 38,

@@ -42,7 +42,10 @@ export default function PlansSheet({
   onClose,
   onChoose,
   onAskAdmin,
+  store,
 }: {
+  /** Google Play builds: personal plans only, at Play's own prices */
+  store?: { prices: Record<number, { monthly?: { price: string }; yearly?: { price: string } }>; loading: boolean };
   visible: boolean;
   initialKind?: PlansKind;
   busy: boolean;
@@ -88,8 +91,13 @@ export default function PlansSheet({
   const canManageWorkspace = !selectedWorkspace || selectedWorkspace.role === "owner" || selectedWorkspace.role === "admin";
   const currentPlanId = kind === "personal" ? sub?.planId ?? null : selectedWorkspace?.planId ?? null;
 
-  const plans = useMemo(() => plansOfKind(plansQuery.data ?? [], kind), [plansQuery.data, kind]);
-  const hasYearly = plans.some((p) => (p.yearly_price ?? 0) > 0);
+  const allPlans = useMemo(() => plansOfKind(plansQuery.data ?? [], kind), [plansQuery.data, kind]);
+  // Play: free plan stays visible (current-plan context); paid ones only if sold there for this cycle
+  const plans = useMemo(
+    () => (store ? allPlans.filter((p) => (p.monthly_price ?? 0) === 0 ? p.name.toLowerCase() !== "enterprise" : !!store.prices[p.id]?.[cycle]) : allPlans),
+    [allPlans, store, cycle]
+  );
+  const hasYearly = store ? allPlans.some((p) => !!store.prices[p.id]?.yearly) : plans.some((p) => (p.yearly_price ?? 0) > 0);
 
   useEffect(() => {
     if (!plans.length) return;
@@ -104,14 +112,19 @@ export default function PlansSheet({
   const currentPlan = plans.find((p) => p.id === currentPlanId);
   const isDowngrade = !!(selected && currentPlan && (selected.monthly_price ?? 0) < (currentPlan.monthly_price ?? 0));
   const savePct = useMemo(() => {
+    if (store) return 0;
     const p = plans.find((x) => (x.monthly_price ?? 0) > 0 && (x.yearly_price ?? 0) > 0);
     if (!p) return 0;
     return Math.round((1 - (p.yearly_price ?? 0) / ((p.monthly_price ?? 0) * 12)) * 100);
-  }, [plans]);
+  }, [plans, store]);
 
   const needsName = kind === "workspace" && workspaceId === "new";
   const ctaDisabled =
-    busy || !selected || (selected.id === currentPlanId && !isEnterprise) || (price(selected) === 0 && !isEnterprise) || (needsName && newName.trim().length < 2);
+    busy ||
+    !selected ||
+    (selected.id === currentPlanId && !isEnterprise) ||
+    (store ? !store.prices[selected.id]?.[cycle] : price(selected) === 0 && !isEnterprise) ||
+    (needsName && newName.trim().length < 2);
 
   function submit() {
     if (!selected) return;
@@ -162,8 +175,8 @@ export default function PlansSheet({
 
         <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <View style={[styles.inner, wide && styles.innerWide]}>
-            {/* Personal / Workspace */}
-            <View style={[styles.tabs, { borderColor: colors.border, backgroundColor: colors.surfaceFloating }]}>
+            {/* Personal / Workspace (Play sells personal plans only) */}
+            {!store && <View style={[styles.tabs, { borderColor: colors.border, backgroundColor: colors.surfaceFloating }]}>
               {(["personal", "workspace"] as const).map((k) => {
                 const on = kind === k;
                 return (
@@ -187,7 +200,7 @@ export default function PlansSheet({
                   </Pressable>
                 );
               })}
-            </View>
+            </View>}
 
             {/* Monthly / Yearly */}
             {hasYearly && (
@@ -257,7 +270,7 @@ export default function PlansSheet({
             )}
 
             {/* Plans */}
-            {plansQuery.isLoading ? (
+            {plansQuery.isLoading || store?.loading ? (
               <ActivityIndicator style={{ marginVertical: 40 }} color={colors.textSecondary} />
             ) : plansQuery.isError ? (
               <Pressable onPress={() => plansQuery.refetch()} style={styles.center}>
@@ -297,7 +310,7 @@ export default function PlansSheet({
 
                       {!ent && (
                         <Text style={[styles.price, { fontFamily: fontBold, color: colors.textPrimary }]}>
-                          ${fmt(price(p))}
+                          {store ? store.prices[p.id]?.[cycle]?.price ?? t("plans_free") : `$${fmt(price(p))}`}
                           <Text style={[styles.per, { fontFamily: fontRegular, color: colors.textMuted }]}>
                             {cycle === "yearly" ? t("plans_per_year") : t("plans_per_month")}
                           </Text>
@@ -347,7 +360,9 @@ export default function PlansSheet({
             </PressableScale>
             <View style={styles.secure}>
               <Feather name="lock" size={11} color={colors.textMuted} />
-              <Text style={[styles.secureText, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("plans_secure_note")}</Text>
+              <Text style={[styles.secureText, { fontFamily: fontRegular, color: colors.textMuted }]}>
+                {store ? t("billing_play_note") : t("plans_secure_note")}
+              </Text>
             </View>
           </View>
         </View>

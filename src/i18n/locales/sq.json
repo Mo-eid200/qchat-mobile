@@ -300,5 +300,11 @@
   "report_reason_other": "Diçka tjetër",
   "report_note": "Shto detaje (opsionale)",
   "report_send": "Dërgo raportin",
-  "report_thanks": "Faleminderit, do ta shqyrtojmë"
+  "report_thanks": "Faleminderit, do ta shqyrtojmë",
+  "plans_free": "Falas",
+  "billing_play_note": "Paguhet përmes Google Play. Anuloje kur të duash te Google Play → Abonimet.",
+  "billing_play_addon_note": "Paguhet përmes Google Play. Q-Power shtohet menjëherë pas pagesës.",
+  "billing_play_unavailable": "Blerjet në Google Play nuk janë të disponueshme tani. Sigurohu që je i kyçur në Google Play dhe provo sërish.",
+  "billing_play_pending": "Pagesa jote është në pritje. Aktivizohet sapo Google Play ta konfirmojë.",
+  "billing_play_workspace": "Planet dhe Q-Power e hapësirës së punës blihen nga administratorët në chatqxt.com."
 }

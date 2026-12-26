@@ -120,7 +120,7 @@ export default function ChatScreen() {
   const usage = usageQuery.data;
   const ring = ringOf(usage);
   const [usageOpen, setUsageOpen] = useState(false);
-  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
+  const { openPlans, openAddOns, canBuyAddOns, canPurchase } = useBilling();
   const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
   const [linkSheetOpen, setLinkSheetOpen] = useState(false);
   const [linkedChats, setLinkedChats] = useState<{ id: string; title: string }[]>([]);
@@ -148,7 +148,7 @@ export default function ChatScreen() {
         icon: "zap",
         tone: "warn",
         text: fill(t("notice_free_low"), { n: left }),
-        action: { label: t("limit_upgrade"), onPress: () => openPlans() },
+        action: canPurchase ? { label: t("limit_upgrade"), onPress: () => openPlans() } : undefined,
         onDismiss: () => setDismissed((d) => ({ ...d, free: true })),
       });
   } else if (usage?.plan === "paid") {
@@ -158,7 +158,11 @@ export default function ChatScreen() {
         icon: "battery",
         tone: "warn",
         text: t("notice_wallet_low"),
-        action: canBuyAddOns ? { label: t("addons_title"), onPress: openAddOns } : { label: t("limit_upgrade"), onPress: () => openPlans() },
+        action: canBuyAddOns
+          ? { label: t("addons_title"), onPress: openAddOns }
+          : canPurchase
+            ? { label: t("limit_upgrade"), onPress: () => openPlans() }
+            : undefined,
         onDismiss: () => setDismissed((d) => ({ ...d, wallet: true })),
       });
     if (usage.paid_limit > 0 && usage.paid_used >= usage.paid_limit * 0.9 && !dismissed.fair)

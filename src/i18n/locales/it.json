@@ -300,5 +300,11 @@
   "report_reason_other": "Altro",
   "report_note": "Aggiungi dettagli (facoltativo)",
   "report_send": "Invia segnalazione",
-  "report_thanks": "Grazie, lo esamineremo"
+  "report_thanks": "Grazie, lo esamineremo",
+  "plans_free": "Gratis",
+  "billing_play_note": "Addebitato tramite Google Play. Annulla quando vuoi in Google Play → Abbonamenti.",
+  "billing_play_addon_note": "Pagato tramite Google Play. Il Q-Power viene aggiunto subito dopo il pagamento.",
+  "billing_play_unavailable": "Gli acquisti su Google Play non sono disponibili ora. Controlla di aver effettuato l'accesso a Google Play e riprova.",
+  "billing_play_pending": "Il pagamento è in sospeso. Si attiva appena Google Play lo conferma.",
+  "billing_play_workspace": "Piani e Q-Power dello spazio di lavoro li acquistano gli amministratori su chatqxt.com."
 }

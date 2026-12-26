@@ -264,9 +264,11 @@ export default function StorageSheet({
                 <Text style={{ flex: 1, fontFamily: fontRegular, fontSize: 12.5, lineHeight: 18, color: colors.textPrimary }}>
                   {t(u.state === "full" ? "storage_full" : "storage_near")}
                 </Text>
-                <Pressable onPress={() => billing.openPlans()} hitSlop={8}>
-                  <Text style={{ fontFamily: fontSemibold, fontSize: 12.5, color: accentColor }}>{t("storage_upgrade")}</Text>
-                </Pressable>
+                {billing.canPurchase && (
+                  <Pressable onPress={() => billing.openPlans()} hitSlop={8}>
+                    <Text style={{ fontFamily: fontSemibold, fontSize: 12.5, color: accentColor }}>{t("storage_upgrade")}</Text>
+                  </Pressable>
+                )}
               </View>
             )}
           </>

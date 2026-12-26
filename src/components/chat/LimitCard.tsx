@@ -20,7 +20,7 @@ export default function LimitCard({ message }: { message: string }) {
   const fontBold = useAppFont("bold");
   const fontRegular = useAppFont("regular");
   const fontSemibold = useAppFont("semibold");
-  const { openPlans, openAddOns, canBuyAddOns } = useBilling();
+  const { openPlans, openAddOns, canBuyAddOns, canPurchase } = useBilling();
 
   const wallet = /q-?power|balance|wallet/i.test(message);
   const title = wallet ? t("limit_wallet_title") : t("limit_free_title");
@@ -56,10 +56,12 @@ export default function LimitCard({ message }: { message: string }) {
       </View>
 
       <View style={styles.actions}>
+        {canPurchase && (
         <PressableScale onPress={() => openPlans()} style={styles.cta} accessibilityRole="button">
           <Feather name="zap" size={moderateScale(15)} color="#0b0f19" />
           <Text style={[styles.ctaText, { fontFamily: fontSemibold }]}>{t("limit_upgrade")}</Text>
         </PressableScale>
+        )}
         {canBuyAddOns && (
           <Pressable
             onPress={openAddOns}

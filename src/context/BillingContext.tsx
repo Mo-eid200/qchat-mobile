@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Alert } from "react-native";
 import AddOnsSheet from "../components/billing/AddOnsSheet";
 import PlansSheet, { type PlanChoice, type PlansKind } from "../components/billing/PlansSheet";
@@ -17,6 +17,20 @@ import {
   type AddonPack,
 } from "../lib/api/billing";
 import { createWorkspace } from "../lib/api/workspaces";
+import {
+  buyPack as playBuyPack,
+  buyPlan as playBuyPlan,
+  connectStore,
+  finishWaitingPurchases,
+  loadPackPrices,
+  loadPlanPrices,
+  openPlaySubscriptions,
+  resolvePurchaseMode,
+  StoreError,
+  type PackPrices,
+  type PlanPrices,
+} from "../lib/playBilling";
+import { getAddonPacks, getPlans } from "../lib/api/billing";
 import { useWorkspace } from "./WorkspaceContext";
 
 // =====================================================================
@@ -32,15 +46,21 @@ type BillingValue = {
   openAddOns: () => void;
   /** add-ons top up a paid plan: offered only when the active space has one */
   canBuyAddOns: boolean;
+  /** false where this install can't sell (then upgrade buttons stay hidden) */
+  canPurchase: boolean;
+  /** Google Play's subscription page, for plans billed through Play */
+  manageInStore: (() => void) | null;
 };
 
 const BillingContext = createContext<BillingValue | null>(null);
 
-// Store builds (Google Play / App Store) set EXPO_PUBLIC_IN_APP_PURCHASES=off:
-// no checkout inside the app, as the stores require for digital goods paid
-// outside their billing. The plan and balance a person already has still
-// work and show everywhere; buying happens on the website.
-export const PURCHASES_IN_APP = process.env.EXPO_PUBLIC_IN_APP_PURCHASES !== "off";
+// How this install sells (see resolvePurchaseMode): the website checkout in
+// development, Google Play in Android store builds that include it, and
+// nothing in older store builds or on iOS for now — a store app may not take
+// payment for digital goods outside the store. A plan bought anywhere works
+// everywhere.
+export const PURCHASE_MODE = resolvePurchaseMode();
+export const PURCHASES_IN_APP = PURCHASE_MODE !== "off";
 
 export function BillingProvider({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
@@ -54,6 +74,10 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [busyPack, setBusyPack] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const google = PURCHASE_MODE === "google";
+  const [planPrices, setPlanPrices] = useState<PlanPrices>({});
+  const [packPrices, setPackPrices] = useState<PackPrices>({});
+  const [storeLoading, setStoreLoading] = useState(false);
 
   const activeWs = bootstrap.data?.workspaces.find((w) => w.id === activeWorkspace?.id) ?? null;
   const canBuyAddOns = activeWorkspace
@@ -64,6 +88,39 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     qc.invalidateQueries({ queryKey: ["bootstrap"] });
     qc.invalidateQueries({ queryKey: ["workspaces"] });
   }, [qc]);
+
+  // Google Play: connect once signed in, and grant anything left unfinished
+  // (closed mid-purchase, a payment that cleared later)
+  useEffect(() => {
+    if (!google || !bootstrap.data) return;
+    connectStore(refresh)
+      .then(() => finishWaitingPurchases())
+      .catch(() => {});
+  }, [google, !!bootstrap.data, refresh]);
+
+  async function loadStorePrices(what: "plans" | "packs") {
+    setStoreLoading(true);
+    try {
+      await connectStore(refresh);
+      if (what === "plans") {
+        const plans = await getPlans();
+        setPlanPrices(await loadPlanPrices(plans.filter((p) => p.plan_type === "personal").map((p) => p.id)));
+      } else {
+        const packs = await getAddonPacks();
+        setPackPrices(await loadPackPrices(packs.map((p) => p.id)));
+      }
+    } catch (e: any) {
+      setError(e instanceof StoreError && e.code === "unavailable" ? t("billing_play_unavailable") : e?.message || t("error_generic"));
+    } finally {
+      setStoreLoading(false);
+    }
+  }
+
+  function storeProblem(e: any) {
+    if (e instanceof StoreError && e.code === "cancelled") return;
+    if (e instanceof StoreError && e.code === "unavailable") return setError(t("billing_play_unavailable"));
+    setError(e?.message || t("error_generic"));
+  }
 
   /** opens the provider's checkout; true when the app got "success" back */
   async function pay(url: string): Promise<"success" | "cancelled" | "closed"> {
@@ -78,6 +135,25 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   async function choosePlan(choice: PlanChoice) {
     setBusy(true);
     setError(null);
+    if (google) {
+      try {
+        const offer = planPrices[choice.plan.id]?.[choice.cycle];
+        if (!offer) throw new Error(t("billing_play_unavailable"));
+        const currentPrice = bootstrap.data?.subscription?.planId
+          ? (await getPlans()).find((p) => p.id === bootstrap.data?.subscription?.planId)?.monthly_price ?? 0
+          : 0;
+        const result = await playBuyPlan(choice.plan.id, offer, (choice.plan.monthly_price ?? 0) >= (currentPrice ?? 0));
+        refresh();
+        setPlansOpen(false);
+        if (result.status === "pending") Alert.alert(t("plans_title"), t("billing_play_pending"));
+        else Alert.alert(t("plans_success_title"), t("plans_success_body"));
+      } catch (e: any) {
+        storeProblem(e);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       let workspaceId = choice.workspaceId ?? null;
       if (choice.kind === "workspace" && !workspaceId && choice.newWorkspaceName) {
@@ -122,6 +198,19 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   async function buyPack(pack: AddonPack) {
     setBusyPack(pack.id);
     setError(null);
+    if (google) {
+      try {
+        const result = await playBuyPack(pack.id);
+        refresh();
+        setAddOnsOpen(false);
+        Alert.alert(t("addons_title"), result.status === "pending" ? t("billing_play_pending") : t("addons_success"));
+      } catch (e: any) {
+        storeProblem(e);
+      } finally {
+        setBusyPack(null);
+      }
+      return;
+    }
     try {
       const target = activeWorkspace ? "workspace" : "user";
       const res = await createAddonCheckout(pack.id, target, activeWorkspace?.id ?? null);
@@ -138,22 +227,33 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Google Play sells personal plans and personal add-ons; workspaces are
+  // bought on the website by their admins
+  const storeBlocksSpace = google && !!activeWorkspace;
+
   const value = useMemo<BillingValue>(
     () => ({
       openPlans: (kind) => {
         if (!PURCHASES_IN_APP) return Alert.alert(t("limit_upgrade"), t("billing_store_note"));
+        if (google && (kind === "workspace" || (!kind && activeWorkspace))) return Alert.alert(t("limit_upgrade"), t("billing_play_workspace"));
         setError(null);
-        setPlansKind(kind ?? (activeWorkspace ? "workspace" : "personal"));
+        setPlansKind(google ? "personal" : kind ?? (activeWorkspace ? "workspace" : "personal"));
         setPlansOpen(true);
+        if (google) loadStorePrices("plans");
       },
       openAddOns: () => {
         if (!PURCHASES_IN_APP) return Alert.alert(t("addons_title"), t("billing_store_note"));
+        if (storeBlocksSpace) return Alert.alert(t("addons_title"), t("billing_play_workspace"));
         setError(null);
         setAddOnsOpen(true);
+        if (google) loadStorePrices("packs");
       },
-      canBuyAddOns: canBuyAddOns && PURCHASES_IN_APP,
+      canBuyAddOns: canBuyAddOns && PURCHASES_IN_APP && !storeBlocksSpace,
+      canPurchase: PURCHASES_IN_APP && !storeBlocksSpace,
+      manageInStore: google ? () => openPlaySubscriptions() : null,
     }),
-    [activeWorkspace, canBuyAddOns, t]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeWorkspace, canBuyAddOns, t, storeBlocksSpace]
   );
 
   return (
@@ -167,8 +267,16 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
         onClose={() => setPlansOpen(false)}
         onChoose={choosePlan}
         onAskAdmin={askAdmin}
+        store={google ? { prices: planPrices, loading: storeLoading } : undefined}
       />
-      <AddOnsSheet visible={addOnsOpen} busyId={busyPack} error={error} onClose={() => setAddOnsOpen(false)} onBuy={buyPack} />
+      <AddOnsSheet
+        visible={addOnsOpen}
+        busyId={busyPack}
+        error={error}
+        onClose={() => setAddOnsOpen(false)}
+        onBuy={buyPack}
+        store={google ? { prices: packPrices, loading: storeLoading } : undefined}
+      />
     </BillingContext.Provider>
   );
 }

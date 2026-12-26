@@ -21,9 +21,6 @@
       "channel": "production",
       "android": {
         "buildType": "app-bundle"
-      },
-      "env": {
-        "EXPO_PUBLIC_IN_APP_PURCHASES": "off"
       }
     }
   },
