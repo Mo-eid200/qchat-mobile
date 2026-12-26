@@ -1,0 +1,46 @@
+# Builds the Android app (and optionally publishes an update) on Expo's
+# servers from GitHub, so nothing has to run from a local machine.
+# Needs one repository secret: EXPO_TOKEN (expo.dev → Account settings →
+# Access tokens). Run it from GitHub → Actions → "EAS build" → Run workflow.
+name: EAS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options:
+          - build-production
+          - update-production
+        default: build-production
+      message:
+        description: "Update message (for update-production)"
+        required: false
+        default: "update"
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Build Android (production)
+        if: ${{ inputs.action == 'build-production' }}
+        run: eas build -p android --profile production --non-interactive --no-wait
+
+      - name: Publish update (production)
+        if: ${{ inputs.action == 'update-production' }}
+        run: eas update --channel production --platform android --environment production --non-interactive --message "${{ inputs.message }}"
