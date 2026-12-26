@@ -74,7 +74,15 @@ export default function WelcomeScreen({ userName }: { userName: string }) {
     [weather, period, language]
   );
 
-  const [beforeName, afterName] = parts.openingTemplate.split("{name}");
+  // no name yet (still loading, or none on the account): drop the name and
+  // its "يا" / comma instead of showing "أهلاً يا ، …"
+  const template = userName
+    ? parts.openingTemplate
+    : parts.openingTemplate
+        .replace(/\s*(يا\s*)?\{name\}\s*/, " ")
+        .replace(/\s+([،,.!؟?])/g, "$1")
+        .replace(/^[\s،,]+|[\s،,]+$/g, "");
+  const [beforeName, afterName = ""] = template.split("{name}");
 
   const locale = LOCALE_MAP[language];
   const weekdayLabel = now.toLocaleDateString(locale, { weekday: "long" });

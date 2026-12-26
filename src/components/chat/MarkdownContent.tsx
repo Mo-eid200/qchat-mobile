@@ -6,6 +6,7 @@ import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import CodeBlock from "./CodeBlock";
+import { Text } from "../ui/AppText";
 
 // 🔧 نفس فكرة الموقع بالظبط -- بنقسّم النص عند بلوكات الكود (```...```)
 // ونعرض كل جزء بمكوّنه المناسب (CodeBlock للكود، Markdown للباقي).
@@ -26,6 +27,19 @@ function splitCodeBlocks(content: string): { type: "text" | "code"; value: strin
       }
       return { type: "text" as const, value: part, language: "" };
     });
+}
+
+/** the plain text inside a markdown node, to tell which way it reads */
+function nodeText(node: any): string {
+  if (!node) return "";
+  if (typeof node.content === "string" && node.content) return node.content;
+  return Array.isArray(node.children) ? node.children.map(nodeText).join("") : "";
+}
+
+/** reads right-to-left when its first real letter is Arabic (like a browser's dir="auto") */
+function startsArabic(text: string, fallback: boolean): boolean {
+  const m = text.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF\u0750-\u077F]/);
+  return m ? /[\u0600-\u06FF\u0750-\u077F]/.test(m[0]) : fallback;
 }
 
 export default function MarkdownContent({
@@ -53,11 +67,33 @@ export default function MarkdownContent({
     marginBottom: moderateScale(6),
     textAlign: isArabic ? ("right" as const) : ("left" as const),
     writingDirection: isArabic ? ("rtl" as const) : ("ltr" as const),
+    justifyContent: isArabic ? ("flex-end" as const) : ("flex-start" as const),
   };
 
-  // wide tables scroll sideways instead of squeezing every column
+  // wide tables scroll sideways instead of squeezing every column.
+  // Each paragraph / heading follows its own language: an English line
+  // inside an Arabic reply reads left-to-right, and the other way round.
   const rules = useMemo(
     () => ({
+      textgroup: (node: any, children: any, _parent: any, styles: any) => {
+        const ar = startsArabic(nodeText(node), isArabic);
+        return (
+          <Text
+            key={node.key}
+            style={[styles.textgroup, { textAlign: ar ? "right" : "left", writingDirection: ar ? "rtl" : "ltr" }]}
+          >
+            {children}
+          </Text>
+        );
+      },
+      paragraph: (node: any, children: any, _parent: any, styles: any) => {
+        const ar = startsArabic(nodeText(node), isArabic);
+        return (
+          <View key={node.key} style={[styles._VIEW_SAFE_paragraph, { justifyContent: ar ? "flex-end" : "flex-start" }]}>
+            {children}
+          </View>
+        );
+      },
       table: (node: any, children: any, _parent: any, styles: any) => (
         <ScrollView
           key={node.key}
@@ -83,7 +119,13 @@ export default function MarkdownContent({
         textAlign: isArabic ? ("right" as const) : ("left" as const),
         writingDirection: isArabic ? ("rtl" as const) : ("ltr" as const),
       },
-      paragraph: { marginTop: 0, marginBottom: moderateScale(12) },
+      // Arabic: short lines sit on the right too (the library lays paragraphs
+      // and headings out as rows that start on the left)
+      paragraph: { marginTop: 0, marginBottom: moderateScale(12), justifyContent: isArabic ? ("flex-end" as const) : ("flex-start" as const) },
+      textgroup: {
+        textAlign: isArabic ? ("right" as const) : ("left" as const),
+        writingDirection: isArabic ? ("rtl" as const) : ("ltr" as const),
+      },
       bullet_list: { marginBottom: moderateScale(8) },
       ordered_list: { marginBottom: moderateScale(8) },
       // Arabic lists: the bullet / number sits on the right, before the text

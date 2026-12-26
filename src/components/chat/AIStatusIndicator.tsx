@@ -1,3 +1,4 @@
+import { isArabicText } from "../../lib/fonts";
 import LottieView from "lottie-react-native";
 import Animated from "react-native-reanimated";
 import { enterFade } from "../../lib/motion";
@@ -54,7 +55,7 @@ export default function AIStatusIndicator({
     <View style={styles.row}>
       <Image source={LOGO_SOURCE} style={styles.staticLogo} resizeMode="contain" />
       <Text
-        style={[styles.label, styles.disclaimerText, { fontFamily: "PTSerif_400Regular", color: colors.textDisabled }]}
+        style={[styles.label, styles.disclaimerText, { fontFamily: isArabicText(t("ai_disclaimer")) ? fontRegular : "PTSerif_400Regular", color: colors.textDisabled }]}
       >
         {t("ai_disclaimer")}
       </Text>

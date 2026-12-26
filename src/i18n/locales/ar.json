@@ -460,7 +460,7 @@
   "usage_paid_left": "فاضل {pct}% من رصيد Q-Power الشهري",
   "usage_fair_use": "{n} من {limit} رسالة النهارده (الاستخدام العادل)",
   "usage_unlimited": "الحساب ده من غير حدود",
-  "notice_free_low": "الرسايل المجانية الفاضلة النهارده: {n}",
+  "notice_free_low": "فاضل {n} رسايل مجانية النهارده",
   "notice_wallet_low": "رصيد Q-Power قرّب يخلص",
   "notice_fair_use": "قرّبت من حد الاستخدام العادل النهارده",
   "notice_long_chat": "المحادثة دي طولت. المحادثة الجديدة بترد أسرع، وQuark هيفضل فاكر دي.",
