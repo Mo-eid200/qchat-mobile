@@ -1,3 +1,4 @@
+import * as Updates from "expo-updates";
 import {
   Cairo_400Regular,
   Cairo_600SemiBold,
@@ -180,6 +181,29 @@ function SubtitleText() {
   );
 }
 
+/** Fetch a published update (waits at most 3.5s) and restart into it. */
+async function applyPublishedUpdate(): Promise<boolean> {
+  if (__DEV__ || !Updates.isEnabled) return false;
+  try {
+    const fetched = await Promise.race([
+      (async () => {
+        const check = await Updates.checkForUpdateAsync();
+        if (!check.isAvailable) return false;
+        const result = await Updates.fetchUpdateAsync();
+        return result.isNew;
+      })(),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3500)),
+    ]);
+    if (fetched) {
+      await Updates.reloadAsync();
+      return true;
+    }
+  } catch {
+    // offline or no update server: carry on with what's installed
+  }
+  return false;
+}
+
 export default function LoaderScreen() {
   const router = useRouter();
 
@@ -213,14 +237,18 @@ export default function LoaderScreen() {
 
   useEffect(() => {
     async function checkAuthAndNavigate() {
-      const token = await getStoredToken();
+      const started = Date.now();
+      // a fix we published is put in right here, during this start screen,
+      // instead of on the launch after next
+      const [token, reloading] = await Promise.all([getStoredToken(), applyPublishedUpdate()]);
+      if (reloading) return;
       setTimeout(() => {
         if (token) {
           router.replace("/chat");
         } else {
           router.replace("/login");
         }
-      }, 2000);
+      }, Math.max(0, 2000 - (Date.now() - started)));
     }
     checkAuthAndNavigate();
   }, [router]);

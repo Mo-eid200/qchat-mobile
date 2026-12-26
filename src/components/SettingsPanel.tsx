@@ -1,3 +1,5 @@
+import * as Updates from "expo-updates";
+import Constants from "expo-constants";
 import { useEffect, useState } from "react";
 import { ContactSheet, HelpCenterSheet, LegalSheet, WhatsNewSheet } from "./settings/HelpSheets";
 import AccountSheet from "./settings/AccountSheet";
@@ -54,6 +56,7 @@ export default function SettingsPanel({
   const userEmail = currentUser?.email ?? "";
   const insets = useSafeAreaInsets();
   const fontBold = useAppFont("bold");
+  const fontRegular = useAppFont("regular");
   const { t } = useTranslation();
   const colors = useColors();
 
@@ -180,6 +183,11 @@ export default function SettingsPanel({
             {t("settings_sign_out")}
           </Text>
         </Pressable>
+
+        {/* which version is running: the app, and the update it's on */}
+        <Text style={[styles.versionLine, { fontFamily: fontRegular, color: colors.textDisabled }]}>
+          {`QChat ${Constants.expoConfig?.version ?? ""} · ${Updates.isEmbeddedLaunch || !Updates.updateId ? "built-in" : Updates.updateId.slice(0, 8)}`}
+        </Text>
       </ScrollView>
 
       <ModelSelectSheet
@@ -260,6 +268,7 @@ export default function SettingsPanel({
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
+  versionLine: { textAlign: "center", fontSize: 11, marginTop: 6, marginBottom: 4 },
   logoHeader: {
     flexDirection: "row",
     alignItems: "center",
