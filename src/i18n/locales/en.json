@@ -491,5 +491,5 @@
   "billing_play_addon_note": "Paid through Google Play. Q-Power is added right after payment.",
   "billing_play_unavailable": "Google Play purchases aren't available right now. Check that you're signed in to Google Play and try again.",
   "billing_play_pending": "Your payment is pending. It starts as soon as Google Play confirms it.",
-  "billing_play_workspace": "Workspace plans and Q-Power are bought by the workspace's admins on chatqxt.com."
+  "billing_play_workspace": "Workspace plans and Q-Power are managed by the workspace's admins."
 }
