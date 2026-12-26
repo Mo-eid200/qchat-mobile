@@ -109,8 +109,11 @@ export function useChatStream({
     sendingRef.current = false;
     streamRef.current = null;
     uploadAbortRef.current = [];
-    // the ring and notices follow what was just used
+    // the ring and notices follow what was just used — now, and again once
+    // the server has finished billing the turn (it settles after the stream)
     queryClient.invalidateQueries({ queryKey: ["usage"] });
+    setTimeout(() => queryClient.invalidateQueries({ queryKey: ["usage"] }), 2500);
+    setTimeout(() => queryClient.invalidateQueries({ queryKey: ["usage"] }), 7000);
     // next waiting message, with the conversation as it now stands
     const next = queueRef.current.shift();
     setQueued([...queueRef.current]);

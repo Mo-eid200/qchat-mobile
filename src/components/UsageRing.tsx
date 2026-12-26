@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ui/AppText";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { moderateScale } from "react-native-size-matters";
@@ -16,16 +17,19 @@ export default function UsageRing({
   segments = 0,
   onPress,
   label,
+  value,
 }: {
   left: number;
   state: "ok" | "low" | "out";
   segments?: number;
   onPress?: () => void;
   label: string;
+  /** the figure in the middle: messages left (free) or "73%" (paid) */
+  value?: string;
 }) {
   const colors = useColors();
-  const size = moderateScale(26);
-  const stroke = moderateScale(3);
+  const size = moderateScale(value ? 32 : 26);
+  const stroke = moderateScale(value ? 2.6 : 3);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const progress = useSharedValue(0);
@@ -87,11 +91,32 @@ export default function UsageRing({
             </>
           )}
         </Svg>
+        {value ? (
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <View style={styles.center}>
+              <Text
+                style={[
+                  styles.value,
+                  {
+                    color: state === "out" ? "#FF3B30" : state === "low" ? "#FFB020" : colors.textPrimary,
+                    fontSize: moderateScale(value.length >= 4 ? 8 : value.length === 3 ? 9 : 11.5),
+                  },
+                ]}
+                maxFontSizeMultiplier={1}
+                numberOfLines={1}
+              >
+                {value}
+              </Text>
+            </View>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  btn: { width: moderateScale(36), height: moderateScale(36), alignItems: "center", justifyContent: "center" },
+  btn: { width: moderateScale(38), height: moderateScale(38), alignItems: "center", justifyContent: "center" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  value: { fontWeight: "700", letterSpacing: -0.3, includeFontPadding: false, textAlign: "center" },
 });

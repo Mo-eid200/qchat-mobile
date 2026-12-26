@@ -236,6 +236,7 @@ export default function ChatScreen() {
     if (!turn.streaming) {
       setTimeout(() => queryClient.invalidateQueries({ queryKey: ["sessions"] }), 1500);
       queryClient.invalidateQueries({ queryKey: ["usage"] });
+      setTimeout(() => queryClient.invalidateQueries({ queryKey: ["usage"] }), 2500);
     }
   }
 
@@ -439,7 +440,14 @@ export default function ChatScreen() {
           onHeightChange={setHeaderHeight}
           usageSlot={
             ring ? (
-              <UsageRing left={ring.left} state={ring.state} segments={ring.segments} onPress={() => setUsageOpen(true)} label={t("usage_title")} />
+              <UsageRing
+                left={ring.left}
+                state={ring.state}
+                segments={ring.segments}
+                value={ring.label}
+                onPress={() => setUsageOpen(true)}
+                label={t("usage_title")}
+              />
             ) : null
           }
         />

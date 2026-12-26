@@ -306,5 +306,6 @@
   "billing_play_addon_note": "Google Play ile ödenir. Q-Power ödemeden hemen sonra eklenir.",
   "billing_play_unavailable": "Google Play satın alımları şu anda kullanılamıyor. Google Play'de oturum açtığını kontrol edip tekrar dene.",
   "billing_play_pending": "Ödemen beklemede. Google Play onaylar onaylamaz başlar.",
-  "billing_play_workspace": "Çalışma alanı planları ve Q-Power, alanın yöneticileri tarafından yönetilir."
+  "billing_play_workspace": "Çalışma alanı planları ve Q-Power, alanın yöneticileri tarafından yönetilir.",
+  "usage_addon_left": "+ {n} ek Q-Power"
 }

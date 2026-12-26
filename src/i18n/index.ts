@@ -55,6 +55,7 @@ export type TranslationKey =
   | "link_chat_done"
   | "billing_store_note"
   | "plans_free"
+  | "usage_addon_left"
   | "billing_play_note"
   | "billing_play_addon_note"
   | "billing_play_unavailable"

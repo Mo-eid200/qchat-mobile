@@ -49,6 +49,11 @@ export default function UsageSheet({ visible, onClose, usage }: { visible: boole
             <View style={[styles.track, { backgroundColor: `${colors.textPrimary}14` }]}>
               <View style={[styles.fill, { width: `${Math.max(2, barLeft * 100)}%`, backgroundColor: barLeft < 0.15 ? "#FFB020" : "#8A00FF" }]} />
             </View>
+            {!isFree && (usage.addon_balance ?? 0) > 0 && (
+              <Text style={[styles.small, { fontFamily: fontRegular, color: colors.textSecondary }]}>
+                {fmt(t("usage_addon_left"), { n: (usage.addon_balance ?? 0).toLocaleString() })}
+              </Text>
+            )}
             {!isFree && usage.paid_limit > 0 && (
               <Text style={[styles.small, { fontFamily: fontRegular, color: colors.textMuted }]}>
                 {fmt(t("usage_fair_use"), { n: usage.paid_used, limit: usage.paid_limit })}

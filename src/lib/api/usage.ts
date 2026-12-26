@@ -11,6 +11,8 @@ export type UsageToday = {
   wallet_balance: number;
   monthly_credits: number;
   percent_left: number;
+  plan_balance?: number;
+  addon_balance?: number;
   paid_used: number;
   paid_limit: number;
   resets_in: number;
@@ -28,15 +30,28 @@ export async function takeMemoryNote(sessionId: string): Promise<{ updated: bool
   }
 }
 
-/** What the ring shows: 0–1 left, and the state that colours it. */
-export function ringOf(u?: UsageToday | null): { left: number; state: "ok" | "low" | "out"; segments: number } | null {
+/**
+ * What the ring shows: 0–1 left, the state that colours it, and the figure in
+ * its middle — messages left today (free) or the plan's Q-Power left in %.
+ */
+export function ringOf(
+  u?: UsageToday | null
+): { left: number; state: "ok" | "low" | "out"; segments: number; label: string } | null {
   if (!u || u.plan === "dev") return null;
   if (u.plan === "free") {
     const limit = Math.max(1, u.free_limit || 3);
     const leftCount = Math.max(0, limit - (u.free_used || 0));
-    return { left: leftCount / limit, state: leftCount === 0 ? "out" : leftCount === 1 ? "low" : "ok", segments: limit };
+    return {
+      left: leftCount / limit,
+      state: leftCount === 0 ? "out" : leftCount === 1 ? "low" : "ok",
+      segments: limit,
+      label: String(leftCount),
+    };
   }
   const left = Math.max(0, Math.min(1, (u.percent_left ?? 100) / 100));
   const nearCeiling = u.paid_limit > 0 && u.paid_used >= u.paid_limit * 0.9;
-  return { left, state: left <= 0 ? "out" : left < 0.15 || nearCeiling ? "low" : "ok", segments: 0 };
+  // the plan's own Q-Power can run out while add-ons still cover use: amber, not red
+  const anything = (u.wallet_balance ?? 0) > 0;
+  const state = !anything ? "out" : left <= 0 || left < 0.15 || nearCeiling ? "low" : "ok";
+  return { left, state, segments: 0, label: `${Math.round(left * 100)}%` };
 }

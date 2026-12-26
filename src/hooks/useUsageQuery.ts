@@ -6,7 +6,7 @@ export function useUsageQuery(workspaceId?: string | null) {
   return useQuery({
     queryKey: ["usage", workspaceId ?? "personal"],
     queryFn: () => getUsageToday(workspaceId),
-    staleTime: 30_000,
+    staleTime: 10_000,
     refetchOnWindowFocus: true,
     retry: 1,
   });

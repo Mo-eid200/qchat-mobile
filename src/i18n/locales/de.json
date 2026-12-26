@@ -306,5 +306,6 @@
   "billing_play_addon_note": "Bezahlt über Google Play. Q-Power wird direkt nach der Zahlung gutgeschrieben.",
   "billing_play_unavailable": "Käufe über Google Play sind gerade nicht möglich. Prüfe, ob du bei Google Play angemeldet bist, und versuche es erneut.",
   "billing_play_pending": "Deine Zahlung ist ausstehend. Sie wird aktiv, sobald Google Play sie bestätigt.",
-  "billing_play_workspace": "Workspace-Tarife und Q-Power werden von den Admins des Workspace verwaltet."
+  "billing_play_workspace": "Workspace-Tarife und Q-Power werden von den Admins des Workspace verwaltet.",
+  "usage_addon_left": "+ {n} Q-Power aus Add-ons"
 }

@@ -306,5 +306,6 @@
   "billing_play_addon_note": "Se paga con Google Play. El Q-Power se añade justo después del pago.",
   "billing_play_unavailable": "Las compras de Google Play no están disponibles ahora. Comprueba que has iniciado sesión en Google Play e inténtalo de nuevo.",
   "billing_play_pending": "Tu pago está pendiente. Se activa en cuanto Google Play lo confirme.",
-  "billing_play_workspace": "Los planes y el Q-Power del espacio de trabajo los gestionan sus administradores."
+  "billing_play_workspace": "Los planes y el Q-Power del espacio de trabajo los gestionan sus administradores.",
+  "usage_addon_left": "+ {n} Q-Power de recargas"
 }
