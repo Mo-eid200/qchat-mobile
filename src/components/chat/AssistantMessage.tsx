@@ -14,6 +14,9 @@ import { useAppFont } from "../../lib/useAppFont";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import MarkdownContent from "./MarkdownContent";
 import MessageMedia from "./MessageMedia";
+import ImageForming from "./ImageForming";
+
+const MEDIA_TOOLS: Record<string, "image" | "video"> = { generate_image: "image", edit_image: "image", generate_video: "video" };
 import LimitCard from "./LimitCard";
 import ConnectorActionCard from "./ConnectorActionCard";
 import type { ConnectorAction } from "../../lib/api/plugins";
@@ -245,6 +248,10 @@ export default function AssistantMessage({
     } catch {}
   }
 
+  // a picture or video being made right now: the forming card until it arrives
+  const runningMedia = streaming ? steps?.find((st) => st.state === "running" && MEDIA_TOOLS[st.tool]) : undefined;
+  const formingKind = runningMedia ? MEDIA_TOOLS[runningMedia.tool] : null;
+
   if (kind === "limit") return <LimitCard message={text} />;
 
   if (kind === "error") {
@@ -273,7 +280,8 @@ export default function AssistantMessage({
   return (
     <View style={styles.wrap}>
       {!!steps?.length && <StepsLog steps={steps} />}
-      <MessageMedia images={images} videos={videos} files={files} />
+      {formingKind && <ImageForming kind={formingKind} />}
+      <MessageMedia images={images} videos={videos} files={files} downloadable />
       {actions?.map((a) => <ConnectorActionCard key={a.id} action={a} />)}
       {forge?.map((r, i) => <ForgeRunCard key={`f${i}`} run={r} ar={isArabic} />)}
       {iris?.map((c, i) => <IrisResultCard key={`i${i}`} card={c} ar={isArabic} />)}

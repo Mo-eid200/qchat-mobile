@@ -26,7 +26,6 @@ import { useAppFont } from "../lib/useAppFont";
 import { useCurrentUserQuery } from "../hooks/useCurrentUserQuery";
 import { useUnreadCountQuery } from "../hooks/useNotificationsQuery";
 import { useSound } from "../context/SoundContext";
-import { useSecurity } from "../context/SecurityContext";
 import SecuritySection from "./settings/SecuritySection";
 import { LanguagePickerOverlay } from "./LanguagePicker";
 import ModelSelectSheet from "./ModelSelectSheet";
@@ -98,7 +97,6 @@ export default function SettingsPanel({
   const [legalPage, setLegalPage] = useState<"privacy" | "terms">("privacy");
   const [replyNotifications, setReplyNotifications] = useState(true);
   const { soundsEnabled, setSoundsEnabled } = useSound();
-  const { biometricLockEnabled, setBiometricLockEnabled, biometricAvailable } = useSecurity();
   const [notificationsFeedOpen, setNotificationsFeedOpen] = useState(false);
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const { language } = useLanguage();
@@ -156,11 +154,7 @@ export default function SettingsPanel({
           onOpenFeed={() => setNotificationsFeedOpen(true)}
         />
 
-        <SecuritySection
-          biometricEnabled={biometricLockEnabled}
-          onToggleBiometric={setBiometricLockEnabled}
-          biometricAvailable={biometricAvailable}
-        />
+        <SecuritySection />
 
         <PrivacySection
           onStorage={() => setStorageOpen(true)}

@@ -197,7 +197,8 @@ export default function LoginScreen() {
   }, [linkParams.auth_error, linkParams.mfa]);
 
   function reasonFor(code: string) {
-    return code === "NO_EMAIL" ? t("oauth_no_email")
+    return code === "SESSION_ENDED" ? t("session_ended")
+      : code === "NO_EMAIL" ? t("oauth_no_email")
       : code === "SERVER_ERROR" ? t("oauth_server_error")
       : code === "ACCOUNT_DISABLED" ? t("oauth_account_disabled")
       : t("oauth_failed");

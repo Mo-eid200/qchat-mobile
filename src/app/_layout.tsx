@@ -4,7 +4,10 @@ import { initMonitoring, wrapRoot } from "../lib/monitoring";
 import { warmAppCheck } from "../lib/security/appCheck";
 import { ViewerProvider } from "../context/ViewerContext";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
+import { AppState } from "react-native";
+import { ensureDeviceKey, getStoredToken, onSessionEnded } from "../lib/api/authStorage";
+import { apiRequest } from "../lib/api/client";
 import { queryClient } from "../lib/queryClient";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as SystemUI from "expo-system-ui";
@@ -53,6 +56,40 @@ warmAppCheck();
 // لون خلفية نافذة أندرويد الأصلية حسب الثيم الحالي فعليًا (مش لون
 // ثابت دايمًا)، عشان الفلاش اللي بيبان لحظة عند تغيير حجم الشاشة
 // يبقى بلون صح سواء Dark أو Light.
+// Keeps the phone signed in: renews the session when the app comes back, gives
+// accounts signed in before device keys one, and when the session is really
+// over (signed out elsewhere, password changed) goes to the sign-in screen
+// with a word on why — never a chat with empty lists.
+function SessionWatcher() {
+  const router = useRouter();
+  useEffect(() => {
+    ensureDeviceKey();
+    const off = onSessionEnded(() => {
+      queryClient.clear();
+      router.replace({ pathname: "/login", params: { auth_error: "SESSION_ENDED" } });
+    });
+    // a quiet check that the session still stands (signed out elsewhere, password changed):
+    // the API client renews it, or ends it and the listener above takes over
+    let lastCheck = 0;
+    const check = () => {
+      if (Date.now() - lastCheck < 5 * 60_000) return;
+      lastCheck = Date.now();
+      getStoredToken().then((tok) => {
+        if (tok) apiRequest("/api/v1/auth/me").catch(() => {});
+      });
+    };
+    check();
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") check();
+    });
+    return () => {
+      off();
+      sub.remove();
+    };
+  }, [router]);
+  return null;
+}
+
 function AppShell() {
   const { scheme, ready } = useTheme();
 
@@ -64,6 +101,7 @@ function AppShell() {
   return (
     <>
     <NotificationTapHandler />
+    <SessionWatcher />
     <Stack
       screenOptions={{
         headerShown: false,

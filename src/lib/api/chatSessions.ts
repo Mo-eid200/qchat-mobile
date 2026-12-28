@@ -1,3 +1,4 @@
+import { mediaUrls } from "../media";
 import type { ChatMessage } from "../../types/chat";
 import { API_BASE_URL } from "./authApi";
 
@@ -186,9 +187,9 @@ export async function getChatSessionMessages(token: string, sessionId: string): 
       .filter((m: any) => m?.role === "user" || m?.role === "assistant")
       .map((m: any, i: number): ChatMessage => {
         const p = m?.payload && typeof m.payload === "object" ? m.payload : {};
-        const strings = (v: any) => (Array.isArray(v) ? v.filter((x: any) => typeof x === "string") : []);
-        const files = Array.isArray(p.documents)
-          ? p.documents
+        const docList = Array.isArray(p.documents) ? p.documents : Array.isArray(p.files) ? p.files : null;
+        const files = docList
+          ? docList
               .map((d: any) => (typeof d === "string" ? { url: d } : d?.url ? { url: d.url, name: d.name || d.title, mimeType: d.mimeType || d.content_type, size: d.size } : null))
               .filter(Boolean)
           : [];
@@ -197,8 +198,8 @@ export async function getChatSessionMessages(token: string, sessionId: string): 
           role: m.role as "user" | "assistant",
           text: typeof m?.content === "string" ? m.content : "",
           createdAt: m?.created_at ? new Date(m.created_at).getTime() : Date.now(),
-          images: strings(p.images),
-          videos: strings(p.videos),
+          images: mediaUrls(p.images),
+          videos: mediaUrls(p.videos),
           files,
           actions: Array.isArray(p.connector) ? p.connector.filter((a: any) => a?.id) : [],
           steps: Array.isArray(p.steps) ? p.steps : undefined,

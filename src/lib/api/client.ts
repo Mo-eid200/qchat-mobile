@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "./authApi";
-import { getStoredToken } from "./authStorage";
+import { endSession, getStoredToken, renewSession } from "./authStorage";
 
 // =====================================================================
 // One way to call the OpenQCore API from the app: the signed-in token,
@@ -82,8 +82,22 @@ type RequestOptions = {
   timeoutMs?: number;
 };
 
-/** JSON request to the API; throws ApiError with a readable message. */
+/** JSON request to the API; throws ApiError with a readable message.
+ *  A 401 renews the session once and tries again; if the session is over,
+ *  the app goes back to the sign-in screen (see authStorage.onSessionEnded). */
 export async function apiRequest<T = any>(path: string, opts: RequestOptions = {}): Promise<T> {
+  try {
+    return await apiRequestOnce<T>(path, opts);
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 401 || e.code === "NO_TOKEN" || opts.token) throw e;
+    const r = await renewSession();
+    if ("token" in r) return apiRequestOnce<T>(path, { ...opts, token: r.token });
+    if ("ended" in r) await endSession();
+    throw e;
+  }
+}
+
+async function apiRequestOnce<T = any>(path: string, opts: RequestOptions = {}): Promise<T> {
   const token = opts.token ?? (await getStoredToken());
   if (!token) throw new ApiError("Please sign in again.", 401, "NO_TOKEN");
 

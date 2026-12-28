@@ -21,7 +21,8 @@
         "NSPhotoLibraryUsageDescription": "QChat uses your photos so you can send pictures to Quark.",
         "UIBackgroundModes": [
           "audio"
-        ]
+        ],
+        "NSFaceIDUsageDescription": "QChat uses Face ID so only you can open the app."
       }
     },
     "android": {
@@ -63,6 +64,12 @@
       ],
       "expo-font",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "QChat uses Face ID so only you can open the app."
+        }
+      ],
       "expo-web-browser",
       "expo-localization",
       "expo-sharing",

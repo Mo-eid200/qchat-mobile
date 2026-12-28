@@ -26,10 +26,13 @@ async function authFetch(path: string, body: object, extraHeaders: Record<string
 
   const data = await res.json().catch(() => ({}));
 
+  // An account with two-step sign-in: the password was right, and the server
+  // answers 200 with a challenge instead of a token. The code step follows.
+  if (data?.mfa_required && data?.challenge_id) {
+    throw new MfaRequiredError(String(data.challenge_id));
+  }
+
   if (!res.ok) {
-    if (data?.mfa_required && data?.challenge_id) {
-      throw new MfaRequiredError(data.challenge_id);
-    }
     const message =
       data?.error?.message || data?.detail?.message || data?.detail || "Authentication failed";
     throw new Error(message);

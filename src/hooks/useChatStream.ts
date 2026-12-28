@@ -1,3 +1,4 @@
+import { mediaUrls } from "../lib/media";
 import { useCallback, useRef, useState } from "react";
 import { queryClient } from "../lib/queryClient";
 import { getStoredToken } from "../lib/api/authStorage";
@@ -343,10 +344,11 @@ export function useChatStream({
             );
             started = true;
           }
-          const images: string[] = Array.isArray(payload.images) ? payload.images.filter((x: any) => typeof x === "string") : [];
-          const videos: string[] = Array.isArray(payload.videos) ? payload.videos.filter((x: any) => typeof x === "string") : [];
-          const docs: ChatFile[] = Array.isArray(payload.documents)
-            ? payload.documents
+          const images = mediaUrls(payload.images);
+          const videos = mediaUrls(payload.videos);
+          const docList = Array.isArray(payload.documents) ? payload.documents : Array.isArray(payload.files) ? payload.files : null;
+          const docs: ChatFile[] = docList
+            ? docList
                 .map((d: any) => (typeof d === "string" ? { url: d } : d?.url ? { url: d.url, name: d.name || d.title, mimeType: d.mimeType || d.content_type } : null))
                 .filter((d: ChatFile | null): d is ChatFile => !!d)
             : [];
@@ -358,8 +360,8 @@ export function useChatStream({
               m.id === replyId
                 ? {
                     ...m,
-                    images: [...(m.images ?? []), ...images],
-                    videos: [...(m.videos ?? []), ...videos],
+                    images: [...(m.images ?? []), ...images.filter((u) => !(m.images ?? []).includes(u))],
+                    videos: [...(m.videos ?? []), ...videos.filter((u) => !(m.videos ?? []).includes(u))],
                     files: [...(m.files ?? []), ...docs],
                     actions: [...(m.actions ?? []), ...actions],
                   }

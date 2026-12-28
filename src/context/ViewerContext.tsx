@@ -9,6 +9,7 @@ import WebView from "react-native-webview";
 import { useColors } from "../constants/colors";
 import { enterFade } from "../lib/motion";
 import SlideModal from "../components/ui/SlideModal";
+import { saveOrShareMedia } from "../lib/media";
 
 // =====================================================================
 // Everything opens inside the app: photos full screen, and videos,
@@ -44,6 +45,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [image, setImage] = useState<string | null>(null);
   const [web, setWeb] = useState<{ url: string; title?: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   // keeps the page on screen while it slides out
   const [lastWeb, setLastWeb] = useState<{ url: string; title?: string } | null>(null);
 
@@ -55,6 +57,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const open = useCallback(
     (url: string, title?: string) => {
+      if (/^data:image\//i.test(url)) return openImage(url);
       if (!/^https?:\/\//i.test(url)) return;
       if (isImage(url)) openImage(url);
       else openWeb(url, title);
@@ -87,8 +90,19 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
             </Animated.View>
           )}
           <View style={[styles.imageBar, { top: insets.top + 8 }]}>
-            <Pressable onPress={() => image && Share.share({ url: image, message: image })} hitSlop={10} style={styles.roundBtn}>
-              <Feather name="share" size={18} color="#fff" />
+            <Pressable
+              onPress={async () => {
+                if (!image || saving) return;
+                setSaving(true);
+                await saveOrShareMedia(image, "QChat");
+                setSaving(false);
+              }}
+              hitSlop={10}
+              style={styles.roundBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Save"
+            >
+              {saving ? <ActivityIndicator size="small" color="#fff" /> : <Feather name="download" size={18} color="#fff" />}
             </Pressable>
             <Pressable onPress={() => setImage(null)} hitSlop={10} style={styles.roundBtn}>
               <Feather name="x" size={20} color="#fff" />
@@ -104,7 +118,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
             <Text style={[styles.webTitle, { color: colors.textPrimary }]} numberOfLines={1}>
               {shown?.title || shown?.url.replace(/^https?:\/\//, "").split(/[?#]/)[0]}
             </Text>
-            <Pressable onPress={() => web && Share.share({ url: web.url, message: web.url })} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
+            <Pressable onPress={() => web && (isVideo(web.url) ? saveOrShareMedia(web.url, "QChat") : Share.share({ url: web.url, message: web.url }))} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
               <Feather name="share" size={16} color={colors.textSecondary} />
             </Pressable>
             <Pressable onPress={() => setWeb(null)} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>

@@ -1,7 +1,11 @@
 import { Feather } from "@expo/vector-icons";
 import { useViewer } from "../../context/ViewerContext";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { saveOrShareMedia } from "../../lib/media";
+import { tap } from "../../lib/haptics";
 import { Text } from "../ui/AppText";
 import { moderateScale, scale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
@@ -35,23 +39,71 @@ function fileIcon(f: ChatFile): keyof typeof Feather.glyphMap {
   return "file-text";
 }
 
+/** One picture: fades in when it arrives, keeps its real shape when it's the only one,
+ *  and (on Quark's pictures) carries a save button. */
+function Picture({ src, single, onOpen, onSave, saving, label }: {
+  src: string; single: boolean; onOpen: () => void; onSave?: () => void; saving?: boolean; label: string;
+}) {
+  const colors = useColors();
+  const [ratio, setRatio] = useState(1);
+  return (
+    <Animated.View entering={FadeIn.duration(450)}>
+      <Pressable
+        onPress={onOpen}
+        onLongPress={onSave}
+        delayLongPress={350}
+        style={[styles.imageBox, single ? [styles.imageSingle, { aspectRatio: ratio }] : styles.imageTile, { backgroundColor: colors.surfaceFloating }]}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={label}
+      >
+        <Image
+          source={{ uri: src }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={450}
+          onLoad={(e) => {
+            const w = e.source?.width, h = e.source?.height;
+            if (single && w && h) setRatio(Math.max(0.6, Math.min(1.8, w / h)));
+          }}
+        />
+        {onSave && (
+          <Pressable onPress={onSave} hitSlop={8} style={styles.saveBtn} accessibilityRole="button" accessibilityLabel="Save">
+            {saving ? <ActivityIndicator size="small" color="#fff" /> : <Feather name="download" size={moderateScale(15)} color="#fff" />}
+          </Pressable>
+        )}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 export default function MessageMedia({
   images = [],
   videos = [],
   files = [],
   align = "start",
+  downloadable = false,
 }: {
   images?: string[];
   videos?: string[];
   files?: ChatFile[];
   align?: "start" | "end";
+  /** Quark's pictures get a save button */
+  downloadable?: boolean;
 }) {
   const colors = useColors();
   const { t } = useTranslation();
   const fontRegular = useAppFont("regular");
   const viewer = useViewer();
+  const [saving, setSaving] = useState<string | null>(null);
   const open = (url: string, title?: string) => {
     if (isRemote(url)) viewer.open(url, title);
+  };
+  const save = async (url: string) => {
+    if (saving) return;
+    tap();
+    setSaving(url);
+    await saveOrShareMedia(url, t("media_save"));
+    setSaving(null);
   };
   if (!images.length && !videos.length && !files.length) return null;
 
@@ -62,15 +114,15 @@ export default function MessageMedia({
       {images.length > 0 && (
         <View style={[styles.grid, single && styles.gridSingle, align === "end" && { justifyContent: "flex-end" }]}>
           {images.map((src, i) => (
-            <Pressable
-              key={`${src}-${i}`}
-              onPress={() => isRemote(src) && viewer.openImage(src)}
-              style={[styles.imageBox, single ? styles.imageSingle : styles.imageTile, { backgroundColor: colors.surfaceFloating }]}
-              accessibilityRole="imagebutton"
-              accessibilityLabel={t("media_open_image")}
-            >
-              <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-            </Pressable>
+            <Picture
+              key={`${src.slice(0, 120)}-${i}`}
+              src={src}
+              single={single}
+              label={t("media_open_image")}
+              onOpen={() => viewer.openImage(src)}
+              onSave={downloadable ? () => save(src) : undefined}
+              saving={saving === src}
+            />
           ))}
         </View>
       )}
@@ -117,7 +169,18 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: moderateScale(6), maxWidth: scale(300) },
   gridSingle: { maxWidth: scale(280) },
   imageBox: { overflow: "hidden", borderRadius: moderateScale(14) },
-  imageSingle: { width: scale(260), aspectRatio: 1 },
+  imageSingle: { width: scale(260) },
+  saveBtn: {
+    position: "absolute",
+    right: 8,
+    bottom: 8,
+    width: moderateScale(32),
+    height: moderateScale(32),
+    borderRadius: moderateScale(16),
+    backgroundColor: "rgba(0,0,0,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   imageTile: { width: scale(118), height: scale(118) },
   card: {
     flexDirection: "row",

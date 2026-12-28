@@ -512,7 +512,25 @@ export type TranslationKey =
   | "security_unlock_button"
   | "security_title"
   | "security_biometric_lock"
-  | "security_biometric_unavailable";
+  | "security_biometric_unavailable"
+  | "session_ended"
+  | "security_unlock_face"
+  | "security_unlock_fingerprint"
+  | "security_unlock_passcode"
+  | "security_unlock_retry"
+  | "security_lock_face"
+  | "security_lock_fingerprint"
+  | "security_confirm_on"
+  | "security_confirm_off"
+  | "security_not_changed"
+  | "security_after_title"
+  | "security_after_now"
+  | "security_after_1m"
+  | "security_after_15m"
+  | "security_lock_hint"
+  | "media_forming_image"
+  | "media_forming_video"
+  | "media_save";
 
 type TranslationSet = Partial<Record<TranslationKey, string>>;
 
