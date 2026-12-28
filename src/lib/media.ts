@@ -14,7 +14,11 @@ export function mediaUrl(item: unknown): string | null {
     typeof item === "string"
       ? item
       : item && typeof item === "object"
-        ? ((item as any).url ?? (item as any).src ?? (item as any).image_url ?? (item as any).output_url)
+        ? ((item as any).url ??
+          (item as any).src ??
+          // a picture sent from the website is saved as a content part: {type:"image_url", image_url:{url}}
+          (typeof (item as any).image_url === "object" ? (item as any).image_url?.url : (item as any).image_url) ??
+          (item as any).output_url)
         : null;
   if (typeof raw !== "string") return null;
   const u = raw.trim();
