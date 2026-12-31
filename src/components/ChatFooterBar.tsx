@@ -26,6 +26,7 @@ import ConnectedAppsSheet from "./settings/ConnectedAppsSheet";
 import * as Clipboard from "expo-clipboard";
 import { File, Paths } from "expo-file-system";
 import ModelSelectSheet from "./ModelSelectSheet";
+import { defaultModel } from "../lib/modelLevels";
 import { VoiceOrbOverlay } from "./VoiceOrbOverlay";
 
 export type ChatAttachment = {
@@ -112,7 +113,7 @@ export default function ChatFooterBar({
     let alive = true;
     getDefaultModel().then((saved) => {
       if (!alive) return;
-      setModelId(saved && models.some((m) => m.id === saved) ? saved : models[0].id);
+      setModelId(saved && models.some((m) => m.id === saved) ? saved : defaultModel(models).id);
     });
     return () => {
       alive = false;

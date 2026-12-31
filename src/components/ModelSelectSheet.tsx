@@ -1,23 +1,37 @@
-import { Feather } from "@/components/ink";
+import { Feather, Ink } from "@/components/ink";
+import { INK_ACCENT } from "@/components/ink/ink-draw";
 import { useEffect, useMemo, useState } from "react";
-import { BackHandler, Dimensions, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./ui/AppText";
+import Svg, { Path } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useColors } from "../constants/colors";
 import { useTranslation } from "../i18n/useTranslation";
 import type { ChatModel } from "../lib/api/models";
+import { byLevel, levelCopy, levelOf, quickModels, type Level } from "../lib/modelLevels";
 import { useAppFont } from "../lib/useAppFont";
 import BottomSheet from "./BottomSheet";
 import type { EffortLevel } from "./EffortSelectSheet";
 
-function groupModels(models: ChatModel[]): [string, ChatModel[]][] {
-  const map = new Map<string, ChatModel[]>();
-  for (const m of models) {
-    if (!map.has(m.displayGroup)) map.set(m.displayGroup, []);
-    map.get(m.displayGroup)!.push(m);
-  }
-  for (const list of map.values()) list.sort((a, b) => a.displayOrder - b.displayOrder);
-  return Array.from(map.entries());
+const SYMBOL = { 1: "bolt", 2: "scale", 3: "brain", 4: "crown" } as const;
+const BOTTOM = 150;              // the sheet stands on the message bar
+const groupOf = (m: ChatModel) => m.displayGroup;
+
+// four strokes of our pen, each a little taller: the written ones are the model's level
+const STROKES = [
+  "M2 15C2.35 13.5 1.7 11.9 2.25 10.4", "M7.6 15.2C7.95 12.7 7.3 10.1 7.85 7.6",
+  "M13.2 14.9C13.55 11.5 12.9 8 13.45 4.6", "M18.8 15.1C19.15 10.5 18.5 6 19.05 1.4",
+];
+function LevelMark({ level, faint }: { level: Level; faint: string }) {
+  return (
+    <Svg width={24} height={18} viewBox="0 0 21 17">
+      {STROKES.map((d, i) => (
+        <Path key={d} d={d} fill="none" strokeLinecap="round" stroke={i < level ? INK_ACCENT : faint}
+          strokeWidth={i < level ? 2.6 : 1.6} opacity={i < level ? 1 : 0.25} />
+      ))}
+    </Svg>
+  );
 }
 
 export default function ModelSelectSheet({
@@ -37,7 +51,11 @@ export default function ModelSelectSheet({
   effort?: EffortLevel;
   onEffortPress?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const copy = levelCopy(language);
+  const rtl = language === "ar";
+  const across = rtl ? ({ flexDirection: "row-reverse" } as const) : null;
+  const align = { textAlign: rtl ? ("right" as const) : ("left" as const) };
   const colors = useColors();
   const fontSemibold = useAppFont("semibold");
   const fontRegular = useAppFont("regular");
@@ -46,6 +64,10 @@ export default function ModelSelectSheet({
   // 🔧 "صفحة فرعية" بتنزلق من اليمين جوه نفس النافذة (زي Stack
   // Navigation) -- مش قائمة بتتمدد مكانها.
   const [showAll, setShowAll] = useState(false);
+  // the full list needs more room than the short one, on any phone or tablet
+  const { height: screenH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const listHeight = Math.max(260, Math.min(screenH * 0.68, screenH - BOTTOM - insets.top - insets.bottom - 70));
   const slide = useSharedValue(0);
 
   useEffect(() => {
@@ -63,8 +85,8 @@ export default function ModelSelectSheet({
     return () => sub.remove();
   }, [visible, showAll]);
 
-  const groups = useMemo(() => groupModels(models), [models]);
-  const quickPicks = useMemo(() => groups.map(([, list]) => list[0]).filter(Boolean), [groups]);
+  const levels = useMemo(() => byLevel(models, groupOf), [models]);
+  const quickPicks = useMemo(() => quickModels(models, selectedId, groupOf), [models, selectedId]);
 
   const mainPageStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -slide.value * 400 }],
@@ -75,49 +97,60 @@ export default function ModelSelectSheet({
     opacity: slide.value,
   }));
 
-  function renderModelRow(m: ChatModel, isLast: boolean) {
+  // it opens on the short list every time
+  useEffect(() => {
+    if (!visible) setShowAll(false);
+  }, [visible]);
+
+  function renderModelRow(m: ChatModel, isLast: boolean, short: boolean) {
     const isSelected = m.id === selectedId;
+    const level = levelOf(m.id, m.displayGroup);
     return (
       <Pressable
         key={m.id}
         onPress={() => onSelect(m.id)}
-        style={[styles.row, !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: isSelected }}
+        accessibilityLabel={`${m.name}, ${copy.level(level)}. ${copy.model(m.id, m.description)}`}
+        style={[
+          styles.row, across,
+          isSelected && { backgroundColor: `${INK_ACCENT}1F` },
+          !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+        ]}
       >
-        <View style={{ flex: 1 }}>
-          <View style={styles.rowTitleLine}>
-            <Text style={[styles.rowTitle, { fontFamily: fontSemibold, color: isSelected ? colors.accentBlue : colors.textPrimary }]}>
-              {m.name}
-            </Text>
-            <View style={[styles.badge, { backgroundColor: `${colors.accentBlue}1F` }]}>
-              <Text style={[styles.badgeText, { fontFamily: fontRegular, color: colors.accentBlue }]}>{m.generationLabel}</Text>
-            </View>
-          </View>
-          {m.description ? (
-            <Text style={[styles.rowSubtitle, { fontFamily: fontRegular, color: isSelected ? `${colors.accentBlue}CC` : colors.textMuted }]}>
-              {m.description}
-            </Text>
-          ) : null}
+        {short ? <Ink name={SYMBOL[level]} size={24} color={colors.textPrimary} /> : null}
+        <View style={styles.rowText}>
+          <Text style={[styles.rowTitle, align, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{m.name}</Text>
+          <Text style={[styles.rowSubtitle, align, { fontFamily: fontRegular, color: colors.textMuted }]}>
+            {copy.model(m.id, m.description)}
+          </Text>
         </View>
-        {isSelected && <Feather name="check" size={18} color={colors.accentBlue} />}
+        {short ? (
+          <View style={styles.level}>
+            <LevelMark level={level} faint={colors.textPrimary} />
+            <Text style={[styles.levelText, { fontFamily: fontRegular, color: colors.textSecondary }]}>{copy.level(level)}</Text>
+          </View>
+        ) : null}
+        <View style={styles.tick}>{isSelected ? <Feather name="check" size={18} color={colors.textPrimary} /> : null}</View>
       </Pressable>
     );
   }
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} bottomOffset={150}>
-      <View style={styles.slideClip}>
+    <BottomSheet visible={visible} onClose={onClose} bottomOffset={BOTTOM}>
+      <View style={[styles.slideClip, showAll && { height: listHeight }]}>
         {/* 🔧 الصفحة الرئيسية */}
         <Animated.View style={[styles.page, mainPageStyle]} pointerEvents={showAll ? "none" : "auto"}>
           <View style={styles.header}>
             <Pressable onPress={onClose} hitSlop={12}>
               <Feather name="x" size={22} color={colors.textSecondary} />
             </Pressable>
-            <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("model_select_title")}</Text>
+            <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{copy.choose}</Text>
             <View style={{ width: 22 }} />
           </View>
 
           <View style={[styles.group, { backgroundColor: colors.surfaceFloating }]}>
-            {quickPicks.map((m, i) => renderModelRow(m, i === quickPicks.length - 1))}
+            {quickPicks.map((m, i) => renderModelRow(m, i === quickPicks.length - 1, true))}
           </View>
 
           {onEffortPress ? (
@@ -135,14 +168,9 @@ export default function ModelSelectSheet({
           </Pressable>
           ) : null}
 
-          <Pressable style={[styles.navRow, { backgroundColor: colors.surfaceFloating }]} onPress={() => setShowAll(true)}>
-            <View style={[styles.navIcon, { backgroundColor: `${colors.textPrimary}1A` }]}>
-              <Feather name="more-horizontal" size={16} color={colors.textSecondary} />
-            </View>
-            <Text style={[styles.navLabel, { flex: 1, fontFamily: fontSemibold, color: colors.textPrimary }]}>
-              {t("model_more_models")}
-            </Text>
-            <Feather name="chevron-right" size={18} color={colors.textMuted} />
+          <Pressable style={[styles.navRow, across, { backgroundColor: colors.surfaceFloating }]} onPress={() => setShowAll(true)}>
+            <Text style={[styles.navLabel, align, { flex: 1, fontFamily: fontSemibold, color: colors.textPrimary }]}>{copy.all}</Text>
+            <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color={colors.textMuted} />
           </Pressable>
         </Animated.View>
 
@@ -152,18 +180,24 @@ export default function ModelSelectSheet({
             <Pressable onPress={() => setShowAll(false)} hitSlop={12}>
               <Feather name="chevron-left" size={24} color={colors.textSecondary} />
             </Pressable>
-            <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("model_more_models")}</Text>
+            <Text style={[styles.title, { fontFamily: fontBold, color: colors.textPrimary }]}>{copy.all}</Text>
             <View style={{ width: 22 }} />
           </View>
 
           {/* 🔧 الصفحة دي absolute (عشان الحركة)، فسكرول النافذة
               الأساسية مش بيوصلها -- محتاجة سكرول خاص بيها هي بس. */}
-          <ScrollView style={styles.subPageScroll} showsVerticalScrollIndicator={false}>
-            {groups.map(([groupKey, groupModelsList]) => (
-              <View key={groupKey}>
-                <Text style={[styles.sectionLabel, { fontFamily: fontSemibold, color: colors.accentBlue }]}>{groupKey}</Text>
+          <ScrollView style={styles.subPageScroll} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+            {levels.map(({ level, models: list }) => (
+              <View key={level}>
+                <View style={[styles.sectionHead, across]}>
+                  <LevelMark level={level} faint={colors.textPrimary} />
+                  <Text style={[styles.sectionTitle, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{copy.level(level)}</Text>
+                  <Text style={[styles.sectionNote, { fontFamily: fontRegular, color: colors.textMuted, textAlign: rtl ? "left" : "right" }]}>
+                    {copy.note(level)}
+                  </Text>
+                </View>
                 <View style={[styles.group, { backgroundColor: colors.surfaceFloating }]}>
-                  {groupModelsList.map((m, i) => renderModelRow(m, i === groupModelsList.length - 1))}
+                  {list.map((m, i) => renderModelRow(m, i === list.length - 1, false))}
                 </View>
               </View>
             ))}
@@ -174,13 +208,11 @@ export default function ModelSelectSheet({
   );
 }
 
-const { height: SCREEN_H } = Dimensions.get("window");
-
 const styles = StyleSheet.create({
   slideClip: { overflow: "hidden" },
-  subPageScroll: { maxHeight: SCREEN_H * 0.65 },
+  subPageScroll: { flex: 1 },
   page: { width: "100%" },
-  pageAbsolute: { position: "absolute", top: 0, left: 0, right: 0 },
+  pageAbsolute: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -189,34 +221,22 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   title: { fontSize: 16 },
-  sectionLabel: {
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    paddingHorizontal: 18,
-    marginBottom: 6,
-  },
+  sectionHead: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 20, marginBottom: 8 },
+  sectionTitle: { fontSize: 15 },
+  sectionNote: { flex: 1, fontSize: 12.5 },
   group: {
     marginHorizontal: 14,
     borderRadius: 16,
     marginBottom: 14,
     overflow: "hidden",
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  rowTitleLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 13, paddingHorizontal: 16 },
+  rowText: { flex: 1, minWidth: 0 },
   rowTitle: { fontSize: 15 },
-  rowSubtitle: { fontSize: 13, marginTop: 2 },
-  badge: {
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  badgeText: { fontSize: 10, fontWeight: "700" },
+  rowSubtitle: { fontSize: 13, lineHeight: 18, marginTop: 2 },
+  level: { width: 76, alignItems: "center", gap: 3 },
+  levelText: { fontSize: 11.5, textAlign: "center" },
+  tick: { width: 18, alignItems: "center" },
   navRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -81,7 +81,8 @@ export default function BottomSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const resolvedMaxHeight = maxHeight ?? screenH * 0.85;
+  // a sheet that stands on something (the message bar) never reaches the status bar
+  const resolvedMaxHeight = Math.min(maxHeight ?? screenH * 0.85, screenH - bottomOffset - insets.top - 12);
 
   const sheetStyle = useAnimatedStyle(() => {
     const travel = isTop ? -screenH * 0.6 : screenH * 0.6;

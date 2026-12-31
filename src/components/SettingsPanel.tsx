@@ -29,6 +29,7 @@ import { useSound } from "../context/SoundContext";
 import SecuritySection from "./settings/SecuritySection";
 import { LanguagePickerOverlay } from "./LanguagePicker";
 import ModelSelectSheet from "./ModelSelectSheet";
+import { defaultModel } from "../lib/modelLevels";
 import { useModelsQuery } from "../hooks/useModelsQuery";
 import AccountCard from "./settings/AccountCard";
 import AIBehaviorSection from "./settings/AIBehaviorSection";
@@ -106,7 +107,7 @@ export default function SettingsPanel({
   // الإعدادات، ونفس الكاش (React Query) بيتزامن مع القائمة نفسها.
   const { data: unreadCount } = useUnreadCountQuery();
 
-  if (!defaultModelId && models.length > 0) setDefaultModelId(models[0].id);
+  if (!defaultModelId && models.length > 0) setDefaultModelId(defaultModel(models).id);
   const defaultModelName = models.find((m) => m.id === defaultModelId)?.name ?? "...";
 
   return (
