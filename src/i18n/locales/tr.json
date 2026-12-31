@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat yalnızca parmak izin, yüzün veya ekran kilidinle açılır; sohbetlerin son uygulamalar ekranında gizli kalır.",
   "media_forming_image": "Görsel oluşturuluyor",
   "media_forming_video": "Video oluşturuluyor",
+  "media_share": "Paylaş",
+  "media_download": "İndir",
   "media_save": "Görseli kaydet",
   "security_biometric_lock": "Uygulama kilidi",
   "security_biometric_unavailable": "Bunu kullanmak için telefon ayarlarından parmak izi, yüz veya ekran kilidi (PIN ya da desen) ayarla."

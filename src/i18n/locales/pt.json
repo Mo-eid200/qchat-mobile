@@ -325,6 +325,8 @@
   "security_lock_hint": "O QChat só abre com a sua impressão digital, rosto ou bloqueio de ecrã, e as conversas ficam ocultas nas apps recentes.",
   "media_forming_image": "A criar a imagem",
   "media_forming_video": "A criar o vídeo",
+  "media_share": "Partilhar",
+  "media_download": "Transferir",
   "media_save": "Guardar imagem",
   "security_biometric_lock": "Bloqueio da app",
   "security_biometric_unavailable": "Configure impressão digital, rosto ou bloqueio de ecrã (PIN ou padrão) nas definições do telemóvel para usar isto."

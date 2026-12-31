@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat öffnet sich nur mit Fingerabdruck, Gesicht oder Displaysperre, und deine Chats bleiben in der App-Übersicht verborgen.",
   "media_forming_image": "Bild wird erstellt",
   "media_forming_video": "Video wird erstellt",
+  "media_share": "Teilen",
+  "media_download": "Herunterladen",
   "media_save": "Bild speichern",
   "security_biometric_lock": "App-Sperre",
   "security_biometric_unavailable": "Richte in den Einstellungen deines Handys Fingerabdruck, Gesicht oder eine Displaysperre (PIN oder Muster) ein, um das zu nutzen."

@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat si apre solo con impronta, volto o blocco schermo, e le chat restano nascoste nelle app recenti.",
   "media_forming_image": "Creo l'immagine",
   "media_forming_video": "Creo il video",
+  "media_share": "Condividi",
+  "media_download": "Scarica",
   "media_save": "Salva immagine",
   "security_biometric_lock": "Blocco app",
   "security_biometric_unavailable": "Configura impronta, volto o blocco schermo (PIN o sequenza) nelle impostazioni del telefono per usarlo."

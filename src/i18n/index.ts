@@ -530,6 +530,8 @@ export type TranslationKey =
   | "security_lock_hint"
   | "media_forming_image"
   | "media_forming_video"
+  | "media_share"
+  | "media_download"
   | "media_save";
 
 type TranslationSet = Partial<Record<TranslationKey, string>>;

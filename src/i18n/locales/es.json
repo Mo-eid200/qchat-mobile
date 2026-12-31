@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat solo se abre con tu huella, tu rostro o el bloqueo de pantalla, y tus chats no se ven en las apps recientes.",
   "media_forming_image": "Creando la imagen",
   "media_forming_video": "Creando el vídeo",
+  "media_share": "Compartir",
+  "media_download": "Descargar",
   "media_save": "Guardar imagen",
   "security_biometric_lock": "Bloqueo de la app",
   "security_biometric_unavailable": "Configura una huella, el rostro o un bloqueo de pantalla (PIN o patrón) en los ajustes del teléfono para usarlo."

@@ -510,5 +510,7 @@
   "security_lock_hint": "QChat مش هيفتح غير ببصمتك أو وشك أو قفل الشاشة، ومحادثاتك مش هتبان في شاشة التطبيقات المفتوحة.",
   "media_forming_image": "بتتعمل الصورة",
   "media_forming_video": "بيتعمل الفيديو",
+  "media_share": "مشاركة",
+  "media_download": "تحميل",
   "media_save": "حفظ الصورة"
 }

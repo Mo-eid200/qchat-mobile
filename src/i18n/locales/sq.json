@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat hapet vetëm me gjurmën, fytyrën ose kyçjen e ekranit, dhe bisedat mbeten të fshehura te aplikacionet e fundit.",
   "media_forming_image": "Duke krijuar imazhin",
   "media_forming_video": "Duke krijuar videon",
+  "media_share": "Ndaj",
+  "media_download": "Shkarko",
   "media_save": "Ruaj imazhin",
   "security_biometric_lock": "Kyçja e aplikacionit",
   "security_biometric_unavailable": "Vendos gjurmë gishti, fytyrë ose kyçje ekrani (PIN ose motiv) te cilësimet e telefonit për ta përdorur."

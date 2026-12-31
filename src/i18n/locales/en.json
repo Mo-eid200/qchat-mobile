@@ -510,5 +510,7 @@
   "security_lock_hint": "QChat opens only with your fingerprint, face or screen lock, and your chats stay hidden in the recent-apps view.",
   "media_forming_image": "Creating image",
   "media_forming_video": "Creating video",
+  "media_share": "Share",
+  "media_download": "Download",
   "media_save": "Save image"
 }

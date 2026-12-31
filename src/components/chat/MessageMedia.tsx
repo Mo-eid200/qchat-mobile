@@ -12,9 +12,10 @@ import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
 import type { ChatFile } from "../../types/chat";
+import VideoTile from "./VideoTile";
 
 // Photos, videos and files on a message: images as a tidy grid that fits
-// any phone width, videos and files as tappable cards. Remote items open
+// any phone width, videos as their first frame, files as tappable cards. Remote items open
 // in the in-app browser; local ones (still uploading) just show.
 
 function isRemote(url: string) {
@@ -128,20 +129,7 @@ export default function MessageMedia({
       )}
 
       {videos.map((src, i) => (
-        <Pressable
-          key={`${src}-${i}`}
-          onPress={() => open(src)}
-          style={[styles.card, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}
-          accessibilityRole="button"
-        >
-          <View style={[styles.cardIcon, { backgroundColor: `${colors.accentBlue}22` }]}>
-            <Feather name="play" size={moderateScale(16)} color={colors.accentBlue} />
-          </View>
-          <Text style={[styles.cardText, { fontFamily: fontRegular, color: colors.textPrimary }]} numberOfLines={1}>
-            {t("media_watch_video")}
-          </Text>
-          <Feather name="external-link" size={moderateScale(14)} color={colors.textMuted} />
-        </Pressable>
+        <VideoTile key={`${src}-${i}`} src={src} onOpen={() => open(src, t("media_watch_video"))} />
       ))}
 
       {files.map((f, i) => (

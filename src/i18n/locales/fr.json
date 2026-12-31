@@ -325,6 +325,8 @@
   "security_lock_hint": "QChat ne s'ouvre qu'avec votre empreinte, votre visage ou le verrouillage d'écran, et vos discussions restent masquées dans les apps récentes.",
   "media_forming_image": "Création de l'image",
   "media_forming_video": "Création de la vidéo",
+  "media_share": "Partager",
+  "media_download": "Télécharger",
   "media_save": "Enregistrer l'image",
   "security_biometric_lock": "Verrouillage de l'app",
   "security_biometric_unavailable": "Configurez une empreinte, le visage ou un verrouillage d'écran (code ou schéma) dans les réglages du téléphone pour l'utiliser."

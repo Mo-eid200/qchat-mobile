@@ -1,5 +1,6 @@
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { Platform } from "react-native";
 import { API_BASE_URL } from "./api/authApi";
 
 // =====================================================================
@@ -83,9 +84,33 @@ export async function saveOrShareMedia(url: string, title = "QChat"): Promise<bo
   try {
     const { uri, mime } = await mediaToFile(url);
     if (!(await Sharing.isAvailableAsync())) return false;
-    await Sharing.shareAsync(uri, { mimeType: mime, dialogTitle: title, UTI: mime.startsWith("image/") ? "public.image" : undefined });
+    await Sharing.shareAsync(uri, { mimeType: mime, dialogTitle: title, UTI: mime.startsWith("image/") ? "public.image" : mime.startsWith("video/") ? "public.movie" : undefined });
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Keep a picture or video on the phone. Android asks which folder and puts
+ * the file there; on an iPhone the system sheet has "Save Video" / "Save to
+ * Files". "closed" when the person changed their mind.
+ */
+export async function downloadMedia(url: string): Promise<"saved" | "closed" | "failed"> {
+  if (Platform.OS !== "android") return (await saveOrShareMedia(url)) ? "closed" : "failed";
+  let folder: Directory;
+  try {
+    folder = await Directory.pickDirectoryAsync();
+  } catch {
+    return "closed";
+  }
+  try {
+    const { uri, mime } = await mediaToFile(url);
+    const source = new File(uri);
+    folder.createFile(source.name, mime).write(await source.bytes());
+    return "saved";
+  } catch {
+    // a folder that can't be written to: the share sheet still gets the file out
+    return (await saveOrShareMedia(url)) ? "closed" : "failed";
   }
 }

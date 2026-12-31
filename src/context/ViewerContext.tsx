@@ -9,7 +9,8 @@ import WebView from "react-native-webview";
 import { useColors } from "../constants/colors";
 import { enterFade } from "../lib/motion";
 import SlideModal from "../components/ui/SlideModal";
-import { saveOrShareMedia } from "../lib/media";
+import { useTranslation } from "../i18n/useTranslation";
+import { downloadMedia, saveOrShareMedia } from "../lib/media";
 
 // =====================================================================
 // Everything opens inside the app: photos full screen, and videos,
@@ -42,6 +43,7 @@ video{width:100%;max-height:100%}</style></head>
 export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
+  const { t } = useTranslation();
   const [image, setImage] = useState<string | null>(null);
   const [web, setWeb] = useState<{ url: string; title?: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -118,7 +120,23 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
             <Text style={[styles.webTitle, { color: colors.textPrimary }]} numberOfLines={1}>
               {shown?.title || shown?.url.replace(/^https?:\/\//, "").split(/[?#]/)[0]}
             </Text>
-            <Pressable onPress={() => web && (isVideo(web.url) ? saveOrShareMedia(web.url, "QChat") : Share.share({ url: web.url, message: web.url }))} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
+            {shown && isVideo(shown.url) && (
+              <Pressable
+                onPress={async () => {
+                  if (saving) return;
+                  setSaving(true);
+                  await downloadMedia(shown.url);
+                  setSaving(false);
+                }}
+                hitSlop={10}
+                style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}
+                accessibilityRole="button"
+                accessibilityLabel={t("media_download")}
+              >
+                {saving ? <ActivityIndicator size="small" color={colors.textSecondary} /> : <Feather name="download" size={16} color={colors.textSecondary} />}
+              </Pressable>
+            )}
+            <Pressable accessibilityRole="button" accessibilityLabel={t("media_share")} onPress={() => web && (isVideo(web.url) ? saveOrShareMedia(web.url, "QChat") : Share.share({ url: web.url, message: web.url }))} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
               <Feather name="share" size={16} color={colors.textSecondary} />
             </Pressable>
             <Pressable onPress={() => setWeb(null)} hitSlop={10} style={[styles.headBtn, { backgroundColor: colors.surfaceFloating }]}>
@@ -130,6 +148,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
               source={source as any}
               onLoadEnd={() => setLoading(false)}
               allowsInlineMediaPlayback
+              allowsFullscreenVideo
               mediaPlaybackRequiresUserAction={false}
               setSupportMultipleWindows={false}
               style={{ flex: 1, backgroundColor: colors.bg }}
