@@ -92,9 +92,9 @@ export default function PlansSheet({
   const currentPlanId = kind === "personal" ? sub?.planId ?? null : selectedWorkspace?.planId ?? null;
 
   const allPlans = useMemo(() => plansOfKind(plansQuery.data ?? [], kind), [plansQuery.data, kind]);
-  // Play: free plan stays visible (current-plan context); paid ones only if sold there for this cycle
+  // Play: only the plans sold there for this cycle
   const plans = useMemo(
-    () => (store ? allPlans.filter((p) => (p.monthly_price ?? 0) === 0 ? p.name.toLowerCase() !== "enterprise" : !!store.prices[p.id]?.[cycle]) : allPlans),
+    () => (store ? allPlans.filter((p) => !!store.prices[p.id]?.[cycle]) : allPlans),
     [allPlans, store, cycle]
   );
   const hasYearly = store ? allPlans.some((p) => !!store.prices[p.id]?.yearly) : plans.some((p) => (p.yearly_price ?? 0) > 0);
@@ -272,7 +272,7 @@ export default function PlansSheet({
             {/* Plans */}
             {plansQuery.isLoading || store?.loading ? (
               <ActivityIndicator style={{ marginVertical: 40 }} color={colors.textSecondary} />
-            ) : plansQuery.isError ? (
+            ) : plansQuery.isError || !plans.length ? (
               <Pressable onPress={() => plansQuery.refetch()} style={styles.center}>
                 <Text style={[styles.note, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("plans_load_error")}</Text>
                 <Text style={[styles.retry, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{t("memory_retry")}</Text>
@@ -310,7 +310,7 @@ export default function PlansSheet({
 
                       {!ent && (
                         <Text style={[styles.price, { fontFamily: fontBold, color: colors.textPrimary }]}>
-                          {store ? store.prices[p.id]?.[cycle]?.price ?? t("plans_free") : `$${fmt(price(p))}`}
+                          {store ? store.prices[p.id]?.[cycle]?.price ?? "" : `$${fmt(price(p))}`}
                           <Text style={[styles.per, { fontFamily: fontRegular, color: colors.textMuted }]}>
                             {cycle === "yearly" ? t("plans_per_year") : t("plans_per_month")}
                           </Text>

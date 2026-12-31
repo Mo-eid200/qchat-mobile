@@ -31,9 +31,14 @@ export type CheckoutResult = {
 export const APP_CLIENT = "qchat-mobile";
 export const APP_BILLING_RETURN = "qchat://billing";
 
+/** Plans on offer: paid ones and Enterprise. An account can still be on the
+ *  free allowance, but it is not shown as a plan to choose. */
+export const isOffered = (p: { name: string; monthly_price?: number | null }): boolean =>
+  p.name.toLowerCase() === "enterprise" || Number(p.monthly_price ?? 0) > 0;
+
 export async function getPlans(): Promise<Plan[]> {
   const data = await apiRequest<{ plans: Plan[] }>("/api/v1/billing/plans");
-  return data.plans ?? [];
+  return (data.plans ?? []).filter(isOffered);
 }
 
 export async function getAddonPacks(): Promise<AddonPack[]> {

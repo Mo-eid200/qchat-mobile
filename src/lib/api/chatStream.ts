@@ -175,9 +175,9 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
 
       let res = await send(sessionId);
 
-      if ((res.status === 404 || res.status === 410) && onSessionGone) {
+      if ([403, 404, 410].includes(res.status) && onSessionGone) {
         const body = await res.text().catch(() => "");
-        if (/session (deleted|not found)/i.test(body)) {
+        if (/session (deleted|not found|access denied|does not belong|kind does not match)|agent session is not allowed/i.test(body)) {
           const fresh = await onSessionGone();
           if (fresh) {
             sessionId = fresh;
