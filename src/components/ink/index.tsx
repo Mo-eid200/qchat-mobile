@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.0.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /**
  * OpenQCore living ink in the mobile app.
  *
@@ -9,7 +9,7 @@
  * The drawings are the same files as on the websites (ink-core, ink-symbols).
  */
 import { memo, useEffect, useState } from "react";
-import { type ColorValue, type StyleProp, View, type ViewStyle } from "react-native";
+import { type ColorValue, processColor, type StyleProp, View, type ViewStyle } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { INK_ACCENT, INK_VIEWBOX, inkFrame, inkStill, type InkName, type StateName } from "./ink-draw";
@@ -21,6 +21,15 @@ export type { InkName, StateName } from "./ink-draw";
 /** Drawn frames per second on a phone. */
 const FPS = 20;
 
+/** How strong the wash is under this line: a faint grey line gets a quiet one (as on the web). */
+const strength = (color: ColorValue): number => {
+  const c = processColor(color);
+  if (typeof c !== "number") return 1;
+  const v = c >>> 0;
+  const light = ((0.299 * ((v >> 16) & 255) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255) ** 0.8;
+  return ((v >>> 24) / 255) * Math.min(1, Math.max(0.5, light * 1.05));
+};
+
 export interface InkProps {
   name: InkName;
   size?: number;
@@ -31,7 +40,7 @@ export interface InkProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export const Ink = memo(function Ink({ name, size = 24, color = "#f6f4ef", accent = INK_ACCENT, play = false, style }: InkProps) {
+export const Ink = memo(function Ink({ name, size = 24, color = "#f6f4ef", accent, play = false, style }: InkProps) {
   const calm = useReducedMotion();
   const moving = play && !calm;
   const [seconds, setSeconds] = useState(0);
@@ -51,9 +60,10 @@ export const Ink = memo(function Ink({ name, size = 24, color = "#f6f4ef", accen
   }, [moving, name]);
 
   const layers = (moving ? inkFrame(name, seconds) : null) ?? inkStill(name);
+  const quiet = accent ? 1 : strength(color);
   return (
     <Svg width={size} height={size} viewBox={INK_VIEWBOX} style={style} pointerEvents="none">
-      {layers.map((l, i) => <Path key={i} d={l.d} fill={l.tone === "i" ? color : accent} fillOpacity={l.o} />)}
+      {layers.map((l, i) => <Path key={i} d={l.d} fill={l.tone === "i" ? color : accent ?? INK_ACCENT} fillOpacity={l.tone === "i" ? l.o : l.o * quiet} />)}
     </Svg>
   );
 });

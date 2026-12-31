@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.0.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: from a name to finished layers. */
 import { record, type Layer } from "./ink-core";
 import { ICONS, STATES, isState, moved, type InkName } from "./ink-symbols";
@@ -9,6 +9,8 @@ export type { IconName, InkName, StateName } from "./ink-symbols";
 
 /** OpenQCore lapis: the wash under the ink. */
 export const INK_ACCENT = "#6f9cf5";
+/** The same lapis, as strong as the line over it: a faint grey line gets a quiet wash (CSS). */
+export const INK_ACCENT_SOFT = "oklch(from currentColor 0.699 0.140 262.9 / calc(alpha * clamp(0.5, l * 1.05, 1)))";
 export const INK_VIEWBOX = "-1 -1 26 26";
 /** Seconds of the one-time move of an everyday symbol. */
 export const TOUCH_SECONDS = 0.7;
