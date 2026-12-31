@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** Which of Quark's states to draw for what the server says is happening. */
 import type { StateName } from "./ink-draw";
 

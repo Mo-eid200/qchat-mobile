@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, Ink, planSymbol } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import * as Linking from "expo-linking";
@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";
 import { useBootstrapQuery } from "../../hooks/useBootstrapQuery";
 import { useTranslation } from "../../i18n/useTranslation";
-import { getPlans, plansOfKind, type Cycle, type Plan } from "../../lib/api/billing";
+import { getPlans, planTitle, plansOfKind, type Cycle, type Plan } from "../../lib/api/billing";
 import { useAppFont } from "../../lib/useAppFont";
 
 export type PlansKind = "personal" | "workspace";
@@ -241,7 +241,7 @@ export default function PlansSheet({
                         <Text style={[styles.wsText, { fontFamily: fontSemibold, color: colors.textPrimary }]} numberOfLines={1}>
                           {w.name}
                         </Text>
-                        {!!w.planName && <Text style={[styles.wsPlan, { fontFamily: fontRegular, color: colors.textMuted }]}>{w.planName}</Text>}
+                        {!!w.planName && <Text style={[styles.wsPlan, { fontFamily: fontRegular, color: colors.textMuted }]}>{planTitle(w.planName)}</Text>}
                       </Pressable>
                     );
                   })}
@@ -295,6 +295,7 @@ export default function PlansSheet({
                         on && styles.cardOn,
                       ]}
                     >
+                      <Ink name={planSymbol(p.name)} play size={64} color={colors.textPrimary} style={styles.planInk} />
                       <View style={styles.cardHead}>
                         <Text style={[styles.planName, { fontFamily: fontBold, color: colors.textPrimary }]}>{p.name}</Text>
                         {current ? (
@@ -402,6 +403,7 @@ const styles = StyleSheet.create({
   cardWide: { width: "48.8%" },
   cardOn: { shadowColor: "#fff", shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  planInk: { marginStart: -4, marginBottom: 10 },
   planName: { fontSize: 17 },
   badge: { fontSize: 10.5, letterSpacing: 0.4, textTransform: "uppercase", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: "hidden" },
   badgeCurrent: { color: "#6ee7b7", backgroundColor: "rgba(16,185,129,0.14)" },

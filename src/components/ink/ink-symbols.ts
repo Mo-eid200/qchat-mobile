@@ -1,6 +1,6 @@
-// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: the drawings. See ink-core.ts for the pen. */
-import { D, E, G, K, Ls, O, TAU, W, fade, mix, clamp, ss, trim, up, wag, type Move, type Pt } from "./ink-core";
+import { D, Disc, E, G, K, Ls, O, Star, TAU, W, fade, mix, clamp, ss, trim, up, wag, type Move, type Pt } from "./ink-core";
 
 type Draw = (t: number) => void;
 /** How an everyday symbol moves when it is touched. */
@@ -78,6 +78,10 @@ const quill = (x: number, y: number, deg: number) => G(() => {
 const last = (p: Pt[]) => p[p.length - 1];
 const loop = (t: number, k: number) => (t * k) % 1;
 
+// ── the plans: one core that gains orbits, then cores that work together ──
+const orbit = (deg: number, at: number, r = 10.4, q = 4, w = 0.85) => G(() => { K(O(12, 12, r, q, 0.4, 1.02), w, { raw: true, tip: 0.6 }); Disc(12 + r * Math.cos(at), 12 + q * Math.sin(at), 1.35, true); }, { r: deg });
+const core = (x: number, y: number, r: number) => { Disc(x + r * 0.32, y + r * 0.36, r * 1.12, true); Disc(x, y, r); };
+
 // ── Quark's states: they loop while the work is going on ─────────────────
 export const STATES = {
   thinking: [4, (t) => { const k = ss(0, 0.55, t), o = ss(0.5, 1, t); K(spiral, 1.35, { raw: true, a: o, b: Math.max(0.03, k), tip: 0.2 }); const h: Pt = t < 0.55 ? last(trim(spiral, 0, Math.max(0.03, k))) : [mix(20.4, 12.9, ss(0.55, 1, t)), mix(8, 12, ss(0.55, 1, t)) - 4 * up((t - 0.55) / 0.45)]; D(h[0], h[1], 1.35, true); }],
@@ -118,6 +122,13 @@ export const STATES = {
   done: [1.6, (t) => { const k = ss(0.15, 0.5, t); W(E(12.4, 12.4, 8 * k + 0.01, 7.4 * k + 0.01)); K([[4.6, 12.6], [7.4, 14.8], [10, 18.4], [13.6, 11.8], [21.2, 4.6]], 2.9, { b: Math.max(0.03, ss(0, 0.35, t)), tip: 0.2 }); }],
   failed: [1.2, (t) => G(() => { W(E(12, 12.4, 8.2, 8)); K([[12.4, 4.6], [12.3, 9], [11.9, 14.4]], 3, { tip: 0.5 }); D(11.9, 18.4, 1.6); }, { x: wag(t * 1.4) * 1.6 })],
   blocked: [1.4, (t) => { const y = -1.4 * up(t * 1.6); wbox(6, 12, 12, 7.4); box(4.6, 10.6, 14.8, 10); G(() => K([[7.8, 10.6], [7.6, 6.4], [9.4, 3.4], [12.4, 2.6], [15.4, 3.8], [16.6, 6.8], [16.4, 10.6]], 1.5), { y }); Ls([[12, 14, 12, 17.4]], 1.8); }],
+  // the plans
+  planstarter: [6, (t) => { orbit(-28, t * TAU); core(12, 12, 2.5); }],
+  planpro: [6, (t) => { orbit(-45, t * TAU); orbit(45, Math.PI - t * TAU); core(12, 12, 2.5); }],
+  planelite: [6, (t) => { orbit(90, t * TAU); orbit(-30, t * TAU + 2.1); orbit(30, 4.2 - t * TAU); G(() => { Disc(12.6, 12.7, 2.6, true); Star(12, 12, 5); }, { s: 1 + 0.08 * Math.sin(t * TAU * 2) }); }],
+  planteam: [6, (t) => { const p: Pt[] = [[12, 4.8], [19.2, 17.2], [4.8, 17.2]], a = -TAU / 4 + t * TAU; K(O(12, 13, 8.3), 0.85, { raw: true }); Disc(12 + 8.4 * Math.cos(a), 13 + 8.4 * Math.sin(a), 1.35, true); p.forEach(([x, y]) => core(x, y, 2.3)); }],
+  planbusiness: [8, (t) => { const p = Array.from({ length: 6 }, (_, i): Pt => { const a = (i / 6) * TAU - TAU / 4; return [12 + 9.6 * Math.cos(a), 12 + 9.6 * Math.sin(a)]; }); poly(p, 0.85); p.forEach(([x, y], i) => { if (i % 2 === 0) { Ls([[12, 12, x, y]], 0.8); const k = (t * 2 + i / 6) % 1; Disc(mix(12, x, k), mix(12, y, k), 1.1 * Math.min(1, up(k) * 2) + 0.01, true); } }); core(12, 12, 2.6); p.forEach(([x, y], i) => Disc(x, y, 1.45, i % 2 === 1)); }],
+  planenterprise: [8, (t) => { Disc(12.6, 12.7, 5.4, true); K(O(12, 12, 5.4), 0.95, { raw: true }); K([[7, 10.4], [12, 11.8], [17, 10.2]], 0.7); K([[7.6, 14.8], [12, 16], [16.6, 14.6]], 0.7); K(O(12, 12, 10.3), 0.8, { raw: true }); [0, 1, 2].forEach((i) => { const a = t * TAU + (i / 3) * TAU; Disc(12 + 10.4 * Math.cos(a), 12 + 10.4 * Math.sin(a), 1.4, true); }); }],
 } satisfies Record<string, [number, Draw]>;
 
 // ── everyday symbols: still, and they move once when touched ─────────────
@@ -402,6 +413,13 @@ export const ICONS: Record<IconName, [Draw, Motion]> = I;
 export const STATE_NAMES = Object.keys(STATES) as StateName[];
 export const ICON_NAMES = Object.keys(I) as IconName[];
 export const isState = (n: InkName): n is StateName => Object.prototype.hasOwnProperty.call(STATES, n);
+
+/** The symbol of a plan, by its name; unknown plans get the first one. */
+export const planSymbol = (name?: string | null): StateName => {
+  const n = (name ?? "").toLowerCase();
+  for (const [k, v] of [["enterprise", "planenterprise"], ["business", "planbusiness"], ["team", "planteam"], ["elite", "planelite"], ["pro", "planpro"]] as const) if (n.includes(k)) return v;
+  return "planstarter";
+};
 
 /** The one-time move of an everyday symbol, wrapped around its drawing. */
 export function moved(draw: Draw, m: Motion, t: number): Draw {

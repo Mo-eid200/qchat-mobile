@@ -8,6 +8,7 @@ import { useBilling } from "../../context/BillingContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { useBootstrapQuery } from "../../hooks/useBootstrapQuery";
 import { useTranslation } from "../../i18n/useTranslation";
+import { planTitle } from "../../lib/api/billing";
 import { useAppFont } from "../../lib/useAppFont";
 
 /** The active space's plan in Settings: name, how much is used, renewal, and the buttons to change it. */
@@ -23,7 +24,7 @@ export default function PlanCard() {
 
   const ws = activeWorkspace ? data?.workspaces.find((w) => w.id === activeWorkspace.id) : null;
   const sub = data?.subscription;
-  const planName = (activeWorkspace ? ws?.planName : sub?.planName) || "Free";
+  const planName = planTitle(activeWorkspace ? ws?.planName : sub?.planName);
   const used = Math.max(0, Math.min(100, Math.round((activeWorkspace ? ws?.percentageUsed : sub?.percentageUsed) ?? 0)));
   const balance = activeWorkspace ? ws?.walletBalance ?? 0 : sub?.walletBalance ?? 0;
   const renewsAt = activeWorkspace ? ws?.renewsAt : sub?.renewsAt;

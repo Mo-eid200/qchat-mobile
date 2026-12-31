@@ -1,10 +1,10 @@
-// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: from a name to finished layers. */
 import { record, type Layer } from "./ink-core";
 import { ICONS, STATES, isState, moved, type InkName } from "./ink-symbols";
 
 export type { Layer } from "./ink-core";
-export { ICON_NAMES, STATE_NAMES, isState } from "./ink-symbols";
+export { ICON_NAMES, STATE_NAMES, isState, planSymbol } from "./ink-symbols";
 export type { IconName, InkName, StateName } from "./ink-symbols";
 
 /** OpenQCore lapis: the wash under the ink. */

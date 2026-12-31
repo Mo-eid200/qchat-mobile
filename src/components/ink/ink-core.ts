@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /**
  * OpenQCore living ink: the pen.
  *
@@ -146,6 +146,18 @@ export function D(x: number, y: number, r: number, ac = false) {
   id++;
   const me = id;
   fill(smooth(E(x, y, r, r, 8).map((v, i): Pt => [v[0] + rnd(i + me * 5, seed) * r * 0.2, v[1] + rnd(i + me * 3, seed) * r * 0.2]), 4, true), ac ? "a" : "i");
+}
+
+/** A rounder, calmer dot, for symbols that are shown large. */
+export function Disc(x: number, y: number, r: number, ac = false) {
+  id++;
+  fill(smooth(Array.from({ length: 12 }, (_, i): Pt => { const a = (i / 12) * TAU, k = r * (1 + 0.035 * Math.sin(a * 2 + x)); return [x + k * Math.cos(a), y + k * Math.sin(a)]; }), 5, true), ac ? "a" : "i");
+}
+
+/** A filled four-point star. */
+export function Star(x: number, y: number, r: number, ac = false) {
+  id++;
+  fill(Array.from({ length: 48 }, (_, i): Pt => { const a = (i / 48) * TAU, c = Math.cos(a), n = Math.sin(a); return [x + r * Math.sign(c) * Math.abs(c) ** 2.6, y + r * Math.sign(n) * Math.abs(n) ** 2.6]; }), ac ? "a" : "i");
 }
 
 /** Points of a drawn circle (it overlaps itself a little, like a pen does). */

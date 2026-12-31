@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.0.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /**
  * OpenQCore living ink in the mobile app.
  *
@@ -16,7 +16,7 @@ import { INK_ACCENT, INK_VIEWBOX, inkFrame, inkStill, type InkName, type StateNa
 import { quarkState } from "./quark-states";
 
 export { isRtlText, quarkState } from "./quark-states";
-export type { InkName, StateName } from "./ink-draw";
+export { planSymbol, type InkName, type StateName } from "./ink-draw";
 
 /** Drawn frames per second on a phone. */
 const FPS = 20;
