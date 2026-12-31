@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator, Ink, planSymbol } from "@/components/ink";
+import { Feather, ActivityIndicator, Ink, planSymbol, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import * as Linking from "expo-linking";
@@ -271,7 +271,7 @@ export default function PlansSheet({
 
             {/* Plans */}
             {plansQuery.isLoading || store?.loading ? (
-              <ActivityIndicator style={{ marginVertical: 40 }} color={colors.textSecondary} />
+              <PageLoader style={{ marginVertical: 40 }} color={colors.textPrimary} />
             ) : plansQuery.isError || !plans.length ? (
               <Pressable onPress={() => plansQuery.refetch()} style={styles.center}>
                 <Text style={[styles.note, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("plans_load_error")}</Text>

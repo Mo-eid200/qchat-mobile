@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.2.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: the drawings. See ink-core.ts for the pen. */
 import { D, Disc, E, G, K, Ls, O, Star, TAU, W, fade, mix, clamp, ss, trim, up, wag, type Move, type Pt } from "./ink-core";
 
@@ -122,6 +122,15 @@ export const STATES = {
   done: [1.6, (t) => { const k = ss(0.15, 0.5, t); W(E(12.4, 12.4, 8 * k + 0.01, 7.4 * k + 0.01)); K([[4.6, 12.6], [7.4, 14.8], [10, 18.4], [13.6, 11.8], [21.2, 4.6]], 2.9, { b: Math.max(0.03, ss(0, 0.35, t)), tip: 0.2 }); }],
   failed: [1.2, (t) => G(() => { W(E(12, 12.4, 8.2, 8)); K([[12.4, 4.6], [12.3, 9], [11.9, 14.4]], 3, { tip: 0.5 }); D(11.9, 18.4, 1.6); }, { x: wag(t * 1.4) * 1.6 })],
   blocked: [1.4, (t) => { const y = -1.4 * up(t * 1.6); wbox(6, 12, 12, 7.4); box(4.6, 10.6, 14.8, 10); G(() => K([[7.8, 10.6], [7.6, 6.4], [9.4, 3.4], [12.4, 2.6], [15.4, 3.8], [16.6, 6.8], [16.4, 10.6]], 1.5), { y }); Ls([[12, 14, 12, 17.4]], 1.8); }],
+  // while a page opens: the OpenQCore Q draws itself around its turning heart
+  opening: [3.2, (t) => {
+    const k = ss(0, 0.3, t), out = ss(0.84, 1, t), turn = 360 * t;
+    G(() => { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, b = a + TAU / 6, p = (r: number, q: number): Pt => [11.4 + r * Math.cos(q), 11.2 + r * Math.sin(q)]; K([p(4.9, a), p(4.9, b), p(3, b + 0.16)].flatMap((v, j, l): Pt[] => (j ? [[(l[j - 1][0] + v[0]) / 2, (l[j - 1][1] + v[1]) / 2], v] : [v])), 1.35, { raw: true, ac: true, tip: 0.8 }); } }, { r: turn, s: 0.55 + 0.45 * ss(0, 0.25, t) - 0.45 * out, o: ss(0, 0.16, t) * (1 - out), at: [11.4, 11.2] });
+    K(O(11.4, 11.2, 9, 9, 0.9, 1.01), 2, { raw: true, a: out, b: Math.max(0.03, k), tip: 0.7 });
+    K([[14.4, 14.6], [17.6, 18.2], [21.4, 21.6]], 2.4, { b: ss(0.26, 0.4, t), a: out, tip: 0.7 });
+  }],
+  // at the end of a reply while it is being written
+  penning: [1.8, (t) => { const k = ss(0, 0.86, t), o = ss(0.7, 1, t), at = (u: number): Pt => { const a = u * TAU * 2.5; return [2 + u * 12 - 0.9 * Math.sin(a), 21 - 1.9 * (1 - Math.cos(a))]; }; const p = Array.from({ length: 48 }, (_, i) => at(i / 47)); K(p, 1.25, { raw: true, a: o, b: Math.max(0.04, k), tip: 0.4 }); const b = ss(0.86, 1, t), h = at(k), z = at(0); quill(mix(h[0], z[0], b), mix(h[1], z[1], b) - 2 * up(b), 2 + 5 * Math.sin(k * TAU * 2.5)); }],
   // the plans
   planstarter: [6, (t) => { orbit(-28, t * TAU); core(12, 12, 2.5); }],
   planpro: [6, (t) => { orbit(-45, t * TAU); orbit(45, Math.PI - t * TAU); core(12, 12, 2.5); }],

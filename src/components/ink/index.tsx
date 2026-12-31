@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.1.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.2.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /**
  * OpenQCore living ink in the mobile app.
  *
@@ -81,6 +81,15 @@ export function ActivityIndicator({ size = "small", color, style }: { size?: "sm
   return (
     <View style={[{ alignItems: "center", justifyContent: "center" }, style]} accessibilityRole="progressbar">
       <Ink name="thinking" play size={px} color={color} />
+    </View>
+  );
+}
+
+/** A screen or a sheet on its way: the OpenQCore Q in ink. */
+export function PageLoader({ size = 64, color = "#f6f4ef", style }: { size?: number; color?: ColorValue; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ alignItems: "center", justifyContent: "center" }, style]} accessibilityRole="progressbar">
+      <Ink name="opening" play size={size} color={color} accent="#d4af37" />
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
@@ -92,7 +92,7 @@ export function WhatsNewSheet({ visible, onClose }: { visible: boolean; onClose:
   return (
     <Sheet visible={visible} title={t("whatsnew_title")} subtitle={t("whatsnew_sub")} onClose={onClose}>
       {q.isLoading ? (
-        <ActivityIndicator style={{ marginTop: 30 }} color={colors.textSecondary} />
+        <PageLoader style={{ marginTop: 30 }} color={colors.textPrimary} />
       ) : q.isError ? (
         <Pressable onPress={() => q.refetch()} style={{ alignItems: "center", paddingVertical: 30 }}>
           <Note text={t("error_generic")} />

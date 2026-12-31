@@ -1,4 +1,4 @@
-import { Feather } from "@/components/ink";
+import { Feather, Ink } from "@/components/ink";
 import { select, tap } from "../../lib/haptics";
 import { PressableScale } from "../../lib/motion";
 import * as Clipboard from "expo-clipboard";
@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, Share, StyleSheet, View } from "react-native";
 import { Text } from "../ui/AppText";
 import { moderateScale, verticalScale } from "react-native-size-matters";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
@@ -290,9 +289,9 @@ export default function AssistantMessage({
           <View style={styles.textCol}>
             <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
           </View>
-          {streaming && <TypingCursor />}
         </View>
       )}
+      {streaming && !!displayText && <WritingPen flip={isArabic} />}
       {!!clarify && <ClarifyQuestions card={clarify} answered={answered} onAnswer={onAnswer} />}
 
       {isLong && (
@@ -335,17 +334,14 @@ export default function AssistantMessage({
   );
 }
 
-function TypingCursor() {
+/** The pen under the last line while the reply is being written; it faces the way the text runs. */
+function WritingPen({ flip }: { flip: boolean }) {
   const colors = useColors();
-  const opacity = useSharedValue(1);
-
-  useEffect(() => {
-    opacity.value = withRepeat(withTiming(0.15, { duration: 500, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, []);
-
-  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
-
-  return <Animated.View style={[styles.cursor, { backgroundColor: colors.textPrimary }, style]} />;
+  return (
+    <View style={[styles.pen, flip ? styles.penFlip : null]}>
+      <Ink name="penning" play size={moderateScale(28)} color={colors.textPrimary} />
+    </View>
+  );
 }
 
 function ActionIcon({
@@ -397,15 +393,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
   },
-  // the reply takes the full width; the typing cursor sits after it
   textCol: { flex: 1, minWidth: 0 },
-  cursor: {
-    width: moderateScale(7),
-    height: moderateScale(15),
-    marginBottom: moderateScale(3),
-    marginLeft: moderateScale(2),
-    borderRadius: 1,
-  },
+  pen: { marginTop: moderateScale(2), alignSelf: "flex-start" },
+  penFlip: { alignSelf: "flex-end", transform: [{ scaleX: -1 }] },
   showMore: {
     fontSize: moderateScale(13),
     marginTop: verticalScale(4),

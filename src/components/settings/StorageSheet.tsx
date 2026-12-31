@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
@@ -220,7 +220,7 @@ export default function StorageSheet({
       {/* ── usage ─────────────────────────────────────────────── */}
       <View style={[styles.card, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>
         {usage.isLoading || !u ? (
-          <ActivityIndicator color={colors.textMuted} style={{ paddingVertical: 18 }} />
+          <PageLoader size={48} color={colors.textPrimary} style={{ paddingVertical: 14 }} />
         ) : (
           <>
             <Text style={{ fontFamily: fontBold, fontSize: 26, color: colors.textPrimary }}>
@@ -314,7 +314,7 @@ export default function StorageSheet({
 
       {/* ── files ─────────────────────────────────────────────── */}
       {files.isLoading ? (
-        <ActivityIndicator color={colors.textMuted} style={{ paddingVertical: 30 }} />
+        <PageLoader color={colors.textPrimary} style={{ paddingVertical: 30 }} />
       ) : files.isError ? (
         <Text style={[styles.empty, { fontFamily: fontRegular, color: colors.destructive }]}>
           {(files.error as any)?.message || t("error_generic")}

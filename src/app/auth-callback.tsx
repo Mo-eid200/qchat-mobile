@@ -1,4 +1,4 @@
-import { ActivityIndicator } from "@/components/ink";
+import { PageLoader } from "@/components/ink";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
@@ -41,7 +41,7 @@ export default function AuthCallback() {
 
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}>
-      <ActivityIndicator color={colors.textSecondary} />
+      <PageLoader size={84} color={colors.textPrimary} />
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import { exitFade, glide, stagger } from "../../lib/motion";
@@ -187,7 +187,7 @@ export default function MemoryManagerSheet({
           ) : null}
 
           {memory.isLoading ? (
-            <ActivityIndicator style={{ marginTop: verticalScale(24) }} color={colors.textSecondary} />
+            <PageLoader style={{ marginTop: verticalScale(24) }} color={colors.textPrimary} />
           ) : memory.isError ? (
             <View style={styles.center}>
               <Text style={[styles.empty, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("memory_load_error")}</Text>

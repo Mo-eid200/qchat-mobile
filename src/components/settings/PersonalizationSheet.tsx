@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
@@ -121,7 +121,7 @@ export default function PersonalizationSheet({ visible, onClose }: { visible: bo
         </View>
 
         {settings.isLoading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
+          <PageLoader style={{ marginTop: 40 }} color={colors.textPrimary} />
         ) : (
           <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
             <Animated.View entering={enterUp(60)} style={inner}>

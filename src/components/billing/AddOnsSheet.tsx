@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
@@ -54,7 +54,7 @@ export default function AddOnsSheet({
           <View style={[styles.inner, width >= 700 && { maxWidth: 640 }]}>
             {error && <Text style={[styles.error, { fontFamily: fontRegular, color: colors.destructive }]}>{error}</Text>}
             {packs.isLoading || store?.loading ? (
-              <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
+              <PageLoader style={{ marginTop: 40 }} color={colors.textPrimary} />
             ) : (
               (packs.data ?? []).filter((p) => !store || !!store.prices[p.id]).map((p, i) => (
                 <Animated.View key={p.id} entering={stagger(i)} style={[styles.row, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>

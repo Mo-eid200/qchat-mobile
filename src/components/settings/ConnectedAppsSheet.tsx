@@ -1,4 +1,4 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
@@ -124,7 +124,7 @@ export default function ConnectedAppsSheet({ visible, onClose }: { visible: bool
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
           <View style={inner}>
             {plugins.isLoading ? (
-              <ActivityIndicator style={{ marginTop: 40 }} color={colors.textSecondary} />
+              <PageLoader style={{ marginTop: 40 }} color={colors.textPrimary} />
             ) : plugins.isError ? (
               <Pressable onPress={() => plugins.refetch()} style={{ alignItems: "center", paddingVertical: 30 }}>
                 <Text style={[styles.desc, { fontFamily: fontRegular, color: colors.textMuted }]}>{t("error_generic")}</Text>
