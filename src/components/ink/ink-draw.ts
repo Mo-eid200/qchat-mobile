@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.2.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.2.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: from a name to finished layers. */
 import { record, type Layer } from "./ink-core";
 import { ICONS, STATES, isState, moved, type InkName } from "./ink-symbols";

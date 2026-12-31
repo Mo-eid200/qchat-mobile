@@ -1,4 +1,4 @@
-// OpenQCore symbols v1.2.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
+// OpenQCore symbols v1.2.1. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /** OpenQCore living ink: the drawings. See ink-core.ts for the pen. */
 import { D, Disc, E, G, K, Ls, O, Star, TAU, W, fade, mix, clamp, ss, trim, up, wag, type Move, type Pt } from "./ink-core";
 

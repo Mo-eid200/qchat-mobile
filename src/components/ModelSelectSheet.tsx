@@ -120,7 +120,11 @@ export default function ModelSelectSheet({
       >
         {short ? <Ink name={SYMBOL[level]} size={24} color={colors.textPrimary} /> : null}
         <View style={styles.rowText}>
-          <Text style={[styles.rowTitle, align, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{m.name}</Text>
+          <View style={[styles.rowTitleLine, across]}>
+            <Text style={[styles.rowTitle, { fontFamily: fontSemibold, color: colors.textPrimary }]}>{m.name}</Text>
+            {/* the version, as set in the catalog */}
+            <Text style={[styles.version, { fontFamily: fontRegular, color: colors.textMuted }]}>{m.generationLabel}</Text>
+          </View>
           <Text style={[styles.rowSubtitle, align, { fontFamily: fontRegular, color: colors.textMuted }]}>
             {copy.model(m.id, m.description)}
           </Text>
@@ -232,7 +236,9 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 13, paddingHorizontal: 16 },
   rowText: { flex: 1, minWidth: 0 },
+  rowTitleLine: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 8 },
   rowTitle: { fontSize: 15 },
+  version: { fontSize: 12 },
   rowSubtitle: { fontSize: 13, lineHeight: 18, marginTop: 2 },
   level: { width: 76, alignItems: "center", gap: 3 },
   levelText: { fontSize: 11.5, textAlign: "center" },
