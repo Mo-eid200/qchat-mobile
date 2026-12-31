@@ -1,10 +1,10 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, ActivityIndicator } from "@/components/ink";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type TextInputProps } from "react-native";
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type TextInputProps } from "react-native";
 import { Text, TextInput } from "../components/ui/AppText";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

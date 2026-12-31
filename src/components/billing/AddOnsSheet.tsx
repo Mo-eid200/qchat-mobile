@@ -1,10 +1,10 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, ActivityIndicator } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
 import { stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "../ui/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";

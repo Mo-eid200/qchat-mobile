@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Animated from "react-native-reanimated";
 import { enterFade, enterUp, exitFade, useIsNew } from "../../lib/motion";
 import { FlatList, Pressable, StyleSheet } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import type { ChatMessage } from "../../types/chat";

@@ -12,7 +12,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@/components/ink";
 
 type OrbState = "listening" | "processing" | "speaking";
 

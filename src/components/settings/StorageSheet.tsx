@@ -1,8 +1,8 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, ActivityIndicator } from "@/components/ink";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "../ui/AppText";
 import { useColors } from "../../constants/colors";
 import { useAccent } from "../../context/AccentContext";

@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import { useViewer } from "../../context/ViewerContext";
 import { useBilling } from "../../context/BillingContext";
 import * as Linking from "expo-linking";

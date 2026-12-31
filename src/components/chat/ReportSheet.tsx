@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, ActivityIndicator } from "@/components/ink";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";

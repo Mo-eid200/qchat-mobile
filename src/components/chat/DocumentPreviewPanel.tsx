@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { Modal, Pressable, StyleSheet, View } from "react-native";

@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import Animated from "react-native-reanimated";
 import { enterUp, glide } from "../../lib/motion";
 import { Pressable, StyleSheet, View } from "react-native";

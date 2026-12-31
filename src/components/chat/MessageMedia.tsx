@@ -1,8 +1,8 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, ActivityIndicator } from "@/components/ink";
 import { useViewer } from "../../context/ViewerContext";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { saveOrShareMedia } from "../../lib/media";
 import { tap } from "../../lib/haptics";

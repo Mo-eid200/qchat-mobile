@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import React from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { Text } from "../ui/AppText";

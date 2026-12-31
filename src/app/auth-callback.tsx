@@ -1,6 +1,7 @@
+import { ActivityIndicator } from "@/components/ink";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { useColors } from "../constants/colors";
 import { setStoredToken } from "../lib/api/authStorage";
 import { queryClient } from "../lib/queryClient";

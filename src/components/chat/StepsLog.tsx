@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, QuarkState, isRtlText } from "@/components/ink";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "../ui/AppText";
 import { Image } from "expo-image";
 import { moderateScale } from "react-native-size-matters";
@@ -46,12 +46,12 @@ export default function StepsLog({ steps }: { steps: ChatStep[] }) {
   const head = headStep(steps);
   const sources = steps.flatMap((s) => s.sources ?? []);
   const uniq = sources.filter((s, i) => sources.findIndex((x) => x.url === s.url) === i);
-  const rtl = isArabicText(head.label);
+  const rtl = isRtlText(head.label);
   const running = steps.some((s) => s.state === "running");
 
   const icon = (s: ChatStep, color: string) =>
     s.state === "running" ? (
-      <ActivityIndicator size="small" color={color} style={{ transform: [{ scale: 0.7 }] }} />
+      <QuarkState tool={s.tool} kind={s.kind} size={moderateScale(20)} color={colors.textPrimary} />
     ) : (
       <Feather name={s.state === "error" ? "alert-circle" : s.state === "blocked" ? "slash" : KIND_ICON[s.kind] ?? "check"} size={moderateScale(13)} color={color} />
     );

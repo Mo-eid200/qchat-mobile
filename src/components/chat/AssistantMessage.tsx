@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/ink";
 import { select, tap } from "../../lib/haptics";
 import { PressableScale } from "../../lib/motion";
 import * as Clipboard from "expo-clipboard";
