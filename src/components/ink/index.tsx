@@ -1,3 +1,4 @@
+// OpenQCore symbols v1.0.0. This file comes from the openqcore-symbols library: change it there, then run its sync.
 /**
  * OpenQCore living ink in the mobile app.
  *
