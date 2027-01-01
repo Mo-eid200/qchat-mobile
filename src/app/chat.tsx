@@ -44,6 +44,8 @@ import { ringOf } from "../lib/api/usage";
 import { useBilling } from "../context/BillingContext";
 
 const SETTINGS_SOURCE = require("../../assets/setting.png");
+/** the drawn height of both side-tab marks: the Q and the settings sheet match */
+const TAB_MARK = 26;
 
 export default function ChatScreen() {
   const router = useRouter();
@@ -519,7 +521,7 @@ export default function ChatScreen() {
           compact={hasSession && messages.length > 0}
           disabled={openSide === "right"}
           onOpenChange={(open) => setOpenSide(open ? "left" : null)}
-          icon={<QMark size={27} onLight={scheme === "light"} />}
+          icon={<QMark size={TAB_MARK} onLight={scheme === "light"} />}
           panelContent={
             <ConversationsPanel
               bottomInset={footerHeight}
@@ -533,7 +535,7 @@ export default function ChatScreen() {
 
         <LiquidEdgeTab
           side="right"
-          iconSize={22}
+          iconSize={32}
           waveScale={2.0}
           curveHeight={80}
           bottomInset={footerHeight}
@@ -611,5 +613,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  logoIconRight: { width: 18, height: 18 },
+  // setting.png has clear space round the drawing (302x432 of 512x512); this size and
+  // nudge make the drawing itself TAB_MARK high and centred, like the Q
+  logoIconRight: { width: TAB_MARK * 1.1852, height: TAB_MARK * 1.1852, transform: [{ translateX: 0.00 }, { translateY: -0.48 }] },
 });
