@@ -18,8 +18,10 @@ import Animated, {
 // `size` is the Q's size; `glow` turns the breathing glow on.
 
 const GOLD = ["#fff3d6", "#f5c563", "#c8891f"] as const;
+/** on a light background: the same gold, deeper, so the top of the Q shows */
+const GOLD_DEEP = ["#e9b04a", "#cf8f1e", "#9a6108"] as const;
 
-export function GoldQ({ size = 26, glow = true }: { size?: number; glow?: boolean }) {
+export function GoldQ({ size = 26, glow = true, onLight = false }: { size?: number; glow?: boolean; onLight?: boolean }) {
   // a serif Q needs ~1.45× its size to show its tail without clipping
   const boxH = Math.round(size * 1.45);
   const boxW = Math.round(size * 0.86);
@@ -62,7 +64,7 @@ export function GoldQ({ size = 26, glow = true }: { size?: number; glow?: boolea
         style={{ width: boxW, height: boxH }}
         maskElement={<Text style={[styles.q, { fontSize: size, lineHeight: boxH, width: boxW, color: "#000" }]}>Q</Text>}
       >
-        <LinearGradient colors={GOLD} start={{ x: 0, y: 0.1 }} end={{ x: 0, y: 0.85 }} style={{ width: boxW, height: boxH }} />
+        <LinearGradient colors={onLight ? GOLD_DEEP : GOLD} start={{ x: 0, y: 0.1 }} end={{ x: 0, y: 0.85 }} style={{ width: boxW, height: boxH }} />
       </MaskedView>
     </View>
   );
@@ -73,16 +75,18 @@ export function GoldQLogo({
   chatColor = "rgba(255,255,255,0.9)",
   gap,
   glow = true,
+  onLight = false,
 }: {
   size?: number;
   chatColor?: string;
   gap?: number;
   glow?: boolean;
+  onLight?: boolean;
 }) {
   const boxH = Math.round(size * 1.45);
   return (
     <View style={styles.row} accessibilityRole="header" accessibilityLabel="QChat">
-      <GoldQ size={size} glow={glow} />
+      <GoldQ size={size} glow={glow} onLight={onLight} />
       <Text
         style={[
           styles.chat,

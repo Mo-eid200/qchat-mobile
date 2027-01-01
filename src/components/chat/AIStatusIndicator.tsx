@@ -2,10 +2,12 @@ import { isArabicText } from "../../lib/fonts";
 import { QuarkState } from "@/components/ink";
 import Animated from "react-native-reanimated";
 import { enterFade } from "../../lib/motion";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Text } from "../ui/AppText";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
+import { useTheme } from "../../context/ThemeContext";
+import { QMark } from "../QMark";
 import { useTranslation } from "../../i18n/useTranslation";
 import type { TranslationKey } from "../../i18n";
 import { useAppFont } from "../../lib/useAppFont";
@@ -20,8 +22,6 @@ const STAGE_KEY: Record<AIStage, TranslationKey> = {
   writing: "ai_stage_writing",
 };
 
-const LOGO_SOURCE = require("../../../assets/corelogo.png");
-
 // 🔧 عنصر واحد موحّد -- مش متكرر تحت كل رسالة. بيتلصق آخر حاجة في
 // المحادثة بس، وليه حالتين: pending (اللوجو بيتحرك + اسم المرحلة)
 // أو مستقر (اللوجو ثابت + جملة التنويه) لما الرد يخلص.
@@ -33,6 +33,7 @@ export default function AIStatusIndicator({
   detail?: string;
 }) {
   const colors = useColors();
+  const { scheme } = useTheme();
   const { t } = useTranslation();
   const fontRegular = useAppFont("regular");
 
@@ -50,7 +51,7 @@ export default function AIStatusIndicator({
 
   return (
     <View style={styles.row}>
-      <Image source={LOGO_SOURCE} style={styles.staticLogo} resizeMode="contain" />
+      <QMark size={moderateScale(17)} onLight={scheme === "light"} />
       <Text
         style={[styles.label, styles.disclaimerText, { fontFamily: isArabicText(t("ai_disclaimer")) ? fontRegular : "PTSerif_400Regular", color: colors.textDisabled }]}
       >
@@ -67,10 +68,6 @@ const styles = StyleSheet.create({
     gap: moderateScale(6),
     paddingVertical: moderateScale(6),
     paddingHorizontal: moderateScale(8),
-  },
-  staticLogo: {
-    width: moderateScale(18),
-    height: moderateScale(18),
   },
   label: {
     fontSize: moderateScale(13.5),
