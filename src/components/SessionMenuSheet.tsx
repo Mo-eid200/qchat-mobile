@@ -1,7 +1,7 @@
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "./ui/AppText";
-import { Feather } from "@/components/ink";
+import { StyleSheet } from "react-native";
+
 import { useColors } from "../constants/colors";
 import { useTranslation } from "../i18n/useTranslation";
 import { useAppFont } from "../lib/useAppFont";

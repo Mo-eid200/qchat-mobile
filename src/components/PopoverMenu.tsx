@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Dimensions, Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   runOnJS,
   useSharedValue,
@@ -10,7 +10,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useColors } from "../constants/colors";
 
-const { width: SCREEN_W } = Dimensions.get("window");
 const EDGE_MARGIN = 12;
 const GAP_FROM_ANCHOR = 6;
 
@@ -30,6 +29,7 @@ export default function PopoverMenu({
   children: React.ReactNode;
 }) {
   const colors = useColors();
+  const { width: screenW } = useWindowDimensions();
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.92);
 
@@ -57,7 +57,7 @@ export default function PopoverMenu({
   if (!anchor) return null;
 
   let left = anchor.x + anchor.width - width;
-  left = Math.max(EDGE_MARGIN, Math.min(left, SCREEN_W - width - EDGE_MARGIN));
+  left = Math.max(EDGE_MARGIN, Math.min(left, screenW - width - EDGE_MARGIN));
   const top = anchor.y + anchor.height + GAP_FROM_ANCHOR;
 
   return (

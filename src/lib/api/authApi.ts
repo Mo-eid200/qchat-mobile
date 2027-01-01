@@ -1,4 +1,5 @@
 import { appCheckHeaders } from "../security/appCheck";
+import { getUiLanguage, uiText } from "./client";
 
 export const API_BASE_URL = "https://api.openqcore.com";
 
@@ -18,11 +19,16 @@ export class MfaRequiredError extends Error {
 }
 
 async function authFetch(path: string, body: object, extraHeaders: Record<string, string> = {}) {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...extraHeaders },
-    body: JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-UI-Language": getUiLanguage(), ...extraHeaders },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(uiText("err_network"));
+  }
 
   const data = await res.json().catch(() => ({}));
 
@@ -33,8 +39,16 @@ async function authFetch(path: string, body: object, extraHeaders: Record<string
   }
 
   if (!res.ok) {
+    const sent = data?.error?.message || data?.detail?.message || data?.detail;
+    const code = data?.error?.code || data?.detail?.code;
+    // the everyday answers in the app's language; anything else as the server says it
     const message =
-      data?.error?.message || data?.detail?.message || data?.detail || "Authentication failed";
+      code === "INVALID_MFA_CODE" ? uiText("err_code_wrong")
+      : path.endsWith("/auth/login") && /incorrect email or password/i.test(String(sent)) ? uiText("err_signin_wrong")
+      : path.endsWith("/auth/register") && /already exists/i.test(String(sent)) ? uiText("err_account_exists")
+      : res.status >= 500 ? uiText("err_service")
+      : typeof sent === "string" && sent ? sent
+      : uiText("error_generic");
     throw new Error(message);
   }
 

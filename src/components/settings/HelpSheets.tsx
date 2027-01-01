@@ -1,8 +1,9 @@
-import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator, PageLoader } from "@/components/ink";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
-import { Text, TextInput } from "../ui/AppText";
+import { Platform, StyleSheet } from "react-native";
+import { TextInput } from "../ui/AppText";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WebView from "react-native-webview";

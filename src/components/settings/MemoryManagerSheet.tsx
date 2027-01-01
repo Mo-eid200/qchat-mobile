@@ -1,11 +1,11 @@
-import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import { exitFade, glide, stagger } from "../../lib/motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useMemo } from "react";
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, View, Platform } from "react-native";
-import { Text } from "../ui/AppText";
+import { Alert, Modal, ScrollView, StyleSheet, Switch, Platform } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -135,11 +135,10 @@ export default function MemoryManagerSheet({
 
   return (
     <SlideModal visible={visible} onRequestClose={onClose}>
-      <View style={[styles.wrap, { paddingTop: Platform.OS === "android" ? insets.top : 0, backgroundColor: colors.bg }]}>
+      <View style={[styles.wrap, { paddingTop: Platform.OS === "android" ? insets.top + 10 : 14, backgroundColor: colors.bg }]}>
         <View style={styles.header}>
           <BackButton onPress={onClose} />
           <Text style={[styles.headerTitle, { fontFamily: fontBold, color: colors.textPrimary }]}>{t("memory_header_title")}</Text>
-          <View style={{ width: 30 }} />
         </View>
 
         <ScrollView
@@ -231,12 +230,12 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: moderateScale(12),
-    paddingBottom: verticalScale(10),
+    gap: 14,
+    paddingHorizontal: moderateScale(14),
+    paddingBottom: 16,
   },
   backBtn: { width: 30, height: 30, alignItems: "flex-start", justifyContent: "center" },
-  headerTitle: { fontSize: moderateScale(16) },
+  headerTitle: { flex: 1, fontSize: 24, lineHeight: 34 },
   card: {
     flexDirection: "row",
     alignItems: "center",

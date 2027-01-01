@@ -1,3 +1,5 @@
+import type { LangCode } from "../../context/LanguageContext";
+import { getT, type TranslationKey } from "../../i18n";
 import { API_BASE_URL } from "./authApi";
 import { endSession, getStoredToken, renewSession } from "./authStorage";
 
@@ -16,6 +18,9 @@ export function setUiLanguage(code: string) {
 export function getUiLanguage() {
   return uiLanguage;
 }
+
+/** A text in the app's language, for errors made outside a screen. */
+export const uiText = (key: TranslationKey) => getT(uiLanguage as LangCode)(key);
 
 export type Scope = { workspaceId?: string | null; agentId?: string | null };
 
@@ -67,9 +72,9 @@ export function readApiError(raw: string, status = 0): ApiError {
   }
   if (!message) {
     message =
-      status === 401 ? "Your session has ended. Please sign in again."
-      : status >= 500 ? "The service is having a problem. Please try again in a moment."
-      : "Something went wrong. Please try again.";
+      status === 401 ? uiText("err_session_ended")
+      : status >= 500 ? uiText("err_service")
+      : uiText("error_generic");
   }
   return new ApiError(message, status, code);
 }
@@ -99,7 +104,7 @@ export async function apiRequest<T = any>(path: string, opts: RequestOptions = {
 
 async function apiRequestOnce<T = any>(path: string, opts: RequestOptions = {}): Promise<T> {
   const token = opts.token ?? (await getStoredToken());
-  if (!token) throw new ApiError("Please sign in again.", 401, "NO_TOKEN");
+  if (!token) throw new ApiError(uiText("err_signin_again"), 401, "NO_TOKEN");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30000);
@@ -118,8 +123,8 @@ async function apiRequestOnce<T = any>(path: string, opts: RequestOptions = {}):
     return (text ? JSON.parse(text) : {}) as T;
   } catch (e: any) {
     if (e instanceof ApiError) throw e;
-    if (e?.name === "AbortError") throw new ApiError("The request took too long. Check your connection.", 0, "TIMEOUT");
-    throw new ApiError("No connection. Check your internet and try again.", 0, "NETWORK");
+    if (e?.name === "AbortError") throw new ApiError(uiText("err_timeout"), 0, "TIMEOUT");
+    throw new ApiError(uiText("err_network"), 0, "NETWORK");
   } finally {
     clearTimeout(timer);
   }

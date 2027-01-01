@@ -1,11 +1,12 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import Animated from "react-native-reanimated";
 import { enterUp } from "../../lib/motion";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Text, TextInput } from "../ui/AppText";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
+import { TextInput } from "../ui/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";

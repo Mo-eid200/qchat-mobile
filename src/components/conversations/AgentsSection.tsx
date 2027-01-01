@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { View, Pressable, Text } from "@/components/ui/Dir";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useAppFont } from "../../lib/useAppFont";
 import { useAgentRuntime } from "../../context/AgentRuntimeContext";

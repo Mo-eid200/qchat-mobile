@@ -1,6 +1,5 @@
-import { Feather } from "@/components/ink";
-import { StyleSheet, View } from "react-native";
-import { Text } from "./ui/AppText";
+import { View, Text, Feather } from "@/components/ui/Dir";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
 import { useBilling } from "../context/BillingContext";

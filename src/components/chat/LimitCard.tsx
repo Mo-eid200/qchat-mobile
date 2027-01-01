@@ -1,13 +1,11 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import { PressableScale } from "../../lib/motion";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
 import { useAppFont } from "../../lib/useAppFont";
-
 import { useBilling } from "../../context/BillingContext";
 
 /**

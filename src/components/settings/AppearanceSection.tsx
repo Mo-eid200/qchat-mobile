@@ -1,7 +1,6 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
@@ -162,21 +161,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   swatchTouch: {
-    padding: moderateScale(2),
+    padding: moderateScale(0.5),
   },
   swatchRing: {
-    width: moderateScale(30),
-    height: moderateScale(30),
-    borderRadius: moderateScale(15),
+    width: moderateScale(28),
+    height: moderateScale(28),
+    borderRadius: moderateScale(14),
     borderWidth: 2,
     borderColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   swatchDot: {
-    width: moderateScale(24),
-    height: moderateScale(24),
-    borderRadius: moderateScale(12),
+    width: moderateScale(22),
+    height: moderateScale(22),
+    borderRadius: moderateScale(11),
     alignItems: "center",
     justifyContent: "center",
   },

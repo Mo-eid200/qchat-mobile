@@ -1,6 +1,6 @@
+import { View, Text } from "@/components/ui/Dir";
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useAppFont } from "../../lib/useAppFont";

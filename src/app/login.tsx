@@ -1,11 +1,12 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator } from "@/components/ink";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type TextInputProps } from "react-native";
-import { Text, TextInput } from "../components/ui/AppText";
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, type TextInputProps } from "react-native";
+import { TextInput } from "../components/ui/AppText";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -92,7 +93,7 @@ const Field = forwardRef<TextInput, TextInputProps & { icon: keyof typeof Feathe
   const [hidden, setHidden] = useState(true);
   return (
     <View style={[styles.field, focused && styles.fieldFocused]}>
-      <Feather name={icon} size={17} color={focused ? GOLD : "rgba(255,255,255,0.38)"} />
+      <View style={styles.fieldIcon}><Feather name={icon} size={17} color={focused ? GOLD : "rgba(255,255,255,0.38)"} /></View>
       <TextInput
         ref={ref}
         placeholderTextColor="rgba(255,255,255,0.32)"
@@ -563,7 +564,7 @@ export default function LoginScreen() {
                 </View>
 
                 <View style={styles.switchRow}>
-                  <Text style={[styles.switchText, { fontFamily: fontRegular }]}>{isSignin ? t("no_account") : t("have_account")} </Text>
+                  <Text style={[styles.switchText, { fontFamily: fontRegular }]}>{isSignin ? t("no_account") : t("have_account")}</Text>
                   <Pressable onPress={() => switchMode(isSignin ? "signup" : "signin")} hitSlop={8}>
                     <Text style={[styles.switchLink, { fontFamily: fontBold }]}>{isSignin ? t("sign_up") : t("sign_in")}</Text>
                   </Pressable>
@@ -640,8 +641,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   fieldFocused: { borderColor: "rgba(245,197,99,0.55)", backgroundColor: "#16150f" },
+  fieldIcon: { width: 18, flexShrink: 0, alignItems: "center" },
   fieldInput: {
     flex: 1,
+    minWidth: 0,
     height: "100%",
     color: "#f3f1ec",
     fontSize: 15.5,
@@ -703,7 +706,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   infoText: { flex: 1, color: "#bbf7d0", fontSize: 13, lineHeight: 19 },
-  switchRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 22, flexWrap: "wrap" },
+  switchRow: { flexDirection: "row", columnGap: 5, justifyContent: "center", alignItems: "center", marginTop: 22, flexWrap: "wrap" },
   switchText: { color: "rgba(255,255,255,0.55)", fontSize: 14 },
   switchLink: { color: "#f3f1ec", fontSize: 14 },
   legal: { color: "rgba(255,255,255,0.38)", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 34 },

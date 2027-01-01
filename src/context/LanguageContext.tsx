@@ -27,7 +27,7 @@ type LanguageContextValue = {
   ready: boolean;
 };
 
-const LanguageContext = createContext<LanguageContextValue | null>(null);
+export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function detectDeviceLanguage(): LangCode {
   const deviceLocales = Localization.getLocales();

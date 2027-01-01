@@ -457,7 +457,7 @@ function removeAttachment(id: string) {
           style={[styles.modelPill, { backgroundColor: colors.surfaceFloating }]}
           onPress={() => setModelSheetOpen(true)}
         >
-          <Text numberOfLines={1} style={[styles.modelPillText, { fontFamily: fontSemibold, color: "rgba(255,255,255,0.75)" }]}>
+          <Text numberOfLines={1} style={[styles.modelPillText, { fontFamily: fontSemibold, color: colors.textPrimary }]}>
             {selectedModel?.name ?? "..."}
             {selectedModel ? (
               <Text style={[styles.modelPillText, { fontFamily: fontSemibold, color: colors.accentBlue }]}>

@@ -145,7 +145,7 @@ export default function ModelSelectSheet({
       <View style={[styles.slideClip, showAll && { height: listHeight }]}>
         {/* 🔧 الصفحة الرئيسية */}
         <Animated.View style={[styles.page, mainPageStyle]} pointerEvents={showAll ? "none" : "auto"}>
-          <View style={styles.header}>
+          <View style={[styles.header, across]}>
             <Pressable onPress={onClose} hitSlop={12}>
               <Feather name="x" size={22} color={colors.textSecondary} />
             </Pressable>
@@ -180,7 +180,7 @@ export default function ModelSelectSheet({
 
         {/* 🔧 صفحة "More Models" -- كل الموديلات مقسّمة لمجموعات */}
         <Animated.View style={[styles.page, styles.pageAbsolute, allPageStyle]} pointerEvents={showAll ? "auto" : "none"}>
-          <View style={styles.header}>
+          <View style={[styles.header, across]}>
             <Pressable onPress={() => setShowAll(false)} hitSlop={12}>
               <Feather name="chevron-left" size={24} color={colors.textSecondary} />
             </Pressable>

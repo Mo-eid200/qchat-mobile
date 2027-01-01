@@ -17,7 +17,6 @@ import tr from "./locales/tr.json";
 // never". Explicit union sidesteps JSON type-inference entirely, so
 // it works regardless of that config.
 export type TranslationKey =
-  | "welcome_to"
   | "message_retry"
   | "message_regenerate"
   | "listen_limit"
@@ -327,7 +326,6 @@ export type TranslationKey =
   | "oauth_failed"
   | "sign_in"
   | "sign_up"
-  | "or_continue_with_email"
   | "full_name_placeholder"
   | "email_placeholder"
   | "password_placeholder"
@@ -337,29 +335,15 @@ export type TranslationKey =
   | "error_password_too_short"
   | "error_password_mismatch"
   | "error_generic"
-  | "submit_pending"
   | "submit_create_account"
   | "footer_copyright"
-  | "oauth_coming_soon"
   | "footer_input_placeholder"
-  | "footer_thinking_suffix"
-  | "model_select_title"
-  | "model_fable_subtitle"
-  | "model_opus_subtitle"
-  | "model_sonnet_subtitle"
-  | "model_haiku_subtitle"
-  | "model_badge_requires_credits"
   | "model_effort_label"
   | "model_effort_medium"
-  | "model_more_models"
   | "attach_title"
   | "attach_camera"
   | "attach_photos"
   | "attach_files"
-  | "attach_research"
-  | "attach_web_search"
-  | "attach_tool_access"
-  | "attach_tool_access_auto"
   | "attach_connectors"
   | "greeting_open_morning_1"
   | "greeting_open_morning_2"
@@ -425,9 +409,7 @@ export type TranslationKey =
   | "sidebar_new_chat"
   | "sidebar_projects"
   | "sidebar_no_projects"
-  | "sidebar_new_project_title"
   | "sidebar_project_name_placeholder"
-  | "sidebar_create"
   | "sidebar_agents"
   | "sidebar_no_agents"
   | "sidebar_members"
@@ -447,7 +429,6 @@ export type TranslationKey =
   | "appearance_system"
   | "appearance_light"
   | "appearance_dark"
-  | "appearance_soon"
   | "appearance_language"
   | "ai_behavior_title"
   | "ai_behavior_default_model"
@@ -465,9 +446,7 @@ export type TranslationKey =
   | "notifications_reply"
   | "notifications_sounds"
   | "privacy_title"
-  | "privacy_export"
   | "privacy_policy"
-  | "privacy_delete_all"
   | "help_title"
   | "help_center"
   | "help_whats_new"
@@ -483,7 +462,6 @@ export type TranslationKey =
   | "appearance_accent"
   | "message_edit"
   | "message_copy"
-  | "message_copied"
   | "message_show_more"
   | "message_show_less"
   | "ai_disclaimer"
@@ -503,13 +481,11 @@ export type TranslationKey =
   | "sidebar_delete_chat_message"
   | "model_effort_low"
   | "model_effort_high"
-  | "model_show_less"
   | "notifications_activity"
   | "notifications_mark_all_read"
   | "notifications_empty"
   | "security_unlock_prompt"
   | "security_locked_title"
-  | "security_unlock_button"
   | "security_title"
   | "security_biometric_lock"
   | "security_biometric_unavailable"
@@ -532,15 +508,25 @@ export type TranslationKey =
   | "media_forming_video"
   | "media_share"
   | "media_download"
-  | "media_save";
+  | "media_save"
+  | "err_signin_again"
+  | "err_session_ended"
+  | "err_service"
+  | "err_network"
+  | "err_timeout"
+  | "err_upload"
+  | "err_start_chat"
+  | "err_no_reply"
+  | "err_export_recent"
+  | "err_signin_wrong"
+  | "err_account_exists"
+  | "err_code_wrong";
 
 type TranslationSet = Partial<Record<TranslationKey, string>>;
 
 // One JSON file per language (src/i18n/locales/{code}.json), matching
-// the web app's existing i18n convention. Only en.json and ar.json
-// have real content right now; the rest are deliberately `{}` so
-// getT() below falls back to clean English instead of blank/broken
-// text until they're filled in.
+// the web app's existing i18n convention. Every language holds the same
+// keys; if one is ever missed, getT() falls back to English.
 const translations: Record<LangCode, TranslationSet> = {
   en,
   ar,
