@@ -13,6 +13,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Ionicons } from "@/components/ink";
+import type { TranslationKey } from "../i18n";
+import { useTranslation } from "../i18n/useTranslation";
+import { useAppFont } from "../lib/useAppFont";
 
 type OrbState = "listening" | "processing" | "speaking";
 
@@ -31,13 +34,13 @@ type Props = {
   onStopSpeaking: () => void;
 };
 
-// ✅ Same fallback labels as the web's VoiceOrbOverlay.tsx STAGE_LABEL.
-const STAGE_LABEL: Record<string, string> = {
-  thinking: "Thinking",
-  searching: "Searching",
-  analyzing: "Analyzing",
-  generating: "Generating",
-  writing: "Writing",
+/** the stages the server reports, as texts in the app's language */
+const STAGE_KEY: Record<string, TranslationKey> = {
+  thinking: "ai_stage_thinking",
+  searching: "ai_stage_searching",
+  analyzing: "ai_stage_analyzing",
+  generating: "ai_stage_generating",
+  writing: "ai_stage_writing",
 };
 
 const THEME: Record<OrbState, { from: string; to: string; ring: string; glow: string }> = {
@@ -100,6 +103,8 @@ export function VoiceOrbOverlay({
   onSend,
   onStopSpeaking,
 }: Props) {
+  const { t } = useTranslation();
+  const fontSemibold = useAppFont("semibold");
   const active = isRecording || isProcessing || isSpeaking;
   const state: OrbState = isSpeaking ? "speaking" : isProcessing ? "processing" : "listening";
   const theme = THEME[state];
@@ -174,19 +179,17 @@ export function VoiceOrbOverlay({
 
   const statusText =
     state === "listening"
-      ? "Listening..."
+      ? t("voice_state_listening")
       : state === "processing"
-      ? voiceStage && STAGE_LABEL[voiceStage]
-        ? `${STAGE_LABEL[voiceStage]}${voiceDetail ? ` — "${voiceDetail}"` : ""}`
-        : "Thinking..."
-      : "Speaking...";
+      ? `${t(STAGE_KEY[voiceStage ?? ""] ?? "ai_stage_thinking")}${voiceDetail ? `: “${voiceDetail}”` : ""}`
+      : t("voice_state_speaking");
 
   return (
     <Modal visible={active} transparent animationType="none" statusBarTranslucent>
       <Animated.View style={[styles.overlay, overlayStyle]}>
         <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
 
-        <Text style={styles.statusText}>{statusText}</Text>
+        <Text style={[styles.statusText, { fontFamily: fontSemibold }]}>{statusText}</Text>
 
         <Animated.View style={[styles.orbWrap, orbWrapStyle]}>
           <Animated.View
@@ -246,8 +249,8 @@ const styles = StyleSheet.create({
   statusText: {
     color: "rgba(255,255,255,0.7)",
     fontSize: 14,
-    fontWeight: "600",
-    letterSpacing: 0.3,
+    textAlign: "center",
+    paddingHorizontal: 28,
   },
   orbWrap: {
     width: 160,

@@ -500,5 +500,7 @@
   "err_export_recent": "I ke shkarkuar të dhënat së fundi. Provo përsëri pak më vonë.",
   "err_signin_wrong": "Email-i ose fjalëkalimi nuk është i saktë.",
   "err_account_exists": "Ekziston tashmë një llogari me këtë email. Hyr.",
-  "err_code_wrong": "Kodi nuk është i saktë ose ka skaduar."
+  "err_code_wrong": "Kodi nuk është i saktë ose ka skaduar.",
+  "voice_state_listening": "Po dëgjoj",
+  "voice_state_speaking": "Po flet"
 }

@@ -520,7 +520,9 @@ export type TranslationKey =
   | "err_export_recent"
   | "err_signin_wrong"
   | "err_account_exists"
-  | "err_code_wrong";
+  | "err_code_wrong"
+  | "voice_state_listening"
+  | "voice_state_speaking";
 
 type TranslationSet = Partial<Record<TranslationKey, string>>;
 

@@ -14,7 +14,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import Svg, { Circle, ClipPath, Defs, G, Path, RadialGradient, Stop } from "react-native-svg";
-import { CHAT_GLYPHS, Q_BOX, Q_PATH, QMark } from "./QMark";
+import { CHAT_GLYPHS, CHAT_RATIO, Q_BOX, Q_PATH, QMark } from "./QMark";
 
 // =====================================================================
 // The opening. The phone's launch picture is the gold Q alone; this starts
@@ -28,8 +28,6 @@ export const OPENING_MS = 2150;
 
 /** the launch picture draws the Q at this font size (see splash-icon.png) */
 const START_EM = 150;
-/** "Chat" is set a little smaller than the Q, as in the header's wordmark */
-const CHAT_RATIO = 0.86;
 const GAP = 22;
 
 const LIGHT_AT = 180;

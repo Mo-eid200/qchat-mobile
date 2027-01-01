@@ -500,5 +500,7 @@
   "err_export_recent": "You downloaded your data recently. Please try again a little later.",
   "err_signin_wrong": "The email or password is not right.",
   "err_account_exists": "An account with this email already exists. Sign in instead.",
-  "err_code_wrong": "That code is not right, or it has expired."
+  "err_code_wrong": "That code is not right, or it has expired.",
+  "voice_state_listening": "Listening",
+  "voice_state_speaking": "Speaking"
 }

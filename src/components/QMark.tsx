@@ -20,12 +20,16 @@ export const CHAT_GLYPHS = [
 /** the letter's box: x, y, width, height */
 export const Q_BOX = { x: 39, y: -712, w: 735, h: 922 } as const;
 
-const ON_DARK = ["#fff3d6", "#f5c563", "#c8891f"] as const;
-const ON_LIGHT = ["#e9b04a", "#cf8f1e", "#9a6108"] as const;
+/** "Chat" is set a little smaller than the Q */
+export const CHAT_RATIO = 0.86;
+
+export const Q_GOLD = ["#fff3d6", "#f5c563", "#c8891f"] as const;
+/** on a light background: the same gold, deeper, so the top of the Q shows */
+export const Q_GOLD_DEEP = ["#e9b04a", "#cf8f1e", "#9a6108"] as const;
 
 /** `size` is the height of the letter, tail included. */
 export function QMark({ size = 26, onLight = false }: { size?: number; onLight?: boolean }) {
-  const [top, mid, low] = onLight ? ON_LIGHT : ON_DARK;
+  const [top, mid, low] = onLight ? Q_GOLD_DEEP : Q_GOLD;
   const id = onLight ? "qmark-light" : "qmark-dark";
   return (
     <Svg width={(size * Q_BOX.w) / Q_BOX.h} height={size} viewBox={`${Q_BOX.x} ${Q_BOX.y} ${Q_BOX.w} ${Q_BOX.h}`}>
