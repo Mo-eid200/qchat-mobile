@@ -342,7 +342,8 @@ export default function LiquidEdgeTab({
       ...(side === "left" ? { left: offset } : { right: offset }),
       transform: [
         {
-          translateY: (touchY.value - windowH / 2) * PARALLAX_FACTOR,
+          // at rest the mark sits exactly in the middle of its curve
+          translateY: (touchY.value - defaultTouchY) * PARALLAX_FACTOR,
         },
       ],
     };
