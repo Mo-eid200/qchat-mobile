@@ -3,7 +3,6 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   interpolate,
-  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -13,8 +12,9 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import Svg, { Circle, ClipPath, Defs, G, Path, RadialGradient, Stop } from "react-native-svg";
-import { CHAT_GLYPHS, CHAT_RATIO, Q_BOX, Q_PATH, QMark } from "./QMark";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
+import { QLight } from "./QLight";
+import { CHAT_GLYPHS, CHAT_RATIO, Q_BOX, QMark } from "./QMark";
 
 // =====================================================================
 // The opening. The phone's launch picture is the gold Q alone; this starts
@@ -36,34 +36,6 @@ const WORD_AT = 880;
 const WORD_MS = 720;
 const GLIDE = Easing.bezierFn(0.65, 0, 0.15, 1);
 const SETTLE = Easing.bezier(0.16, 1, 0.3, 1);
-
-// the line the light follows: down the middle of the bowl, once round from
-// the lower right, then out along the tail
-const LIGHT_PATH =
-  "M300 -18 C170 -50 122 -180 122 -350 C122 -550 220 -682 377 -682 C534 -682 630 -550 630 -350 C630 -150 540 -18 377 -18 C300 -18 230 20 190 64 C330 40 470 90 590 150 C660 176 720 150 774 104";
-const LIGHT_LEN = 2645;
-const TAIL = 760;
-
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-
-function Comet({ p, length, width, color, opacity }: { p: SharedValue<number>; length: number; width: number; color: string; opacity: number }) {
-  const props = useAnimatedProps(() => ({
-    // the head of every layer is at the same point; longer layers trail behind
-    strokeDashoffset: length - p.value * (LIGHT_LEN + TAIL),
-    strokeOpacity: opacity * interpolate(p.value, [0, 0.08, 0.86, 1], [0, 1, 1, 0]),
-  }));
-  return (
-    <AnimatedPath
-      animatedProps={props}
-      d={LIGHT_PATH}
-      fill="none"
-      stroke={color}
-      strokeWidth={width}
-      strokeLinecap="round"
-      strokeDasharray={[length, LIGHT_LEN * 2]}
-    />
-  );
-}
 
 function Letter({ d, x, width, em, baseline, index, word }: { d: string; x: number; width: number; em: number; baseline: number; index: number; word: SharedValue<number> }) {
   const k = em / 1000;
@@ -165,19 +137,7 @@ export default function QOpening() {
 
         {!calm && (
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Svg width={qw} height={qh} viewBox={`${Q_BOX.x} ${Q_BOX.y} ${Q_BOX.w} ${Q_BOX.h}`}>
-              <Defs>
-                <ClipPath id="q-shape">
-                  <Path d={Q_PATH} />
-                </ClipPath>
-              </Defs>
-              {/* the light stays inside the gold */}
-              <G clipPath="url(#q-shape)">
-                <Comet p={light} length={TAIL} width={170} color="#fff0c4" opacity={0.3} />
-                <Comet p={light} length={500} width={96} color="#fff6dc" opacity={0.5} />
-                <Comet p={light} length={250} width={40} color="#ffffff" opacity={1} />
-              </G>
-            </Svg>
+            <QLight p={light} height={qh} />
           </View>
         )}
       </Animated.View>
