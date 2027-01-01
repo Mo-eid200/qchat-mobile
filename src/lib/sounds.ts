@@ -1,4 +1,22 @@
 import { createAudioPlayer } from "expo-audio";
+import { sent as emojiSent, setEmojiPlayer } from "@/components/emoji";
+
+// An emoji is heard as its message goes out, and at no other moment.
+setEmojiPlayer((file) => {
+  try {
+    const player = createAudioPlayer(file);
+    player.play();
+    setTimeout(() => {
+      try {
+        player.remove();
+      } catch {
+        // ignore -- already released
+      }
+    }, 5000);
+  } catch (error) {
+    console.error("[sounds] failed to play an emoji", error);
+  }
+});
 
 // 🔧 require() ثابتة (مش ديناميكية) -- ده متطلب أساسي في React
 // Native، الـ bundler لازم يعرف مسار الملف وقت البناء.
@@ -31,8 +49,9 @@ function playSound(key: keyof typeof SOUND_SOURCES) {
 // 🔧 كل دالة بتاخد enabled صريح من الـ caller (بدل ما تقرا state
 // عامة بنفسها) -- عشان المكوّنات تجيب القيمة من useSound() وتقرر
 // هي، مش الطبقة دي.
-export function playMessageSentSound(enabled: boolean) {
-  if (enabled) playSound("sent");
+/** a message with an emoji in it goes out with that emoji's own sound */
+export function playMessageSentSound(enabled: boolean, text = "") {
+  if (enabled && !(text && emojiSent(text))) playSound("sent");
 }
 
 export function playMessageReceivedSound(enabled: boolean) {

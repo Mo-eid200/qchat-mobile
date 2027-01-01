@@ -86,6 +86,13 @@ export default function AssistantMessage({
   const isArabic = isArabicText(text);
   const fontRegular = fontFor(isArabic ? "ar" : "en", "regular");
   const [expanded, setExpanded] = useState(false);
+  // once the reply is complete its emoji move, one time
+  const [wasStreaming, setWasStreaming] = useState(!!streaming);
+  const [justWritten, setJustWritten] = useState(false);
+  if (wasStreaming !== !!streaming) {
+    setWasStreaming(!!streaming);
+    setJustWritten(!streaming);
+  }
   const [feedback, setFeedback] = useState<"up" | "down" | null>(null);
   const [copied, setCopied] = useState(false);
   // 🔧 قراءة الرد بصوت مسموع -- ضغطة تشغّل، ضغطة تانية توقف. بيوقف
@@ -287,7 +294,7 @@ export default function AssistantMessage({
       {!!displayText && (
         <View style={styles.textRow}>
           <View style={styles.textCol}>
-            <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} />
+            <MarkdownContent content={displayText} onOpenArtifact={onOpenArtifact} playEmoji={justWritten} />
           </View>
         </View>
       )}

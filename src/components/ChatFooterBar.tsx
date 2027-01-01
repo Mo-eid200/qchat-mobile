@@ -3,12 +3,13 @@ import { tap } from "../lib/haptics";
 import Animated from "react-native-reanimated";
 import { enterFade, exitFade, glide } from "../lib/motion";
 import ComposerNotices, { type ComposerNotice } from "./chat/ComposerNotices";
-import { getDefaultModel } from "../lib/prefs";
+import { getDefaultModel, getRecentEmoji, saveRecentEmoji } from "../lib/prefs";
+import { EmojiKeyboard, parse, typed } from "./emoji";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text, TextInput } from "./ui/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -102,6 +103,60 @@ export default function ChatFooterBar({
   const [attachSheetOpen, setAttachSheetOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
 
+  // ── emoji: its keyboard takes the place of the phone's ──
+  const { height: windowHeight } = useWindowDimensions();
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiSearching, setEmojiSearching] = useState(false);
+  const [recentEmoji, setRecentEmoji] = useState<string[]>([]);
+  const caret = useRef({ start: 0, end: 0 });
+
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setEmojiOpen(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [emojiOpen]);
+
+  function toggleEmoji() {
+    tap();
+    if (emojiOpen) {
+      setEmojiOpen(false);
+      inputRef.current?.focus();
+      return;
+    }
+    getRecentEmoji().then(setRecentEmoji);
+    Keyboard.dismiss();
+    setEmojiOpen(true);
+  }
+
+  function replaceAtCaret(from: number, to: number, value: string) {
+    setText((cur) => cur.slice(0, from) + value + cur.slice(to));
+    caret.current = { start: from + value.length, end: from + value.length };
+  }
+
+  function pickEmoji(value: string, { char }: { char: string }) {
+    const { start, end } = caret.current;
+    replaceAtCaret(Math.min(start, text.length), Math.min(end, text.length), value);
+    // the row at the top stays put while it's being used; it's up to date the next time it opens
+    getRecentEmoji().then((list) => saveRecentEmoji([char, ...list.filter((x) => x !== char)]));
+  }
+
+  function deleteBack() {
+    const end = Math.min(caret.current.end, text.length);
+    const start = Math.min(caret.current.start, end);
+    if (start !== end) return replaceAtCaret(start, end, "");
+    if (!end) return;
+    replaceAtCaret(lastCharStart(text.slice(0, end)), end, "");
+  }
+
+  /** ":)" and ":fire:" turn into emoji when a space follows them */
+  function handleChangeText(next: string) {
+    const typing = next.length === text.length + 1 && /\s$/.test(next) && next.startsWith(text) && !next.includes("`");
+    setText(typing ? typed(next.slice(0, -1)) + next.slice(-1) : next);
+  }
+
   const { activeAgentId } = useAgentRuntime();
   const { activeWorkspace } = useWorkspace();
   const modelsQuery = useModelsQuery(activeWorkspace?.id ?? null, activeAgentId);
@@ -176,14 +231,17 @@ export default function ChatFooterBar({
   if (!canSend || !modelId) return;
   tap();
 
+  const out = text.trim();
   onSend(
-    text.trim(),
+    // a shortcut that ends the message; long texts and code stay exactly as written
+    out.length < 600 && !out.includes("`") ? typed(out) : out,
     modelId,
     effort,
     attachments
   );
 
   setText("");
+  caret.current = { start: 0, end: 0 };
   setAttachments([]);
 }
 
@@ -359,7 +417,11 @@ function removeAttachment(id: string) {
         <TextInput
           ref={inputRef}
           value={text}
-          onChangeText={setText}
+          onChangeText={handleChangeText}
+          onSelectionChange={(e) => {
+            caret.current = e.nativeEvent.selection;
+          }}
+          onFocus={() => setEmojiOpen(false)}
           placeholder={t("footer_input_placeholder")}
           placeholderTextColor={colors.textDisabled}
           style={[styles.input, { fontFamily: fontRegular, color: colors.textPrimary }]}
@@ -382,10 +444,20 @@ function removeAttachment(id: string) {
         </Pressable>
 
         <Pressable
+          style={[styles.plusBtn, { backgroundColor: emojiOpen ? `${colors.accentBlue}33` : colors.surfaceFloating }]}
+          onPress={toggleEmoji}
+          accessibilityRole="button"
+          accessibilityLabel="Emoji"
+          accessibilityState={{ expanded: emojiOpen }}
+        >
+          <Feather name="smile" size={moderateScale(19)} color={emojiOpen ? colors.accentBlue : colors.textSecondary} />
+        </Pressable>
+
+        <Pressable
           style={[styles.modelPill, { backgroundColor: colors.surfaceFloating }]}
           onPress={() => setModelSheetOpen(true)}
         >
-          <Text style={[styles.modelPillText, { fontFamily: fontSemibold, color: "rgba(255,255,255,0.75)" }]}>
+          <Text numberOfLines={1} style={[styles.modelPillText, { fontFamily: fontSemibold, color: "rgba(255,255,255,0.75)" }]}>
             {selectedModel?.name ?? "..."}
             {selectedModel ? (
               <Text style={[styles.modelPillText, { fontFamily: fontSemibold, color: colors.accentBlue }]}>
@@ -437,6 +509,21 @@ function removeAttachment(id: string) {
         </Pressable>
       </View>
 
+      {emojiOpen && (
+        <Animated.View
+          entering={enterFade()}
+          style={[styles.emojiPanel, { height: emojiSearching ? 190 : Math.round(Math.min(340, Math.max(230, windowHeight * 0.4))) }]}
+        >
+          <EmojiKeyboard
+            onPick={pickEmoji}
+            onDelete={deleteBack}
+            onSearching={setEmojiSearching}
+            recent={recentEmoji}
+            dark={colors.bg === "#0a0a0b"}
+          />
+        </Animated.View>
+      )}
+
       <ModelSelectSheet
         visible={modelSheetOpen}
         onClose={() => setModelSheetOpen(false)}
@@ -486,7 +573,16 @@ function removeAttachment(id: string) {
   );
 }
 
+/** where the last thing a person sees as one character begins: an emoji goes whole, a stronger one (🔥🔥🔥) too */
+function lastCharStart(text: string): number {
+  const last = parse(text).at(-1);
+  if (last && typeof last !== "string") return text.length - last.raw.length;
+  const pair = /[\uD800-\uDBFF][\uDC00-\uDFFF]$/.test(text);
+  return Math.max(0, text.length - (pair ? 2 : 1));
+}
+
 const styles = StyleSheet.create({
+  emojiPanel: { marginTop: SPACE_SM, marginHorizontal: -SPACE_MD + 6, borderRadius: 18, overflow: "hidden" },
   linkChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, maxWidth: 220 },
   wrap: {
     width: "100%",
@@ -512,7 +608,7 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(10),
+    gap: scale(8),
   },
   plusBtn: {
     width: moderateScale(34),
@@ -525,6 +621,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS_FULL,
     paddingHorizontal: SPACE_MD - scale(2),
     paddingVertical: SPACE_SM,
+    flexShrink: 1, // narrow phones: the name shortens, the buttons keep their size
   },
   modelPillText: { fontSize: FONT_CAPTION, fontWeight: "500" },
   modelPillGlow: {

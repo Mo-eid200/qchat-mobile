@@ -1,0 +1,7 @@
+// OpenQCore emoji v1.3.0. This file comes from the emoji library (openqcore-symbols/emoji): change it there, then run its sync.
+// Which voice an emoji speaks with.
+/** emoji with a voice of their own */
+const SPECIAL = { x_cat: "1f431 1f408 1f63a 1f638 1f639 1f63b 1f63c 1f63d 1f640 1f63f 1f63e 1f408-200d-2b1b", x_dog: "1f436 1f415 1f9ae 1f415-200d-1f9ba 1f429 1f43a", x_cow: "1f42e 1f404 1f402 1f403", x_sheep: "1f411 1f40f 1f410", x_lion: "1f981 1f42f 1f405 1f406 1f43b", x_frog: "1f438", x_pig: "1f437 1f416 1f417 1f43d", x_duck: "1f986 1f9a2", x_cock: "1f413 1f414", x_horse: "1f434 1f40e 1f984 1f993 1facf 1f3c7", x_monkey: "1f435 1f412 1f648 1f649 1f64a 1f98d 1f9a7", x_snake: "1f40d 1f98e",
+  x_rain: "1f327 26c8 1f326 2614 2602 1f4a7 1f4a6 1f6bf", x_wave: "1f30a 1f3c4 1f3d6 1f3dd", x_boom: "1f4a5 1f4a3 1f9e8 1f386 1f30b", x_siren: "1f6a8 1f691 1f692 1f693 1f694", x_train: "1f682 1f683 1f684 1f685 1f686 1f687 1f688 1f689 1f68a", x_money: "1f4b0 1f4b5 1f4b6 1f4b7 1f4b4 1f4b8 1f4b3 1fa99 1f911 1f4b2", x_camera: "1f4f7 1f4f8", x_drum: "1f941 1fa98", x_guitar: "1f3b8 1fa95 1f3bb", x_phone: "1f4de 260e 1f4f1 1f4f2 1f4f3", x_fart: "1f4a9 1f4a8", x_ghost: "1f47b 1f383" };
+const special = new Map(Object.entries(SPECIAL).flatMap(([s, l]) => l.split(" ").map((h) => [h, s])));
+export const voiceOf = (e) => (/.heart$/.test(e.name) && e.name !== "fingerheart" ? "heart" : e.name) ?? special.get(e.hex) ?? "k_" + e.kind;

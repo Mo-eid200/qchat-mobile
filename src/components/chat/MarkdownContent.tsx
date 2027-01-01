@@ -7,6 +7,7 @@ import { useColors } from "../../constants/colors";
 import { fontFor, isArabicText } from "../../lib/fonts";
 import CodeBlock from "./CodeBlock";
 import { Text } from "../ui/AppText";
+import { inline } from "../emoji";
 
 // 🔧 نفس فكرة الموقع بالظبط -- بنقسّم النص عند بلوكات الكود (```...```)
 // ونعرض كل جزء بمكوّنه المناسب (CodeBlock للكود، Markdown للباقي).
@@ -45,8 +46,11 @@ function startsArabic(text: string, fallback: boolean): boolean {
 export default function MarkdownContent({
   content,
   onOpenArtifact,
+  playEmoji = false,
 }: {
   content: string;
+  /** the reply has just been written: its emoji move once */
+  playEmoji?: boolean;
   onOpenArtifact?: (code: string, language: string) => void;
 }) {
   const colors = useColors();
@@ -75,6 +79,17 @@ export default function MarkdownContent({
   // inside an Arabic reply reads left-to-right, and the other way round.
   const rules = useMemo(
     () => ({
+      // emoji are alive in the reply's own words, never in links or code
+      text: (node: any, _children: any, parent: any[], styles: any, inherited: any = {}) => {
+        const style = [inherited, styles.text];
+        const size = StyleSheet.flatten(style)?.fontSize ?? moderateScale(16.5, 0.3);
+        const inLink = parent?.some((p) => p.type === "link" || p.type === "blocklink");
+        return (
+          <Text key={node.key} style={style}>
+            {inLink ? node.content : inline(node.content, size, playEmoji)}
+          </Text>
+        );
+      },
       textgroup: (node: any, children: any, _parent: any, styles: any) => {
         const ar = startsArabic(nodeText(node), isArabic);
         return (
@@ -106,7 +121,7 @@ export default function MarkdownContent({
         </ScrollView>
       ),
     }),
-    [isArabic]
+    [isArabic, playEmoji]
   );
 
   const markdownStyles = useMemo(

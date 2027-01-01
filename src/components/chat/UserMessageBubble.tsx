@@ -10,6 +10,7 @@ import type { Anchor } from "../PopoverMenu";
 import MessageActionsSheet from "./MessageActionsSheet";
 import MessageMedia from "./MessageMedia";
 import type { ChatFile } from "../../types/chat";
+import { EmojiText, inline, onlyEmoji } from "../emoji";
 
 export default function UserMessageBubble({
   text,
@@ -33,6 +34,10 @@ export default function UserMessageBubble({
   const [menuOpen, setMenuOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const wrapRef = useRef<View>(null);
+  // a message that was just sent: its emoji move once
+  const [fresh] = useState(() => Date.now() - createdAt < 4000);
+  const emojiCount = onlyEmoji(text);
+  const big = emojiCount > 0 && emojiCount <= 3;
 
   function openMenu() {
     select();
@@ -55,21 +60,21 @@ export default function UserMessageBubble({
         ref={wrapRef}
         onLongPress={openMenu}
         delayLongPress={280}
-        style={[
+        style={big ? styles.bigEmoji : [
           styles.bubble,
           colors.bg === "#0a0a0b"
             ? { backgroundColor: "#1b1b1e", borderColor: "rgba(255,255,255,0.05)" }
             : { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
         ]}
       >
-        <Text
+        {big ? <EmojiText text={text} play={fresh} /> : <Text
           style={[
             styles.text,
             { color: colors.bg === "#0a0a0b" ? "#f3f1ec" : colors.textPrimary, fontFamily: fontRegular, textAlign: isArabic ? "right" : "left", writingDirection: isArabic ? "rtl" : "ltr" },
           ]}
         >
-          {text}
-        </Text>
+          {inline(text, StyleSheet.flatten(styles.text).fontSize, fresh)}
+        </Text>}
       </Pressable>
       )}
 
@@ -99,6 +104,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
+  bigEmoji: { paddingVertical: 4 },
   text: {
     fontSize: moderateScale(15, 0.3),
     lineHeight: moderateScale(24, 0.3),

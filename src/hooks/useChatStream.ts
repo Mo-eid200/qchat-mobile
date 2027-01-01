@@ -190,7 +190,7 @@ export function useChatStream({
       };
       setMessages((prev) => [...prev, userMsg]);
       setPendingStage(attachments.length ? "analyzing" : "thinking");
-      playMessageSentSound(soundsEnabled);
+      playMessageSentSound(soundsEnabled, text);
 
       const token = await getStoredToken();
       if (!token) {
