@@ -1,9 +1,9 @@
+import { View, Text } from "@/components/ui/Dir";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as Linking from "expo-linking";
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { Alert, StyleSheet } from "react-native";
 import { useColors } from "../../constants/colors";
 import { useCurrentUserQuery } from "../../hooks/useCurrentUserQuery";
 import { useTranslation } from "../../i18n/useTranslation";

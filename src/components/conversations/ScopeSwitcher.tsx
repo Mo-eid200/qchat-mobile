@@ -1,7 +1,6 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useAppFont } from "../../lib/useAppFont";
 import { useTranslation } from "../../i18n/useTranslation";

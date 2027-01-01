@@ -1,9 +1,8 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import { useViewer } from "../../context/ViewerContext";
 import { useBilling } from "../../context/BillingContext";
 import * as Linking from "expo-linking";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";

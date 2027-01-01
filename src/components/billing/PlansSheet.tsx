@@ -1,4 +1,5 @@
-import { Feather, ActivityIndicator, Ink, planSymbol, PageLoader } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator, Ink, planSymbol, PageLoader } from "@/components/ink";
 import SlideModal from "../ui/SlideModal";
 import { BackButton } from "../ui/Sheet";
 import * as Linking from "expo-linking";
@@ -7,8 +8,8 @@ import { glide, PressableScale, stagger } from "../../lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Text, TextInput } from "../ui/AppText";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import { TextInput } from "../ui/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";
 import { useBootstrapQuery } from "../../hooks/useBootstrapQuery";

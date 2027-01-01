@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "./authApi";
 import { getStoredToken } from "./authStorage";
-import { readApiError, scopeHeaders, type Scope } from "./client";
+import { ApiError, readApiError, scopeHeaders, uiText, type Scope } from "./client";
 
 // Uploads a picked photo or file to /api/v1/upload (the same endpoint the
 // website uses) and returns its stored URL. The file counts toward the
@@ -46,8 +46,8 @@ export function uploadFile(
           reject(readApiError(xhr.responseText || "", xhr.status));
         }
       };
-      xhr.onerror = () => reject(readApiError("", 0));
-      xhr.ontimeout = () => reject(readApiError("", 408));
+      xhr.onerror = () => reject(new ApiError(uiText("err_network"), 0, "NETWORK"));
+      xhr.ontimeout = () => reject(new ApiError(uiText("err_timeout"), 408, "TIMEOUT"));
       const form = new FormData();
       // React Native's FormData takes {uri, name, type} for a local file
       form.append("file", { uri: file.uri, name: file.name, type: file.mimeType } as any);

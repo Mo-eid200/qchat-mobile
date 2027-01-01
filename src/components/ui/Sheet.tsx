@@ -1,6 +1,7 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type TextInputProps } from "react-native";
-import { Text, TextInput } from "./AppText";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator } from "@/components/ink";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, type TextInputProps } from "react-native";
+import { TextInput } from "./AppText";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../../constants/colors";

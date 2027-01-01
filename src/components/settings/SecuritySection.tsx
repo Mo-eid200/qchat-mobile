@@ -1,6 +1,6 @@
+import { View, Pressable, Text } from "@/components/ui/Dir";
 import React, { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Text } from "../ui/AppText";
+
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { LOCK_AFTER_CHOICES, useSecurity, type LockAfter } from "../../context/SecurityContext";

@@ -1,3 +1,4 @@
+import { View, Pressable, Text } from "@/components/ui/Dir";
 import * as Updates from "expo-updates";
 import Constants from "expo-constants";
 import { useEffect, useState } from "react";
@@ -13,8 +14,7 @@ import { exportMyData } from "../lib/api/account";
 import DeleteAccountSheet from "./settings/DeleteAccountSheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSettings, saveSettings } from "../lib/api/settings";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Text } from "./ui/AppText";
+import { Alert, Image, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";

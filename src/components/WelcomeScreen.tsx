@@ -1,7 +1,6 @@
-import { Feather } from "@/components/ink";
+import { View, Text, Feather } from "@/components/ui/Dir";
 import { useEffect, useMemo, useState } from "react";
-import { Keyboard, StyleSheet, View } from "react-native";
-import { Text } from "./ui/AppText";
+import { Keyboard, StyleSheet } from "react-native";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { useColors } from "../constants/colors";
 import { SPACE_MD } from "../constants/sizes";
@@ -127,7 +126,7 @@ export default function WelcomeScreen({ userName }: { userName: string }) {
         <View style={styles.metaRow}>
           <Feather name="calendar" size={moderateScale(12)} color={colors.textMuted} />
           <Text style={[styles.metaText, { fontFamily: brandRegular, color: colors.textMuted }]}>
-            {weekdayLabel}، {dateLabel} · {t(`season_${season}` as const)}
+            {weekdayLabel}{language === "ar" ? "،" : ","} {dateLabel} · {t(`season_${season}` as const)}
           </Text>
         </View>
       )}

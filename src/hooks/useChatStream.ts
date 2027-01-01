@@ -5,7 +5,7 @@ import { getStoredToken } from "../lib/api/authStorage";
 import { createChatSession } from "../lib/api/chatSessions";
 import { streamChatCompletion, type ChatStreamHandle, type StreamMessage } from "../lib/api/chatStream";
 import { uploadFile } from "../lib/api/upload";
-import type { ApiError } from "../lib/api/client";
+import { uiText, type ApiError } from "../lib/api/client";
 import type { ChatFile, ChatMessage } from "../types/chat";
 import type { AIStage } from "../components/chat/AIStatusIndicator";
 import { useSound } from "../context/SoundContext";
@@ -195,7 +195,7 @@ export function useChatStream({
       const token = await getStoredToken();
       if (!token) {
         endTurn();
-        appendProblem({ message: "Please sign in again." });
+        appendProblem({ message: uiText("err_signin_again") });
         return;
       }
 
@@ -214,7 +214,7 @@ export function useChatStream({
           });
         } catch (e: any) {
           endTurn();
-          appendProblem(e?.message ? e : { message: "The attachment couldn't be uploaded. Please try again." });
+          appendProblem(e?.message ? e : { message: uiText("err_upload") });
           playErrorSound(soundsEnabled);
           return;
         }
@@ -228,7 +228,7 @@ export function useChatStream({
       const sid = await ensureSession(token);
       if (!sid) {
         endTurn();
-        appendProblem({ message: "Couldn't start the conversation. Check your connection and try again." });
+        appendProblem({ message: uiText("err_start_chat") });
         return;
       }
 
@@ -380,7 +380,7 @@ export function useChatStream({
         },
         onDone: () => {
           if (!started && !steps.length) {
-            appendProblem({ message: "No reply came back. Please try again." });
+            appendProblem({ message: uiText("err_no_reply") });
             playErrorSound(soundsEnabled);
           } else {
             finishReply();

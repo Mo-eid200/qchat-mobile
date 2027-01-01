@@ -1,13 +1,14 @@
-import { Feather, ActivityIndicator } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator } from "@/components/ink";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
 import { reportReply, type ReportReason } from "../../lib/api/reports";
 import { useAppFont } from "../../lib/useAppFont";
 import BottomSheet from "../BottomSheet";
-import { Text, TextInput } from "../ui/AppText";
+import { TextInput } from "../ui/AppText";
 
 const REASONS: ReportReason[] = ["offensive", "harmful", "sexual", "hateful", "false", "privacy", "other"];
 

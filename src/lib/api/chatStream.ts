@@ -1,6 +1,6 @@
 import { fetch as expoFetch } from "expo/fetch";
 import { API_BASE_URL } from "./authApi";
-import { ApiError, readApiError, scopeHeaders } from "./client";
+import { ApiError, readApiError, scopeHeaders, uiText } from "./client";
 
 // =====================================================================
 // The chat stream (POST /api/v1/chat/completions, stream: true), read the
@@ -218,7 +218,7 @@ export function streamChatCompletion(params: ChatStreamParams): ChatStreamHandle
       }
     } catch (e: any) {
       if (aborted) return;
-      fail(new ApiError("No connection. Check your internet and try again.", 0, "NETWORK"));
+      fail(new ApiError(uiText("err_network"), 0, "NETWORK"));
     }
   })();
 

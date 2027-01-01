@@ -1,8 +1,8 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
-import { Text, TextInput } from "./ui/AppText";
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, StyleSheet } from "react-native";
+import { TextInput } from "./ui/AppText";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../constants/colors";

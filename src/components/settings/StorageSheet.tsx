@@ -1,9 +1,9 @@
-import { Feather, ActivityIndicator, PageLoader } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ActivityIndicator, PageLoader } from "@/components/ink";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { Alert, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import { useColors } from "../../constants/colors";
 import { useAccent } from "../../context/AccentContext";
 import { useBilling } from "../../context/BillingContext";

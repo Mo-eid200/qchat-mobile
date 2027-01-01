@@ -1,8 +1,7 @@
-import { Feather } from "@/components/ink";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
 import Animated from "react-native-reanimated";
 import { enterUp, glide } from "../../lib/motion";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { StyleSheet } from "react-native";
 import { useColors } from "../../constants/colors";
 import { useBilling } from "../../context/BillingContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
@@ -57,7 +56,7 @@ export default function PlanCard() {
           : ""}
       </Text>
 
-      <View style={styles.actions}>
+      {(canPurchase || canBuyAddOns || manageInStore) && <View style={styles.actions}>
         {canPurchase && (
         <Pressable onPress={() => openPlans()} style={({ pressed }) => [styles.primary, pressed && { opacity: 0.88 }]}>
           <Text style={[styles.primaryText, { fontFamily: fontSemibold }]}>{t("billing_manage")}</Text>
@@ -73,7 +72,7 @@ export default function PlanCard() {
             <Text style={[styles.secondaryText, { fontFamily: fontSemibold, color: colors.textPrimary }]}>Google Play</Text>
           </Pressable>
         )}
-      </View>
+      </View>}
     </Animated.View>
   );
 }

@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import React, { useEffect } from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,8 +10,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useColors } from "../constants/colors";
 import { useTheme } from "../context/ThemeContext";
-
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 
 function Blob({
   color,
@@ -70,6 +68,7 @@ function Blob({
 // البراند الثابتة) عشان يفضل فيه لون تمييز واضح للتطبيق نفسه بغض
 // النظر عن اختيار المستخدم.
 export default function AnimatedBackground() {
+  const { width: screenW, height: screenH } = useWindowDimensions();
   const colors = useColors();
   const { scheme } = useTheme();
 
@@ -77,36 +76,36 @@ export default function AnimatedBackground() {
     <View style={styles.wrap} pointerEvents="none">
       <Blob
         color={`${colors.accentBlue}29`}
-        size={SCREEN_W * 0.9}
-        startX={-SCREEN_W * 0.3}
-        startY={-SCREEN_H * 0.08}
+        size={screenW * 0.9}
+        startX={-screenW * 0.3}
+        startY={-screenH * 0.08}
         driftDuration={9000}
         pulseDuration={6000}
         pulseAmount={0.16}
       />
       <Blob
         color={`${colors.accentOrange}21`}
-        size={SCREEN_W * 0.7}
-        startX={SCREEN_W * 0.4}
-        startY={SCREEN_H * 0.35}
+        size={screenW * 0.7}
+        startX={screenW * 0.4}
+        startY={screenH * 0.35}
         driftDuration={11500}
         pulseDuration={7400}
         pulseAmount={0.14}
       />
       <Blob
         color={`${colors.accentGold}1A`}
-        size={SCREEN_W * 0.6}
-        startX={-SCREEN_W * 0.1}
-        startY={SCREEN_H * 0.58}
+        size={screenW * 0.6}
+        startX={-screenW * 0.1}
+        startY={screenH * 0.58}
         driftDuration={13000}
         pulseDuration={8600}
         pulseAmount={0.15}
       />
       <Blob
         color={`${colors.accentBlue}24`}
-        size={SCREEN_W * 0.55}
-        startX={SCREEN_W * 0.05}
-        startY={-SCREEN_H * 0.02}
+        size={screenW * 0.55}
+        startX={screenW * 0.05}
+        startY={-screenH * 0.02}
         driftDuration={10200}
         pulseDuration={5200}
         pulseAmount={0.18}

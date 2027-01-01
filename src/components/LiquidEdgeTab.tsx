@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import { useEffect, useRef, useState } from "react";
-import { Dimensions, Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -16,14 +16,12 @@ import Svg, { Path } from "react-native-svg";
 import { useColors } from "../constants/colors";
 import { useTheme } from "../context/ThemeContext";
 
-const { height: SCREEN_H, width: SCREEN_W } = Dimensions.get("window");
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const DEFAULT_ICON_SIZE = 24;
 const DEFAULT_WAVE_SCALE = 1.9;
 // 90% of a phone; on tablets a comfortable side panel, not the whole screen
-const PANEL_WIDTH = Math.min(SCREEN_W * 0.9, 440);
-const DEFAULT_TOUCH_Y = SCREEN_H * 0.15;
+const panelWidthFor = (screenW: number) => Math.min(screenW * 0.9, 440);
 
 const BULGE_DRAG_DISTANCE = 40;
 const OPEN_DRAG_DISTANCE = 140;
@@ -40,16 +38,18 @@ function buildWavePath(
   side: Side,
   bulge: number,
   touchY: number,
-  waveHalf: number
+  waveHalf: number,
+  screenW: number,
+  screenH: number
 ): string {
   "worklet";
   const top = Math.max(0, touchY - waveHalf);
-  const bottom = Math.min(SCREEN_H, touchY + waveHalf);
+  const bottom = Math.min(screenH, touchY + waveHalf);
 
   if (side === "left") {
-    return `M0,0 L0,${top} Q${bulge},${touchY} 0,${bottom} L0,${SCREEN_H} Z`;
+    return `M0,0 L0,${top} Q${bulge},${touchY} 0,${bottom} L0,${screenH} Z`;
   }
-  return `M${SCREEN_W},0 L${SCREEN_W},${top} Q${SCREEN_W - bulge},${touchY} ${SCREEN_W},${bottom} L${SCREEN_W},${SCREEN_H} Z`;
+  return `M${screenW},0 L${screenW},${top} Q${screenW - bulge},${touchY} ${screenW},${bottom} L${screenW},${screenH} Z`;
 }
 
 function buildInnerWavePath(
@@ -57,16 +57,17 @@ function buildInnerWavePath(
   bulge: number,
   touchY: number,
   panelH: number,
-  waveHalf: number
+  waveHalf: number,
+  panelW: number
 ): string {
   "worklet";
   const top = Math.max(0, touchY - waveHalf);
   const bottom = Math.min(panelH, touchY + waveHalf);
-  const edgeX = side === "left" ? PANEL_WIDTH : 0;
-  const controlX = side === "left" ? PANEL_WIDTH - bulge : bulge;
+  const edgeX = side === "left" ? panelW : 0;
+  const controlX = side === "left" ? panelW - bulge : bulge;
 
   if (side === "left") {
-    return `M${PANEL_WIDTH},0 L${edgeX},0 L${edgeX},${top} Q${controlX},${touchY} ${edgeX},${bottom} L${edgeX},${panelH} L${PANEL_WIDTH},${panelH} Z`;
+    return `M${panelW},0 L${edgeX},0 L${edgeX},${top} Q${controlX},${touchY} ${edgeX},${bottom} L${edgeX},${panelH} L${panelW},${panelH} Z`;
   }
   return `M0,0 L${edgeX},0 L${edgeX},${top} Q${controlX},${touchY} ${edgeX},${bottom} L${edgeX},${panelH} L0,${panelH} Z`;
 }
@@ -100,7 +101,7 @@ export default function LiquidEdgeTab({
   // 🔧 مضافة -- نفس فكرة bottomInset بالظبط بس من فوق، عشان منطقة
   // سحب اللسان توقف تحت الهيدر ومتتداخلش مع لمسات أزراره.
   topInset?: number;
-  // 🔧 مضافة -- الارتفاع الحقيقي المقاس للحاوية (مش SCREEN_H الثابتة)
+  // 🔧 مضافة -- الارتفاع الحقيقي المقاس للحاوية (مش windowH الثابتة)
   // عشان حسبة القائمة تبقى دقيقة 100% بغض النظر عن الجهاز.
   screenHeight?: number;
   /** while reading a conversation: a slim edge with no icon, so it never
@@ -108,18 +109,22 @@ export default function LiquidEdgeTab({
   compact?: boolean;
 }) {
   const colors = useColors();
+  // read live, so a turned tablet or an opened foldable gets the right shape
+  const { width: screenW, height: windowH } = useWindowDimensions();
+  const panelW = panelWidthFor(screenW);
+  const defaultTouchY = windowH * 0.15;
   const { scheme } = useTheme();
   // 🔧 لو الارتفاع الحقيقي المقاس لسه مايوصلش (أول رندر قبل onLayout)،
-  // نستخدم SCREEN_H كـ fallback مؤقت بس -- بمجرد ما يوصل الرقم الحقيقي
+  // نستخدم windowH كـ fallback مؤقت بس -- بمجرد ما يوصل الرقم الحقيقي
   // من الشاشة، بيبقى هو المستخدم دايمًا.
-  const effectiveScreenH = screenHeight && screenHeight > 0 ? screenHeight : SCREEN_H;
+  const effectiveScreenH = screenHeight && screenHeight > 0 ? screenHeight : windowH;
   const iconWrapSize = iconSize + 10;
   const restBulge = compact ? 12 : iconWrapSize / 2 + 12;
   const restIcon = compact ? 0 : 1;
   const waveHalf = curveHeight ?? iconWrapSize * waveScale;
 
   const bulge = useSharedValue(restBulge);
-  const touchY = useSharedValue(DEFAULT_TOUCH_Y);
+  const touchY = useSharedValue(defaultTouchY);
   const reveal = useSharedValue(0);
   const dragging = useSharedValue(false);
 
@@ -153,7 +158,7 @@ export default function LiquidEdgeTab({
 
     setIsOpenState(false);
     onOpenChange?.(false);
-    touchY.value = DEFAULT_TOUCH_Y;
+    touchY.value = defaultTouchY;
     settled.value = false;
 
     iconOpacity.value = withTiming(restIcon, { duration: 250, easing: Easing.out(Easing.ease) });
@@ -168,6 +173,12 @@ export default function LiquidEdgeTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compact]);
 
+  // the screen changed size: put the tab back at its height
+  useEffect(() => {
+    if (!isOpen) touchY.value = defaultTouchY;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultTouchY]);
+
   useEffect(() => {
     if (disabled && isOpen) {
       cancelAnimation(reveal);
@@ -180,7 +191,7 @@ export default function LiquidEdgeTab({
       bulge.value = restBulge;
       closeBulge.value = 0;
       dragging.value = false;
-      touchY.value = DEFAULT_TOUCH_Y;
+      touchY.value = defaultTouchY;
       iconOpacity.value = restIcon;
       waveOpacity.value = 1;
       closingRef.current = false;
@@ -216,7 +227,7 @@ export default function LiquidEdgeTab({
       // لمسة عابرة)، رجّع اللسان لمكانه الافتراضي بدل ما يفضل واقف
       // في مكان آخر لمسة حصلت فيه بالغلط.
       if (!dragging.value) {
-        touchY.value = withTiming(DEFAULT_TOUCH_Y, {
+        touchY.value = withTiming(defaultTouchY, {
           duration: 200,
           easing: Easing.out(Easing.ease),
         });
@@ -317,11 +328,11 @@ export default function LiquidEdgeTab({
   }
 
   const waveProps = useAnimatedProps(() => ({
-    d: buildWavePath(side, bulge.value, touchY.value, waveHalf),
+    d: buildWavePath(side, bulge.value, touchY.value, waveHalf, screenW, windowH),
   }));
 
   const closeWaveProps = useAnimatedProps(() => ({
-    d: buildInnerWavePath(side, closeBulge.value, DEFAULT_TOUCH_Y, SCREEN_H, waveHalf),
+    d: buildInnerWavePath(side, closeBulge.value, defaultTouchY, windowH, waveHalf, panelW),
   }));
 
   const iconStyle = useAnimatedStyle(() => {
@@ -331,7 +342,7 @@ export default function LiquidEdgeTab({
       ...(side === "left" ? { left: offset } : { right: offset }),
       transform: [
         {
-          translateY: (touchY.value - SCREEN_H / 2) * PARALLAX_FACTOR,
+          translateY: (touchY.value - windowH / 2) * PARALLAX_FACTOR,
         },
       ],
     };
@@ -345,23 +356,23 @@ export default function LiquidEdgeTab({
     opacity: iconOpacity.value,
   }));
 
-  // 🔧 قبل كده كانت height/top بتوصل لـ SCREEN_H/0 بالظبط لما القائمة
+  // 🔧 قبل كده كانت height/top بتوصل لـ windowH/0 بالظبط لما القائمة
   // تتفتح خالص (تغطي الشاشة كلها من فوق لتحت)، من غير ما تاخد بالها
   // من topInset/bottomInset خالص. دلوقتي بتوقف بالظبط عند حدود
   // الهيدر (topInset) والفوتر (bottomInset) -- المسار وهي بتتفتح
   // (من نقطة اللمس) فضل زي ما هو تمامًا، بس النقطة النهائية بس اتغيّرت.
   // 🔧 دمج الطريقتين: طول فترة الحركة (reveal من 0 لحد ~1) بنستخدم
   // height (زي الأصل بالظبط) -- ده اللي بيضمن صفر مضبوط 100% وهي
-  // مقفولة، بغض النظر عن أي فرق بسيط بين SCREEN_H المخزّن والارتفاع
+  // مقفولة، بغض النظر عن أي فرق بسيط بين windowH المخزّن والارتفاع
   // الحقيقي. بس عند الاستقرار الكامل (القائمة مفتوحة بالكامل ووقفت)
   // بنحوّل لـ top+bottom عشان نضمن محاذاة دقيقة 100% مع الهيدر
   // والفوتر الفعليين مهما كان الجهاز.
   const panelStyle = useAnimatedStyle(() => {
-    const width = 80 + reveal.value * (PANEL_WIDTH - 80);
+    const width = 80 + reveal.value * (panelW - 80);
     const borderRadius = 22 + 18 * (1 - reveal.value);
 
     // 🔧 دلوقتي الاتنين (أثناء الحركة وعند الاستقرار) بيستخدموا نفس
-    // المصدر الدقيق (effectiveScreenH المقاس فعليًا) بدل SCREEN_H
+    // المصدر الدقيق (effectiveScreenH المقاس فعليًا) بدل windowH
     // الثابتة -- فمفيش تضارب بين حالتين بيحسبوا بطريقتين مختلفتين.
     return {
       width,
@@ -390,11 +401,11 @@ export default function LiquidEdgeTab({
             // تمام وقت شاشة الترحيب (مفيهاش حاجة عند الحواف)، بس في
             // شاشة الشات بقت بتتلخبط مع أزرار الرسايل (Copy/لايك..)
             // وزرار "..." في الهيدر. دلوقتي بقت شريط ضيّق (140px) حوالين
-            // مكان الأيقونة الفعلي بس (DEFAULT_TOUCH_Y) -- المستخدم
+            // مكان الأيقونة الفعلي بس (defaultTouchY) -- المستخدم
             // لازم يمسك من نفس المكان اللي شايف الأيقونة فيه بالظبط،
             // وأي حتة تانية في الشاشة تفضل شغالة عادي من غير أي تعارض.
             {
-              top: Math.max(topInset, DEFAULT_TOUCH_Y - 70),
+              top: Math.max(topInset, defaultTouchY - 70),
               height: 140,
             },
           ]}
@@ -402,8 +413,8 @@ export default function LiquidEdgeTab({
         >
           <Animated.View style={[{ position: "absolute", width: "100%", height: "100%" }, waveStyle]}>
             <Svg
-              width={SCREEN_W}
-              height={SCREEN_H}
+              width={screenW}
+              height={windowH}
               style={[
                 { position: "absolute", top: 0, bottom: 0 },
                 side === "left" ? { left: 0 } : { right: 0 },
@@ -443,20 +454,20 @@ export default function LiquidEdgeTab({
         {Platform.OS === "ios" ? (
           <BlurView intensity={40} tint={scheme === "light" ? "light" : "dark"} style={styles.blur}>
             <View style={[styles.panelTint, { backgroundColor: colors.panelTint }]}>
-              <View style={{ width: PANEL_WIDTH, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
+              <View style={{ width: panelW, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
             </View>
           </BlurView>
         ) : (
           <View style={[styles.panelTint, { backgroundColor: colors.panelTint }]}>
-            <View style={{ width: PANEL_WIDTH, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
+            <View style={{ width: panelW, height: Math.max(0, effectiveScreenH - topInset - bottomInset) }}>{panelContent}</View>
           </View>
         )}
 
         <GestureDetector gesture={closeGesture}>
           <View style={[styles.closeZone, side === "left" ? styles.closeZoneLeft : styles.closeZoneRight]}>
             <Svg
-              width={PANEL_WIDTH}
-              height={SCREEN_H}
+              width={panelW}
+              height={windowH}
               style={[
                 { position: "absolute", top: 0, bottom: 0 },
                 side === "left" ? { left: 0 } : { right: 0 },

@@ -1,6 +1,6 @@
+import { View, Pressable, Text } from "@/components/ui/Dir";
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
-import { Text } from "../ui/AppText";
+import { Modal, StyleSheet } from "react-native";
 import Animated, {
   runOnJS,
   Easing,

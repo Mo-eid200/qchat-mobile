@@ -1,6 +1,5 @@
-import { Feather } from "@/components/ink";
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { Text } from "../ui/AppText";
+import { View, Pressable, Text, Feather } from "@/components/ui/Dir";
+import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import { moderateScale } from "react-native-size-matters";
 import { useColors } from "../../constants/colors";
 import { useTranslation } from "../../i18n/useTranslation";
