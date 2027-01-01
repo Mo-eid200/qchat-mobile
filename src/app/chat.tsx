@@ -14,9 +14,11 @@ import type { AIStage } from "../components/chat/AIStatusIndicator";
 import type { ChatMessage } from "../types/chat";
 import ConversationsPanel from "../components/ConversationsPanel";
 import LiquidEdgeTab from "../components/LiquidEdgeTab";
+import { QMark } from "../components/QMark";
 import SettingsPanel from "../components/SettingsPanel";
 import WelcomeScreen from "../components/WelcomeScreen";
 import { useColors } from "../constants/colors";
+import { useTheme } from "../context/ThemeContext";
 import { useAgentRuntime } from "../context/AgentRuntimeContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { useCrossfadeTransition } from "../hooks/useCrossfadeTransition";
@@ -41,12 +43,12 @@ import { useUsageQuery } from "../hooks/useUsageQuery";
 import { ringOf } from "../lib/api/usage";
 import { useBilling } from "../context/BillingContext";
 
-const LOGO_SOURCE = require("../../assets/corelogo.png");
 const SETTINGS_SOURCE = require("../../assets/setting.png");
 
 export default function ChatScreen() {
   const router = useRouter();
   const colors = useColors();
+  const { scheme } = useTheme();
   const [openSide, setOpenSide] = useState<"left" | "right" | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -517,7 +519,7 @@ export default function ChatScreen() {
           compact={hasSession && messages.length > 0}
           disabled={openSide === "right"}
           onOpenChange={(open) => setOpenSide(open ? "left" : null)}
-          icon={<Image source={LOGO_SOURCE} style={styles.logoIconLeft} resizeMode="contain" />}
+          icon={<QMark size={27} onLight={scheme === "light"} />}
           panelContent={
             <ConversationsPanel
               bottomInset={footerHeight}
@@ -609,6 +611,5 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  logoIconLeft: { width: 26, height: 26 },
   logoIconRight: { width: 18, height: 18 },
 });

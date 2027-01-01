@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import { Feather, MaterialCommunityIcons } from "@/components/ink";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,6 +34,7 @@ function UnlockIcon({ kind, color }: { kind: UnlockKind; color: string }) {
 export default function AppLockGate({ children }: { children: React.ReactNode }) {
   const { ready, biometricLockEnabled, biometricAvailable, unlockKind, lockAfterMs, authenticating, authenticate } = useSecurity();
   const colors = useColors();
+  const { scheme } = useTheme();
   const { t } = useTranslation();
   const fontSemibold = useAppFont("semibold");
   const fontRegular = useAppFont("regular");
@@ -115,7 +117,7 @@ export default function AppLockGate({ children }: { children: React.ReactNode })
             end={{ x: 0.5, y: 1 }}
             pointerEvents="none"
           />
-          <GoldQLogo size={moderateScale(30)} chatColor={colors.textPrimary} />
+          <GoldQLogo size={moderateScale(30)} chatColor={colors.textPrimary} onLight={scheme === "light"} />
           {locked && (
             <>
               <View style={[styles.lockBadge, { backgroundColor: colors.surfaceFloating, borderColor: colors.border }]}>

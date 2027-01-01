@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import { Feather } from "@/components/ink";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -41,6 +42,7 @@ export default function ChatHeader({
   const insets = useSafeAreaInsets();
   const fontBold = useAppFont("bold");
   const colors = useColors();
+  const { scheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<Anchor | null>(null);
   const dotsBtnRef = useRef<View>(null);
@@ -72,7 +74,7 @@ export default function ChatHeader({
     >
       <View style={styles.titleArea}>
         <Animated.View style={titleAnimStyle}>
-          <GoldQLogo size={28} chatColor={colors.textPrimary} />
+          <GoldQLogo size={28} chatColor={colors.textPrimary} onLight={scheme === "light"} />
         </Animated.View>
       </View>
 
