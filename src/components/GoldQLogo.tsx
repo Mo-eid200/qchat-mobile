@@ -1,22 +1,28 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
+  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
+import { QLight } from "./QLight";
 import { CHAT_GLYPHS, CHAT_RATIO, Q_BOX, Q_GOLD, Q_GOLD_DEEP, Q_PATH } from "./QMark";
 
 // The QChat wordmark, the same as the website's (AppSwitcher.tsx QChatMark):
 // a gold Q with a soft gold glow that breathes every 2.6 s, and "Chat"
-// beside it on one baseline. Drawn as shapes, like the opening and the side
+// beside it on one baseline. Every few seconds a light runs round the Q,
+// the same one as in the opening. Drawn as shapes, like the opening and the side
 // tab, so it looks the same on every phone: no mask, no waiting for a font,
 // and the phone's text size can't push a letter out of its box.
-// `size` is the Q's font size; `glow` turns the breathing glow on.
+// `size` is the Q's font size; `glow` turns the glow and the light on.
 
 /** the wordmark's height and where its letters stand, in ems of the Q */
 const BOX_H = 1.45;
@@ -42,6 +48,25 @@ export function GoldQLogo({
       true
     );
   }, [glow, pulse]);
+
+  const calm = useReducedMotion();
+  const light = useSharedValue(0);
+  useEffect(() => {
+    if (!glow || calm) return;
+    light.value = withDelay(
+      900,
+      withRepeat(
+        withSequence(
+          withTiming(0, { duration: 0 }),
+          withTiming(1, { duration: 1700, easing: Easing.inOut(Easing.cubic) }),
+          // rests before it goes round again
+          withDelay(1500, withTiming(1, { duration: 0 }))
+        ),
+        -1
+      )
+    );
+    return () => cancelAnimation(light);
+  }, [glow, calm, light]);
   const haloStyle = useAnimatedStyle(() => ({ opacity: 0.6 + pulse.value * 0.4 }));
 
   const [top, mid, low] = onLight ? Q_GOLD_DEEP : Q_GOLD;
@@ -67,7 +92,7 @@ export function GoldQLogo({
       {glow && (
         <Animated.View
           pointerEvents="none"
-          style={[styles.halo, { left: qMidX - halo / 2, top: qMidY - halo / 2, width: halo, height: halo }, haloStyle]}
+          style={[styles.over, { left: qMidX - halo / 2, top: qMidY - halo / 2, width: halo, height: halo }, haloStyle]}
         >
           <Svg width={halo} height={halo}>
             <Defs>
@@ -96,10 +121,15 @@ export function GoldQLogo({
           </G>
         ))}
       </Svg>
+      {glow && !calm && (
+        <View pointerEvents="none" style={[styles.over, { left: 0, top: BASELINE * size + Q_BOX.y * k }]}>
+          <QLight p={light} height={Q_BOX.h * k} />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  halo: { position: "absolute" },
+  over: { position: "absolute" },
 });
