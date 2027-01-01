@@ -500,5 +500,7 @@
   "err_export_recent": "Du hast deine Daten kürzlich heruntergeladen. Bitte versuche es etwas später erneut.",
   "err_signin_wrong": "E-Mail oder Passwort ist nicht richtig.",
   "err_account_exists": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.",
-  "err_code_wrong": "Der Code ist falsch oder abgelaufen."
+  "err_code_wrong": "Der Code ist falsch oder abgelaufen.",
+  "voice_state_listening": "Hört zu",
+  "voice_state_speaking": "Spricht"
 }

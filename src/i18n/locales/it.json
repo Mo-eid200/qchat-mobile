@@ -500,5 +500,7 @@
   "err_export_recent": "Hai scaricato i tuoi dati di recente. Riprova più tardi.",
   "err_signin_wrong": "Email o password non corretti.",
   "err_account_exists": "Esiste già un account con questa email. Accedi.",
-  "err_code_wrong": "Il codice non è corretto o è scaduto."
+  "err_code_wrong": "Il codice non è corretto o è scaduto.",
+  "voice_state_listening": "In ascolto",
+  "voice_state_speaking": "Sto parlando"
 }

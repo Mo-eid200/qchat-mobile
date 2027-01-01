@@ -500,5 +500,7 @@
   "err_export_recent": "Verilerini yakın zamanda indirdin. Lütfen biraz sonra tekrar dene.",
   "err_signin_wrong": "E-posta veya şifre doğru değil.",
   "err_account_exists": "Bu e-postayla bir hesap zaten var. Giriş yap.",
-  "err_code_wrong": "Kod yanlış veya süresi dolmuş."
+  "err_code_wrong": "Kod yanlış veya süresi dolmuş.",
+  "voice_state_listening": "Dinliyor",
+  "voice_state_speaking": "Konuşuyor"
 }

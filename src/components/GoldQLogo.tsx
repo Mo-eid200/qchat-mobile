@@ -1,8 +1,5 @@
-import MaskedView from "@react-native-masked-view/masked-view";
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { Text } from "./ui/AppText";
 import Animated, {
   Easing,
   ReduceMotion,
@@ -11,22 +8,32 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
+import { CHAT_GLYPHS, CHAT_RATIO, Q_BOX, Q_GOLD, Q_GOLD_DEEP, Q_PATH } from "./QMark";
 
 // The QChat wordmark, the same as the website's (AppSwitcher.tsx QChatMark):
-// a gold Q (gradient #fff3d6 → #f5c563 → #c8891f) with a soft gold glow
-// that breathes every 2.6 s, and "Chat" beside it on one baseline.
-// `size` is the Q's size; `glow` turns the breathing glow on.
+// a gold Q with a soft gold glow that breathes every 2.6 s, and "Chat"
+// beside it on one baseline. Drawn as shapes, like the opening and the side
+// tab, so it looks the same on every phone: no mask, no waiting for a font,
+// and the phone's text size can't push a letter out of its box.
+// `size` is the Q's font size; `glow` turns the breathing glow on.
 
-const GOLD = ["#fff3d6", "#f5c563", "#c8891f"] as const;
-/** on a light background: the same gold, deeper, so the top of the Q shows */
-const GOLD_DEEP = ["#e9b04a", "#cf8f1e", "#9a6108"] as const;
+/** the wordmark's height and where its letters stand, in ems of the Q */
+const BOX_H = 1.45;
+const BASELINE = 1.1;
 
-export function GoldQ({ size = 26, glow = true, onLight = false }: { size?: number; glow?: boolean; onLight?: boolean }) {
-  // a serif Q needs ~1.45× its size to show its tail without clipping
-  const boxH = Math.round(size * 1.45);
-  const boxW = Math.round(size * 0.86);
+export function GoldQLogo({
+  size = 26,
+  chatColor = "rgba(255,255,255,0.9)",
+  glow = true,
+  onLight = false,
+}: {
+  size?: number;
+  chatColor?: string;
+  glow?: boolean;
+  onLight?: boolean;
+}) {
   const pulse = useSharedValue(0);
-
   useEffect(() => {
     if (!glow) return;
     pulse.value = withRepeat(
@@ -35,77 +42,64 @@ export function GoldQ({ size = 26, glow = true, onLight = false }: { size?: numb
       true
     );
   }, [glow, pulse]);
+  const haloStyle = useAnimatedStyle(() => ({ opacity: 0.6 + pulse.value * 0.4 }));
 
-  const haloStyle = useAnimatedStyle(() => ({ opacity: 0.55 + pulse.value * 0.45 }));
+  const [top, mid, low] = onLight ? Q_GOLD_DEEP : Q_GOLD;
+  const id = onLight ? "qlogo-light" : "qlogo-dark";
+
+  // the letters, left to right, in the font's units (1000 to the em)
+  let x = Q_BOX.x + Q_BOX.w + 22;
+  const letters = CHAT_GLYPHS.map((c) => {
+    const at = x;
+    x += c.width * CHAT_RATIO;
+    return { ...c, at };
+  });
+  const units = x - Q_BOX.x;
+
+  const h = Math.round(size * BOX_H);
+  const k = size / 1000;
+  const halo = size * 1.9;
+  const qMidX = (Q_BOX.w / 2) * k;
+  const qMidY = BASELINE * size + (Q_BOX.y + Q_BOX.h / 2) * k;
 
   return (
-    <View style={{ width: boxW, height: boxH }}>
+    <View style={{ width: units * k, height: h }} accessible accessibilityRole="header" accessibilityLabel="QChat">
       {glow && (
-        // the glow: the same Q, blurred gold, behind the gradient letter
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, haloStyle]}>
-          <Text
-            style={[
-              styles.q,
-              {
-                fontSize: size,
-                lineHeight: boxH,
-                width: boxW,
-                color: "rgba(255,186,74,0.55)",
-                textShadowColor: "rgba(255,170,50,0.95)",
-                textShadowRadius: Math.max(8, size * 0.45),
-              },
-            ]}
-          >
-            Q
-          </Text>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.halo, { left: qMidX - halo / 2, top: qMidY - halo / 2, width: halo, height: halo }, haloStyle]}
+        >
+          <Svg width={halo} height={halo}>
+            <Defs>
+              <RadialGradient id="qlogo-halo" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor="#ffaa32" stopOpacity={0.36} />
+                <Stop offset="0.5" stopColor="#ffaa32" stopOpacity={0.15} />
+                <Stop offset="1" stopColor="#ffaa32" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={halo / 2} cy={halo / 2} r={halo / 2} fill="url(#qlogo-halo)" />
+          </Svg>
         </Animated.View>
       )}
-      <MaskedView
-        style={{ width: boxW, height: boxH }}
-        maskElement={<Text style={[styles.q, { fontSize: size, lineHeight: boxH, width: boxW, color: "#000" }]}>Q</Text>}
-      >
-        <LinearGradient colors={onLight ? GOLD_DEEP : GOLD} start={{ x: 0, y: 0.1 }} end={{ x: 0, y: 0.85 }} style={{ width: boxW, height: boxH }} />
-      </MaskedView>
-    </View>
-  );
-}
-
-export function GoldQLogo({
-  size = 26,
-  chatColor = "rgba(255,255,255,0.9)",
-  gap,
-  glow = true,
-  onLight = false,
-}: {
-  size?: number;
-  chatColor?: string;
-  gap?: number;
-  glow?: boolean;
-  onLight?: boolean;
-}) {
-  const boxH = Math.round(size * 1.45);
-  return (
-    <View style={styles.row} accessibilityRole="header" accessibilityLabel="QChat">
-      <GoldQ size={size} glow={glow} onLight={onLight} />
-      <Text
-        style={[
-          styles.chat,
-          {
-            fontSize: Math.round(size * 0.86),
-            lineHeight: boxH,
-            color: chatColor,
-            marginLeft: gap ?? Math.max(1, Math.round(size * 0.02)),
-          },
-        ]}
-      >
-        Chat
-      </Text>
+      <Svg width={units * k} height={h} viewBox={`${Q_BOX.x} ${-BASELINE * 1000} ${units} ${h / k}`}>
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={top} />
+            <Stop offset="0.5" stopColor={mid} />
+            <Stop offset="0.9" stopColor={low} />
+          </LinearGradient>
+        </Defs>
+        <Path d={Q_PATH} fill={`url(#${id})`} />
+        {letters.map((c) => (
+          <G key={c.char} transform={`translate(${c.at} 0) scale(${CHAT_RATIO})`}>
+            <Path d={c.d} fill={chatColor} />
+          </G>
+        ))}
+      </Svg>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start" },
-  q: { fontFamily: "PTSerif_700Bold", letterSpacing: -0.5, textAlign: "center" },
-  chat: { fontFamily: "PTSerif_400Regular", letterSpacing: -0.3 },
+  halo: { position: "absolute" },
 });

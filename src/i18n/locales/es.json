@@ -500,5 +500,7 @@
   "err_export_recent": "Descargaste tus datos hace poco. Inténtalo más tarde.",
   "err_signin_wrong": "El correo o la contraseña no son correctos.",
   "err_account_exists": "Ya existe una cuenta con este correo. Inicia sesión.",
-  "err_code_wrong": "El código no es correcto o ha caducado."
+  "err_code_wrong": "El código no es correcto o ha caducado.",
+  "voice_state_listening": "Escuchando",
+  "voice_state_speaking": "Hablando"
 }

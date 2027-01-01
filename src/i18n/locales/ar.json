@@ -500,5 +500,7 @@
   "err_export_recent": "نزّلت بياناتك من قريب. جرّب تاني بعد شوية.",
   "err_signin_wrong": "البريد أو كلمة السر مش صح.",
   "err_account_exists": "في حساب بالبريد ده بالفعل. سجّل دخولك بيه.",
-  "err_code_wrong": "الكود مش صح أو انتهى."
+  "err_code_wrong": "الكود مش صح أو انتهى.",
+  "voice_state_listening": "بسمعك",
+  "voice_state_speaking": "بيتكلم"
 }

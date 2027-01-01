@@ -500,5 +500,7 @@
   "err_export_recent": "Você baixou seus dados recentemente. Tente novamente mais tarde.",
   "err_signin_wrong": "O e-mail ou a senha não está correto.",
   "err_account_exists": "Já existe uma conta com este e-mail. Entre.",
-  "err_code_wrong": "O código está incorreto ou expirou."
+  "err_code_wrong": "O código está incorreto ou expirou.",
+  "voice_state_listening": "Ouvindo",
+  "voice_state_speaking": "Falando"
 }
